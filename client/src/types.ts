@@ -90,7 +90,19 @@ export type MapPlace = Pick<
   | "photoUrl"
 >;
 
-export type PlaceCounts = Record<CategoryId, number>;
+export type PlaceCounts = Record<CategoryId, number> & {
+  restaurant?: number;
+  ranch?: number;
+  grocery?: number;
+  market?: number;
+  raw_milk?: number;
+  grass_fed?: number;
+  pasture_raised?: number;
+  certified_organic?: number;
+  standard_seed_oil_free?: number;
+  standard_corn_soy_free?: number;
+  standard_sugar_free?: number;
+};
 
 export type MapBounds = {
   north: number;

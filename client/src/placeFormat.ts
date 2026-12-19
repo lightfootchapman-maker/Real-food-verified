@@ -85,7 +85,7 @@ export function foodStandardsSummary(
 ) {
   const standards: string[] = [];
   const unverified = !place.rfvVerified && !(place.verificationTags || []).some((tag) => tag === "confirmed_owner" || tag === "asked_staff") && place.source !== "community";
-  if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) standards.push("Maybe seed oil free");
+  if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) standards.push("Unconfirmed seed oil status");
   else if (place.seedOilFreeLevel === "Unverified") standards.push("Seed oil status unconfirmed");
   else if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") standards.push(unverified ? "Listed as certified seed oil free" : "Certified 100% seed oil free");
   else if (place.seedOilFreeLevel === "100% Seed Oil Free" || place.categories.includes("seed_oil_free")) {

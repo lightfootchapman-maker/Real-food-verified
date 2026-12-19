@@ -1,7 +1,7 @@
 import type { IconKind } from "./categories";
 
-const STROKE = "#30221C";
-const STROKE_W = "1.6";
+const STROKE = "#2B1D16";
+const STROKE_W = "1.7";
 
 function svg(body: string, viewBox = "0 0 32 32") {
   return `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -129,10 +129,15 @@ export const SHIELD_MARKUP = {
     <circle cx="19.6" cy="14.2" r="2.1" fill="#30221C"/>
     <path d="M9.4 20.2c.6-2.2 2.2-3.3 3.8-3.3s3.1 1.1 3.6 3.3M16.2 20.2c.5-2 1.9-3.1 3.4-3.1 1.6 0 3 1.1 3.6 3.1" fill="none" stroke="#30221C" stroke-width="1.3" stroke-linecap="round"/>
   `),
+  directory: svg(`
+    <path d="M16 2.8 27.2 7.1v8c0 6.3-4.3 11-11.2 13.4C9.1 26.1 4.8 21.4 4.8 15.1v-8L16 2.8z" fill="#DCC7AA" stroke="#2B1D16" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16 5.2 24.6 8.5v6.2c0 4.8-3.2 8.4-8.6 10.3-5.4-1.9-8.6-5.5-8.6-10.3V8.5L16 5.2z" fill="#F8F3E9" stroke="#2B1D16" stroke-width="1.1"/>
+    <path d="M12.2 12.4h7.6M12.2 16h7.6M12.2 19.4h5.2" stroke="#2B1D16" stroke-width="1.5" stroke-linecap="round"/>
+  `),
   unverified: svg(`
-    <path d="M16 2.8 27.2 7.1v8c0 6.3-4.3 11-11.2 13.4C9.1 26.1 4.8 21.4 4.8 15.1v-8L16 2.8z" fill="#FAF4E8" stroke="#30221C" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 2.8 27.2 7.1v8c0 6.3-4.3 11-11.2 13.4C9.1 26.1 4.8 21.4 4.8 15.1v-8L16 2.8z" fill="#FFFCF7" stroke="#2B1D16" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M16 5.2 24.6 8.5v6.2c0 4.8-3.2 8.4-8.6 10.3-5.4-1.9-8.6-5.5-8.6-10.3V8.5L16 5.2z" fill="none" stroke="#6D5344" stroke-width="1.15"/>
-    <path d="M11.4 15.6h9.2" stroke="#30221C" stroke-width="2" stroke-linecap="round"/>
+    <path d="M11.4 15.6h9.2" stroke="#2B1D16" stroke-width="2" stroke-linecap="round"/>
   `),
 } as const;
 

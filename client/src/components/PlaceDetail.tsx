@@ -5,6 +5,7 @@ import { fetchComments, postComment, submitCorrection } from "../api";
 import { confirmedClaims, evidenceLevel, evidenceSource, isGenuinelyVerified, lastCheckedDate, verificationMethod, verificationPill } from "../evidence";
 import { VerificationBadge } from "./VerificationBadge";
 import { cityDistanceLine, directionsHref } from "../placeFormat";
+import { displayDirectoryText } from "../placeMatch";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
 type Props = {
@@ -122,9 +123,9 @@ export function PlaceDetail({
     }
   }
 
-  const howWeKnow = (
+  const howWeKnow = displayDirectoryText(
     place.verificationNote ||
-    "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go."
+      "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go.",
   );
   const leadIcon = placeIconKind(place);
   const extraIcons = farmProductIcons(place).filter((kind) => kind !== leadIcon);
@@ -203,7 +204,7 @@ export function PlaceDetail({
           {place.seedOilFreeLevel && (
             <p>
               <strong>{verified ? "Seed oil classification:" : "Listed seed oil claim:"}</strong>{" "}
-              {verified ? place.seedOilFreeLevel : `${place.seedOilFreeLevel} · awaiting RFV verification`}
+              {displayDirectoryText(verified ? place.seedOilFreeLevel : `${place.seedOilFreeLevel} · awaiting RFV verification`)}
             </p>
           )}
           {place.organicStatus && place.organicStatus !== "Not Specified" && (
@@ -275,6 +276,20 @@ export function PlaceDetail({
         <p>
           <strong>Confirmed claims:</strong> {verified ? (claims.length ? claims.join(" · ") : "No itemized claims recorded yet.") : "None yet. This listing is awaiting RFV verification."}
         </p>
+        <ul className="claim-list">
+          {(verified ? claims : ["Cooking oils", "Organic ingredients", "Raw dairy", "Grass-fed beef"]).map((claim) => (
+            <li key={claim}>
+              <strong>{claim}</strong>
+              <span>{verified ? "Confirmed" : "Unknown / awaiting RFV verification"}</span>
+              <small>
+                {source} · {lastCheckedDate(place)}
+              </small>
+            </li>
+          ))}
+        </ul>
+        <p className="fine-print">
+          A restaurant can be listed with seed oil-free options without the whole kitchen being 100% seed oil-free. Incomplete evidence never marks the entire restaurant seed oil-free.
+        </p>
         <p>
           <strong>Source:</strong>{" "}
           {place.sourceUrl ? (
@@ -302,7 +317,7 @@ export function PlaceDetail({
         )}
         {place.notes && place.notes !== place.productsDetail && !howWeKnow.includes(place.notes) && (
           <p>
-            <strong>Notes:</strong> {place.notes}
+            <strong>Notes:</strong> {displayDirectoryText(place.notes)}
           </p>
         )}
         {place.categories.includes("organic_grocery") && place.brand && (
@@ -330,7 +345,7 @@ export function PlaceDetail({
                 item !== place.brand,
             )
             .map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>{displayDirectoryText(item)}</li>
             ))}
         </ul>
       )}
@@ -382,7 +397,7 @@ export function PlaceDetail({
             else setCorrecting((open) => !open);
           }}
         >
-          Submit a Correction / Update Info
+          Report Incorrect Information
         </button>
       </div>
 

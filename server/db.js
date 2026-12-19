@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { withFarmProducts } from "./farmProducts.js";
+import { countFilterFacets, isFarmPlace, matchesPlaceFilters } from "./placeMatch.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = path.join(root, "data");
@@ -613,7 +614,6 @@ function withVerified(place) {
 
 export function queryPlaces(options = {}) {
   const q = String(options.q || "").trim().toLowerCase();
-  const category = options.category && options.category !== "all" ? options.category : "";
   const includeMaybe = options.includeMaybe !== false;
   const originLat = Number(options.lat);
   const originLon = Number(options.lon);
@@ -642,10 +642,14 @@ export function queryPlaces(options = {}) {
     multi_category: 0,
     rfv_verified: 0,
   };
-  for (const place of searched) {
+  const inRadius = searched.filter((place) => {
     const isMaybe = place.categories.includes("maybe");
-    if (!includeMaybe && isMaybe) continue;
-    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) continue;
+    if (!includeMaybe && isMaybe) return false;
+    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
+    return true;
+  });
+  for (const place of inRadius) {
+    const isMaybe = place.categories.includes("maybe");
     if (isMaybe) counts.maybe += 1;
     counts.all += 1;
     if (isFarmPlace(place) && counts.farm != null) counts.farm += 1;
@@ -654,14 +658,12 @@ export function queryPlaces(options = {}) {
       if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
     }
   }
+  Object.assign(counts, countFilterFacets(inRadius));
+  counts.grass_fed_beef = counts.grass_fed;
+  counts.grass_fed_meat = counts.grass_fed;
 
   let matched = searched.filter((place) => {
-    if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-    if (category === "farm") {
-      if (!isFarmPlace(place)) return false;
-    } else if (category === "rfv_verified") {
-      if (!place.rfvVerified) return false;
-    } else if (category && !place.categories.includes(category)) return false;
+    if (!matchesPlaceFilters(place, options)) return false;
     if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
     if (!inBounds(place, bounds)) return false;
     return true;
@@ -766,16 +768,6 @@ export function compactPlace(place) {
   };
 }
 
-function isFarmPlace(place) {
-  return (
-    place.source === "us-farm" ||
-    place.venueType === "Farm" ||
-    place.categories.includes("raw_dairy") ||
-    place.categories.includes("grass_fed_meat") ||
-    place.categories.includes("corn_soy_free") ||
-    place.categories.includes("game_meat")
-  );
-}
 
 function placeText(place) {
   return [place.name, place.notes, place.productsDetail, place.fulfillment, place.gameMeatStandards, ...(place.highlights || [])].join(" ");

@@ -69,7 +69,6 @@ export function ProfileScreen({
 
   return (
     <div className="profile-screen">
-      <p className="brand-kicker">Your standards</p>
       <h1>Profile</h1>
 
       <section className="profile-card account-card">

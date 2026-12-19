@@ -15,6 +15,7 @@ type Props = {
   userLocation: { lat: number; lon: number } | null;
   flyTo: { lat: number; lon: number; zoom?: number; token: number; offsetY?: number } | null;
   showSearchArea: boolean;
+  visible?: boolean;
   onSelect: (place: MapPlace) => void;
   onBoundsChange: (bounds: MapBounds, zoom: number, meta?: { userMove: boolean }) => void;
   onSearchArea: () => void;
@@ -80,6 +81,7 @@ export function MapView({
   userLocation,
   flyTo,
   showSearchArea,
+  visible = true,
   onSelect,
   onBoundsChange,
   onSearchArea,
@@ -93,6 +95,8 @@ export function MapView({
   const programmaticUntil = useRef(Date.now() + 1800);
   const programmaticPending = useRef(true);
   const lastViewRef = useRef<{ lat: number; lon: number; zoom: number } | null>(null);
+  const createdHidden = useRef(false);
+  const visibleRef = useRef(visible);
   const markProgrammatic = () => {
     programmaticPending.current = true;
     programmaticUntil.current = Date.now() + 1800;
@@ -103,9 +107,11 @@ export function MapView({
   const [mapReady, setMapReady] = useState(false);
   onSelectRef.current = onSelect;
   onBoundsRef.current = onBoundsChange;
+  visibleRef.current = visible;
 
   useEffect(() => {
     if (!rootRef.current || mapRef.current) return;
+    createdHidden.current = rootRef.current.clientWidth < 40 || rootRef.current.clientHeight < 40;
     const map = L.map(rootRef.current, {
       zoomControl: false,
       worldCopyJump: true,
@@ -163,6 +169,9 @@ export function MapView({
     setMapReady(true);
 
     const emitBounds = () => {
+      if (!visibleRef.current) return;
+      const size = map.getSize();
+      if (size.x < 40 || size.y < 40) return;
       const bounds = map.getBounds().pad(0.12);
       const center = map.getCenter();
       const zoom = map.getZoom();
@@ -189,6 +198,9 @@ export function MapView({
     map.on("moveend", emitBounds);
 
     const resize = () => {
+      if (!visibleRef.current) return;
+      const size = map.getSize();
+      if (rootRef.current && (rootRef.current.clientWidth < 40 || rootRef.current.clientHeight < 40) && size.x < 40) return;
       markProgrammatic();
       map.invalidateSize();
       const cluster = clusterRef.current as unknown as { refreshClusters?: () => void } | null;
@@ -212,6 +224,32 @@ export function MapView({
       setMapReady(false);
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !visible) return;
+    const recover = () => {
+      markProgrammatic();
+      map.invalidateSize();
+      const size = map.getSize();
+      if (size.x < 40 || size.y < 40) return;
+      if (createdHidden.current) {
+        createdHidden.current = false;
+        map.fitBounds(
+          [
+            [24.2, -125.2],
+            [49.6, -66.4],
+          ],
+          { padding: [18, 18] },
+        );
+      }
+      const cluster = clusterRef.current as unknown as { refreshClusters?: () => void } | null;
+      cluster?.refreshClusters?.();
+    };
+    recover();
+    const timer = window.setTimeout(recover, 120);
+    return () => window.clearTimeout(timer);
+  }, [visible, mapReady]);
 
   useEffect(() => {
     const cluster = clusterRef.current as unknown as {

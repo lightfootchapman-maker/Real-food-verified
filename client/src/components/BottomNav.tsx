@@ -1,4 +1,5 @@
 import { Bookmark, Compass, House, ScanLine, User } from "lucide-react";
+import { tapHaptic } from "../haptics";
 import type { AppTab } from "../types";
 
 const TABS: { id: AppTab; label: string; Icon: typeof House }[] = [
@@ -18,7 +19,10 @@ export function BottomNav({ tab, onChange }: { tab: AppTab; onChange: (tab: AppT
           type="button"
           className={`bottom-nav-btn ${tab === item.id ? "is-active" : ""} ${item.id === "scan" ? "is-scan" : ""}`}
           aria-current={tab === item.id ? "page" : undefined}
-          onClick={() => onChange(item.id)}
+          onClick={() => {
+            tapHaptic();
+            onChange(item.id);
+          }}
         >
           <span className="bottom-nav-icon" aria-hidden="true">
             <item.Icon size={item.id === "scan" ? 24 : 22} strokeWidth={2.2} />

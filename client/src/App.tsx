@@ -25,7 +25,7 @@ import {
 } from "./api";
 import { canUseGoogleSignIn, clearLegacyAccount, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
 import { CATEGORIES, placeIconKind } from "./categories";
-import { lastCheckedDate, verificationPill } from "./evidence";
+import { lastCheckedDate } from "./evidence";
 import { cityDistanceLine, directionsHref, foodStandardsSummary, regionName } from "./placeFormat";
 import { PlaceIcon } from "./icons";
 import { Bookmark, ListFilter, Navigation, Search } from "lucide-react";
@@ -48,8 +48,11 @@ import { ScanScreen } from "./components/ScanScreen";
 import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
-import { loadMapFilters, nextWiderRadius, saveMapFilters } from "./filterState";
+import { activeFilterCount, categoryToFilters, loadMapFilters, nextWiderRadius, saveMapFilters, type MapFilterState, type VerificationFilter } from "./filterState";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
+import { matchesPlaceFilters, matchesVerificationFilter } from "./placeMatch";
+import { tapHaptic } from "./haptics";
+import { FilterSheet } from "./components/FilterSheet";
 import { isOwnerAccount } from "./owner";
 import {
   loadVerificationRequests,
@@ -108,20 +111,29 @@ function useIsMobile() {
   return mobile;
 }
 
-function liveMatches(place: Place, category: CategoryId, query: string, includeMaybe: boolean, verifiedIds: Set<string>) {
-  if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-  if (category === "rfv_verified") {
-    if (!verifiedIds.has(place.id) && !place.rfvVerified) return false;
-  } else if (category === "farm") {
-    const farmLike =
-      place.source === "us-farm" ||
-      place.venueType === "Farm" ||
-      place.categories.includes("raw_dairy") ||
-      place.categories.includes("grass_fed_meat") ||
-      place.categories.includes("corn_soy_free") ||
-      place.categories.includes("game_meat");
-    if (!farmLike) return false;
-  } else if (category !== "all" && !place.categories.includes(category)) return false;
+function liveMatches(
+  place: Place,
+  category: CategoryId,
+  query: string,
+  includeMaybe: boolean,
+  verifiedIds: Set<string>,
+  locationTypes: string[],
+  foodStandards: string[],
+  verificationFilter: string,
+) {
+  if (category === "rfv_verified" && (verifiedIds.has(place.id) || place.rfvVerified)) {
+    // Owner-verified places can appear even if the bundled record is not yet flagged.
+  } else if (
+    !matchesPlaceFilters(place, {
+      category,
+      includeMaybe,
+      locationTypes,
+      foodStandards,
+      verificationFilter,
+    })
+  ) {
+    return false;
+  }
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return [place.name, place.brand, place.venueType, place.city, place.region, place.country, place.address, place.notes, place.sourceLabel, ...(place.highlights || [])]
@@ -145,6 +157,8 @@ export default function App() {
   const initialFilters = useMemo(() => loadMapFilters(), []);
   const [category, setCategory] = useState<CategoryId>(initialFilters.category);
   const [includeMaybe, setIncludeMaybe] = useState(initialFilters.includeUnverified);
+  const [locationTypes, setLocationTypes] = useState(initialFilters.locationTypes);
+  const [foodStandards, setFoodStandards] = useState(initialFilters.foodStandards);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [placeSearch, setPlaceSearch] = useState("");
@@ -157,9 +171,10 @@ export default function App() {
   const [mapLoading, setMapLoading] = useState(false);
   const [mapError, setMapError] = useState("");
   const [mapTotal, setMapTotal] = useState(0);
+  const [mapHasBeenOpened, setMapHasBeenOpened] = useState(false);
   const searchedOnce = useRef(false);
   const viewBoundsRef = useRef<MapBounds | null>(null);
-  const [verificationFilter, setVerificationFilter] = useState<"all" | "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified">(initialFilters.verificationFilter);
+  const [verificationFilter, setVerificationFilter] = useState<VerificationFilter>(initialFilters.verificationFilter);
   const [feedReady, setFeedReady] = useState(false);
   const radiusTouched = useRef(false);
   const [selected, setSelected] = useState<Place | null>(null);
@@ -305,13 +320,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (tab === "map") setMapHasBeenOpened(true);
+  }, [tab]);
+
+  useEffect(() => {
     saveMapFilters({
       includeUnverified: includeMaybe,
       radius,
       category,
+      locationTypes,
+      foodStandards,
       verificationFilter,
     });
-  }, [includeMaybe, radius, category, verificationFilter]);
+  }, [includeMaybe, radius, category, locationTypes, foodStandards, verificationFilter]);
 
   useEffect(() => {
     if (!feedReady || !originPoint || radius === "nationwide" || feedTotal > 0) return;
@@ -340,13 +361,16 @@ export default function App() {
       q: debouncedQuery,
       category,
       includeMaybe,
+      locationTypes,
+      foodStandards,
+      verificationFilter,
       sort,
       lat: originPoint?.lat,
       lon: originPoint?.lon,
       radiusMiles,
       verifiedIds: verifiedIdList,
     }),
-    [debouncedQuery, category, includeMaybe, sort, originPoint, radiusMiles, verifiedIdList],
+    [debouncedQuery, category, includeMaybe, locationTypes, foodStandards, verificationFilter, sort, originPoint, radiusMiles, verifiedIdList],
   );
 
   useEffect(() => {
@@ -446,7 +470,7 @@ export default function App() {
 
   const visibleLive = useMemo(() => {
     return livePlaces
-      .filter((place) => liveMatches(place, category, debouncedQuery, includeMaybe, verifiedIds))
+      .filter((place) => liveMatches(place, category, debouncedQuery, includeMaybe, verifiedIds, locationTypes, foodStandards, verificationFilter))
       .map((place) =>
         markVerified(
           {
@@ -458,14 +482,14 @@ export default function App() {
         ),
       )
       .filter((place) => radiusMiles == null || place.distanceKm == null || place.distanceKm <= radiusMiles * 1.60934);
-  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles, verifiedIds, pendingIds]);
+  }, [livePlaces, category, debouncedQuery, includeMaybe, locationTypes, foodStandards, verificationFilter, originPoint, radiusMiles, verifiedIds, pendingIds]);
 
   const visibleFeed = useMemo(() => {
     const byId = new Map<string, Place>();
     for (const place of [...visibleLive, ...feedPlaces]) byId.set(place.id, place);
     return [...byId.values()]
       .map((place) => markVerified(place, verifiedIds, pendingIds))
-      .filter((place) => verificationFilter === "all" || verificationPill(place) === verificationFilter || (verificationFilter === "Unverified" && verificationPill(place) === "Awaiting RFV verification"));
+      .filter((place) => matchesVerificationFilter(place, verificationFilter));
   }, [visibleLive, feedPlaces, verifiedIds, pendingIds, verificationFilter]);
 
   const visibleMap = useMemo(() => {
@@ -482,7 +506,7 @@ export default function App() {
     }
     return [...byId.values()]
       .map((place) => markVerified(place, verifiedIds, pendingIds))
-      .filter((place) => verificationFilter === "all" || verificationPill(place) === verificationFilter || (verificationFilter === "Unverified" && verificationPill(place) === "Awaiting RFV verification"));
+      .filter((place) => matchesVerificationFilter(place, verificationFilter));
   }, [mapPlaces, visibleLive, bounds, verifiedIds, pendingIds, verificationFilter]);
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
@@ -604,14 +628,14 @@ export default function App() {
     await searchLocation(q);
   }
 
-  function toggleSave(place: Place | string) {
+  function toggleSave(place: Place | string | { id: string; name?: string; categories?: string[] }) {
     const id = typeof place === "string" ? place : place.id;
-    const categories = typeof place === "string" ? [] : place.categories;
+    const categories = typeof place === "string" ? [] : place.categories || [];
     setSavedState((prev) => {
       const ids = prev.ids.includes(id) ? prev.ids.filter((item) => item !== id) : [...prev.ids, id];
       const collections = { ...prev.collections };
       if (!prev.ids.includes(id)) {
-        const name = suggestedCollection(categories);
+        const name = suggestedCollection(categories, typeof place === "string" ? "" : place.name || "");
         collections[name] = [...new Set([...(collections[name] || []), id])];
       } else {
         for (const name of Object.keys(collections)) {
@@ -727,6 +751,35 @@ export default function App() {
     } catch {
       // Local rejection remains on this device when the API is unavailable.
     }
+  }
+
+  function createCollection(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setSavedState((prev) => {
+      if (prev.collections[trimmed]) return prev;
+      return { ...prev, collections: { ...prev.collections, [trimmed]: [] } };
+    });
+  }
+
+  function renameCollection(from: string, to: string) {
+    const trimmed = to.trim();
+    if (!trimmed || from === trimmed) return;
+    setSavedState((prev) => {
+      if (!prev.collections[from] || prev.collections[trimmed]) return prev;
+      const collections = { ...prev.collections };
+      collections[trimmed] = collections[from];
+      delete collections[from];
+      return { ...prev, collections };
+    });
+  }
+
+  function deleteCollection(name: string) {
+    setSavedState((prev) => {
+      const collections = { ...prev.collections };
+      delete collections[name];
+      return { ...prev, collections };
+    });
   }
 
   function assignCollection(placeId: string, collection: string) {
@@ -862,9 +915,34 @@ export default function App() {
   }
 
   function openCategory(next: CategoryId) {
-    setCategory(next);
+    const mapped = categoryToFilters(next);
+    setCategory(mapped.category);
+    setLocationTypes(mapped.locationTypes);
+    setFoodStandards(mapped.foodStandards);
     setTab("map");
     setView(mobile ? "map" : "split");
+  }
+
+  function applyFilters(next: MapFilterState) {
+    setIncludeMaybe(next.includeUnverified);
+    setRadius(next.radius);
+    setCategory(next.category);
+    setLocationTypes(next.locationTypes);
+    setFoodStandards(next.foodStandards);
+    setVerificationFilter(next.verificationFilter);
+    setFiltersOpen(false);
+    tapHaptic();
+  }
+
+  function resetFilters() {
+    applyFilters({
+      includeUnverified: true,
+      radius: "nationwide",
+      category: "all",
+      locationTypes: [],
+      foodStandards: [],
+      verificationFilter: "all",
+    });
   }
 
   function changeRadius(next: RadiusMiles) {
@@ -887,9 +965,17 @@ export default function App() {
     locateMe();
   }
 
-  const showMap = tab === "map" && (view === "map" || view === "split");
-  const showFeed = tab === "map" && (view === "feed" || view === "split");
-  const resultCount = category === "all" ? counts.all : counts[category];
+  const showMap = view === "map" || view === "split";
+  const showFeed = view === "feed" || view === "split";
+  const filterCount = activeFilterCount({
+    includeUnverified: includeMaybe,
+    radius,
+    category,
+    locationTypes,
+    foodStandards,
+    verificationFilter,
+  });
+  const resultCount = filterCount > 0 || category !== "all" ? feedTotal : counts.all;
   const locationLabel = origin?.label || (userLocation ? "Near you" : "Set location");
   const sheetPlaces = useMemo(() => {
     const nearby = visibleMap
@@ -912,12 +998,24 @@ export default function App() {
   return (
     <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
       <div className="status-safe-area" aria-hidden="true" />
-      <header className="topbar">
+      <header className={`topbar ${tab === "discover" && !trendingOpen ? "" : "is-secondary"}`}>
         <div className="brand">
-          <LogoSlot compact={mobile} />
+          {tab === "discover" && !trendingOpen ? <LogoSlot compact={mobile} /> : null}
           <div>
-            <p className="brand-kicker">Real Food. Real Transparency.</p>
-            <h1>Real Food Verified</h1>
+            {tab === "discover" && !trendingOpen ? <p className="brand-kicker">Real Food. Real Transparency.</p> : null}
+            <h1>
+              {tab === "discover" && !trendingOpen
+                ? "Real Food Verified"
+                : trendingOpen
+                  ? "Products"
+                  : tab === "map"
+                    ? "Map"
+                    : tab === "scan"
+                      ? "Scanner"
+                      : tab === "saved"
+                        ? "Your Collection"
+                        : "Profile"}
+            </h1>
           </div>
         </div>
         {!mobile && (
@@ -947,7 +1045,7 @@ export default function App() {
         </div>
       </header>
 
-      {tab === "discover" && !trendingOpen && (
+      <div className="tab-panel" hidden={!(tab === "discover" && !trendingOpen)}>
         <DiscoverScreen
           locationLabel={locationLabel}
           origin={originPoint}
@@ -972,9 +1070,9 @@ export default function App() {
             setSheetSnap("full");
           }}
           savedIds={saved}
-          onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
+          onToggleSaveProduct={(product) => toggleSave({ id: product.id, name: product.name, categories: ["product"] })}
         />
-      )}
+      </div>
 
       {tab === "discover" && trendingOpen && (
         <NewTrendingScreen
@@ -986,7 +1084,7 @@ export default function App() {
           onOpenPlace={(place) => void openPlace(place)}
           onShowMap={showOnMap}
           onToggleSavePlace={(place) => toggleSave(place)}
-          onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
+          onToggleSaveProduct={(product) => toggleSave({ id: product.id, name: product.name, categories: ["product"] })}
           reviewerName={user?.name}
           onSubmit={() => {
             if (!user) {
@@ -1000,9 +1098,8 @@ export default function App() {
         />
       )}
 
-      {tab === "map" && (
-        <>
-          {!mobile && <CategorySwitcher value={category} counts={counts} onChange={setCategory} />}
+      <div className="tab-panel" hidden={tab !== "map"}>
+          {!mobile && <CategorySwitcher value={category} counts={counts} onChange={openCategory} />}
           {!mobile && (
             <div className="toolbar">
               <form className="city-search" onSubmit={onCitySearch}>
@@ -1061,9 +1158,11 @@ export default function App() {
                     <button type="button" className="btn btn-secondary map-filter-btn" onClick={() => setFiltersOpen(true)}>
                       <ListFilter size={16} aria-hidden="true" />
                       Filters
+                      {filterCount > 0 ? <span className="filter-count-badge">{filterCount}</span> : null}
                     </button>
                   </div>
                 )}
+                {(tab === "map" || mapHasBeenOpened) && (
                 <MapView
                   places={visibleMap}
                   clusters={mapClusters}
@@ -1072,6 +1171,7 @@ export default function App() {
                   userLocation={userLocation}
                   flyTo={flyTo}
                   showSearchArea={areaDirty}
+                  visible={tab === "map"}
                   onSelect={(place) => {
                     void openPlace(place);
                     setSheetSnap("half");
@@ -1095,6 +1195,7 @@ export default function App() {
                   }}
                   onLocate={locateMe}
                 />
+                )}
                 {mapLoading && <p className="map-status-chip">Loading spots in view…</p>}
                 {mapError && <p className="map-status-chip is-error">{mapError}</p>}
                 {preview && !mobile && (
@@ -1154,7 +1255,10 @@ export default function App() {
                     {sheetSnap !== "collapsed" && !mapLoading && sheetPlaces.length === 0 && (
                       <div className="empty-feed">
                         <h2>No spots in this view</h2>
-                        <p>Search this area, widen the radius, or include unverified locations.</p>
+                        <p>Search this area, widen the radius, or reset filters to see the full directory.</p>
+                        <button type="button" className="btn btn-secondary" onClick={resetFilters}>
+                          Reset Filters
+                        </button>
                       </div>
                     )}
                     {sheetSnap === "half" && !preview && (
@@ -1232,55 +1336,33 @@ export default function App() {
               </section>
             )}
           </main>
-          {filtersOpen && (
-            <div className="sheet-backdrop" onClick={() => setFiltersOpen(false)}>
-              <section className="filter-sheet" role="dialog" aria-labelledby="filters-title" onClick={(event) => event.stopPropagation()}>
-                <div className="rail-head">
-                  <h2 id="filters-title">Filters</h2>
-                  <button type="button" className="btn btn-ghost" onClick={() => setFiltersOpen(false)}>
-                    Close
-                  </button>
-                </div>
-                <CategorySwitcher value={category} counts={counts} onChange={setCategory} />
-                <p className="eyebrow">Verification</p>
-                <div className="radius-row">
-                  {(["all", "RFV Verified", "Business Confirmed", "Community Reported", "Unverified"] as const).map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      className={`category-chip ${verificationFilter === level ? "is-active" : ""}`}
-                      onClick={() => setVerificationFilter(level)}
-                    >
-                      {level === "all" ? "All levels" : level === "Unverified" ? "Awaiting RFV verification" : level}
-                    </button>
-                  ))}
-                </div>
-                <p className="eyebrow">Radius</p>
-                <div className="radius-row">
-                  {RADIUS_OPTIONS.map((option) => (
-                    <button
-                      key={String(option.id)}
-                      type="button"
-                      className={`category-chip ${radius === option.id ? "is-active" : ""}`}
-                      onClick={() => changeRadius(option.id)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-                <label className="maybe-toggle">
-                  <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
-                  Include unverified locations
-                </label>
-                <p className="fine-print">All directory listings show by default. Unverified spots stay labeled Awaiting RFV verification. Turn this off to hide Maybe seed-oil spots.</p>
-              </section>
-            </div>
-          )}
-        </>
-      )}
+          <FilterSheet
+            open={filtersOpen}
+            value={{
+              includeUnverified: includeMaybe,
+              radius,
+              category,
+              locationTypes,
+              foodStandards,
+              verificationFilter,
+            }}
+            counts={counts}
+            query={debouncedQuery}
+            origin={originPoint}
+            verifiedIds={verifiedIdList}
+            onClose={() => setFiltersOpen(false)}
+            onApply={applyFilters}
+            onNeedLocation={() => {
+              setStatus("Choose Near Me or search a city before using a mile radius.");
+              locateMe();
+            }}
+          />
+      </div>
 
-      {tab === "scan" && <ScanScreen prefs={prefs} />}
-      {tab === "saved" && (
+      <div className="tab-panel" hidden={tab !== "scan"}>
+        <ScanScreen prefs={prefs} />
+      </div>
+      <div className="tab-panel" hidden={tab !== "saved"}>
         <SavedScreen
           saved={savedState}
           signedIn={Boolean(user)}
@@ -1288,10 +1370,17 @@ export default function App() {
           onOpenPlace={(place) => void openPlace(place)}
           onToggleSave={(place) => toggleSave(place)}
           onAssignCollection={assignCollection}
+          onCreateCollection={createCollection}
+          onRenameCollection={renameCollection}
+          onDeleteCollection={deleteCollection}
+          onStartExploring={() => {
+            setTab("discover");
+            setTrendingOpen(false);
+          }}
           verifiedIds={verifiedIds}
         />
-      )}
-      {tab === "profile" && (
+      </div>
+      <div className="tab-panel" hidden={tab !== "profile"}>
         <ProfileScreen
           prefs={prefs}
           user={user}
@@ -1310,12 +1399,13 @@ export default function App() {
           onRejectRequest={(request) => void rejectRequest(request)}
           onOpenRequestPlace={(placeId) => void openPlace({ id: placeId } as Place)}
         />
-      )}
+      </div>
 
       {mobile && (
         <BottomNav
           tab={tab}
           onChange={(next) => {
+            tapHaptic();
             setTrendingOpen(false);
             setTab(next);
           }}

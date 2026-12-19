@@ -1,4 +1,5 @@
 import type { CategoryId, MapBounds, Place, PlaceCounts, SortMode } from "../types";
+import { countFilterFacets, isFarmPlace, matchesPlaceFilters } from "../placeMatch";
 
 export type OfflineQuery = {
   q?: string;
@@ -10,6 +11,9 @@ export type OfflineQuery = {
   bounds?: MapBounds | null;
   radiusMiles?: number | null;
   verifiedIds?: string[] | string;
+  locationTypes?: string[] | string;
+  foodStandards?: string[] | string;
+  verificationFilter?: string;
 };
 
 function verifiedIdSet(value: OfflineQuery["verifiedIds"]) {
@@ -50,16 +54,7 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function isFarmPlace(place: Place) {
-  return (
-    place.source === "us-farm" ||
-    place.venueType === "Farm" ||
-    place.categories.includes("raw_dairy") ||
-    place.categories.includes("grass_fed_meat") ||
-    place.categories.includes("corn_soy_free") ||
-    place.categories.includes("game_meat")
-  );
-}
+export { isFarmPlace };
 
 function placeMatchesQuery(place: Place, q: string) {
   if (!q) return true;
@@ -97,7 +92,6 @@ function inBounds(place: Place, bounds: MapBounds | null) {
 
 export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
   const q = String(options.q || "").trim().toLowerCase();
-  const category = options.category && options.category !== "all" ? options.category : "";
   const includeMaybe = options.includeMaybe !== false;
   const originLat = Number(options.lat);
   const originLon = Number(options.lon);
@@ -108,11 +102,15 @@ export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
   const verified = verifiedIdSet(options.verifiedIds);
   const searched = places.filter((place) => placeMatchesQuery(place, q)).map((place) => withVerified(place, verified));
   const counts = { ...EMPTY_COUNTS };
-
-  for (const place of searched) {
+  const inRadius = searched.filter((place) => {
     const isMaybe = place.categories.includes("maybe");
-    if (!includeMaybe && isMaybe) continue;
-    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) continue;
+    if (!includeMaybe && isMaybe) return false;
+    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
+    return true;
+  });
+
+  for (const place of inRadius) {
+    const isMaybe = place.categories.includes("maybe");
     if (isMaybe) counts.maybe += 1;
     counts.all += 1;
     if (isFarmPlace(place)) counts.farm += 1;
@@ -121,14 +119,12 @@ export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
       if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
     }
   }
+  Object.assign(counts, countFilterFacets(inRadius));
+  counts.grass_fed_beef = counts.grass_fed ?? counts.grass_fed_beef;
+  counts.grass_fed_meat = counts.grass_fed ?? counts.grass_fed_meat;
 
   let matched = searched.filter((place) => {
-    if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-    if (category === "farm") {
-      if (!isFarmPlace(place)) return false;
-    } else if (category === "rfv_verified") {
-      if (!place.rfvVerified) return false;
-    } else if (category && !place.categories.includes(category as Place["categories"][number])) return false;
+    if (!matchesPlaceFilters(place, options)) return false;
     if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
     if (!inBounds(place, bounds)) return false;
     return true;

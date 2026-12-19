@@ -13,6 +13,9 @@ export type PlaceQuery = {
   pageSize?: number;
   radiusMiles?: number | null;
   verifiedIds?: string[];
+  locationTypes?: string[];
+  foodStandards?: string[];
+  verificationFilter?: string;
 };
 
 function placeParams(query: PlaceQuery, mode: "feed" | "map") {
@@ -21,6 +24,9 @@ function placeParams(query: PlaceQuery, mode: "feed" | "map") {
   if (query.q) params.set("q", query.q);
   if (query.category) params.set("category", query.category);
   params.set("includeMaybe", query.includeMaybe === false ? "0" : "1");
+  if (query.locationTypes?.length) params.set("locationTypes", query.locationTypes.join(","));
+  if (query.foodStandards?.length) params.set("foodStandards", query.foodStandards.join(","));
+  if (query.verificationFilter && query.verificationFilter !== "all") params.set("verificationFilter", query.verificationFilter);
   if (query.sort) params.set("sort", query.sort);
   if (query.lat != null && query.lon != null) {
     params.set("lat", String(query.lat));

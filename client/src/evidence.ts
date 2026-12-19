@@ -1,6 +1,6 @@
 import type { Place } from "./types";
 
-export type EvidenceLevel = "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified";
+export type EvidenceLevel = "RFV Verified" | "Business Confirmed" | "Community Reported" | "Public Directory" | "Unverified";
 
 export type VerificationPlace = Pick<Place, "source" | "verificationTags" | "rfvVerified" | "lastVerified" | "createdAt" | "seedOilFreeLevel" | "organicStatus" | "refinedSugarFree" | "categories" | "cornSoyFreeEggs" | "cookingOils">;
 
@@ -9,6 +9,9 @@ export function evidenceLevel(place: Pick<Place, "source" | "verificationTags" |
   const tags = place.verificationTags || [];
   if (tags.includes("confirmed_owner") || tags.includes("asked_staff")) return "Business Confirmed";
   if (place.source === "community") return "Community Reported";
+  if (place.source === "curated" || place.source === "us-verified" || place.source === "us-farm" || place.source === "us-grocer" || place.source === "osm") {
+    return "Public Directory";
+  }
   return "Unverified";
 }
 
@@ -20,7 +23,8 @@ export function isGenuinelyVerified(place: Pick<Place, "source" | "verificationT
 export function verificationPill(place: Pick<Place, "source" | "verificationTags" | "rfvVerified" | "verificationStatus">) {
   if (place.verificationStatus === "pending" && !place.rfvVerified) return "Pending Review";
   const level = evidenceLevel(place);
-  if (level === "Unverified") return "Awaiting RFV verification";
+  if (level === "Public Directory") return "Public Directory";
+  if (level === "Unverified") return "Unverified";
   return level;
 }
 
@@ -29,7 +33,8 @@ export function verificationMethod(place: Pick<Place, "source" | "verificationTa
   if (level === "RFV Verified") return "Directly confirmed by Real Food Verified";
   if (level === "Business Confirmed") return "Business owner or manager provided info directly";
   if (level === "Community Reported") return "Submitted by app users, awaiting independent verification";
-  return "Public directory info, not yet independently confirmed";
+  if (level === "Public Directory") return "Public directory info, awaiting RFV verification";
+  return "Not yet independently confirmed";
 }
 
 export function confirmedClaims(place: VerificationPlace) {

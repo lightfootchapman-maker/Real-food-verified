@@ -9,6 +9,7 @@ export function shieldKind(place: BadgePlace): ShieldKind {
   const level = evidenceLevel(place);
   if (level === "Business Confirmed") return "confirmed";
   if (level === "Community Reported") return "community";
+  if (level === "Public Directory") return "directory";
   return "unverified";
 }
 

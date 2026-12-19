@@ -10,13 +10,13 @@ export const CATEGORIES: {
   { id: "all", label: "All", short: "All", color: "#A65D3B" },
   { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#2F6B3A" },
   { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
-  { id: "maybe", label: "Maybe Seed Oil Free", short: "Maybe", color: "#C47B2B" },
+  { id: "maybe", label: "Unconfirmed Seed Oil Status", short: "Unconfirmed", color: "#C47B2B" },
   { id: "raw_dairy", label: "Raw Milk", short: "Raw Milk", color: "#C4A574" },
   { id: "farm", label: "Local Farms", short: "Farms", color: "#A65D3B" },
-  { id: "grass_fed_beef", label: "Grass-Fed Beef", short: "Beef", color: "#8B5A2B" },
+  { id: "grass_fed_beef", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#8B5A2B" },
   { id: "pork", label: "Pork", short: "Pork", color: "#E7A0A8" },
   { id: "chicken", label: "Chicken & Eggs", short: "Eggs", color: "#D4A017" },
-  { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
+  { id: "grass_fed_meat", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#8B5E3C" },
   { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
   { id: "game_meat", label: "Wild/Pasture Game Meat", short: "Game Meat", color: "#6B4A32" },
   { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A65D3B" },
@@ -147,7 +147,7 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
     badges.push({ key: "sof", label: place.seedOilFreeLevel || "Seed Oil Free", className: "badge-seed_oil_free" });
   }
   if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) {
-    badges.push({ key: "maybe", label: "Maybe Seed Oil Free", className: "badge-maybe" });
+    badges.push({ key: "maybe", label: "Unconfirmed Seed Oil Status", className: "badge-maybe" });
   }
   if (place.seedOilFreeLevel === "Unverified") {
     badges.push({ key: "seed-unverified", label: "Seed Oil Status: Unverified", className: "badge-verify" });

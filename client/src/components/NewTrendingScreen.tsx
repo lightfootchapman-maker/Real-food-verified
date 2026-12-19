@@ -18,6 +18,7 @@ import {
   summarizeLocalReviews,
 } from "../productReviews";
 import { ProductIngredients, ProductPhoto, ProductPrice, ProductWebsiteLink, productPriceLabel } from "./ProductPhoto";
+import { Bookmark } from "lucide-react";
 import { placeIconKind } from "../categories";
 import { formatEvidenceDate, verificationPill } from "../evidence";
 import { PlaceIcon } from "../icons";
@@ -268,24 +269,57 @@ function ProductReviewsPanel({
   );
 }
 
+const SEED_OIL = /\b(canola|soybean|soya|sunflower|safflower|cottonseed|grapeseed|grape seed|rice bran|vegetable oil|corn oil)\b/i;
+const REFINED_SUGAR = /\b(cane sugar|brown sugar|high[- ]fructose|corn syrup|dextrose|sucrose|refined sugar)\b/i;
+
+function productFlags(product: TrendingProduct) {
+  const text = [product.ingredients, product.fatOil, product.sweetener].filter(Boolean).join(" ");
+  const flags: string[] = [];
+  if (SEED_OIL.test(text)) flags.push("Contains a listed seed oil");
+  if (REFINED_SUGAR.test(text)) flags.push("Contains refined sugar");
+  return flags;
+}
+
+function productPrefIndicators(product: TrendingProduct) {
+  const indicators: string[] = [];
+  if (isCatalogProduct(product)) indicators.push("Seed-oil-free");
+  if (isCatalogProduct(product)) indicators.push("Sugar-free");
+  if (product.organicStatus === "USDA Organic" || product.organicStatus === "Organic Ingredients") {
+    indicators.push(product.organicStatus);
+  }
+  return indicators;
+}
+
 function ProductDetailSheet({
   product,
   saved,
   reviewerName,
+  catalog,
   onClose,
   onToggleSave,
+  onOpenAlternative,
   onSummaryChange,
 }: {
   product: TrendingProduct;
   saved: boolean;
   reviewerName?: string;
+  catalog: TrendingProduct[];
   onClose: () => void;
   onToggleSave: () => void;
+  onOpenAlternative: (productId: string) => void;
   onSummaryChange: (productId: string, summary: ProductReviewSummary | null) => void;
 }) {
   const badge = organicBadge(product.organicStatus);
   const price = productPriceLabel(product.price);
   const touchStartY = useRef<number | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportNote, setReportNote] = useState("");
+  const [reportStatus, setReportStatus] = useState("");
+  const flags = productFlags(product);
+  const alternatives = catalog
+    .filter((item) => item.id !== product.id && item.category === product.category)
+    .slice(0, 4);
+  const updated = formatReviewDate(product.createdAt || "");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -342,7 +376,24 @@ function ProductDetailSheet({
               </p>
             )}
           </div>
+          <section className="product-detail-block">
+            <h3>Food preference compatibility</h3>
+            <p>{productPrefIndicators(product).join(" · ") || "Preference match is unknown until ingredients are listed."}</p>
+          </section>
+          <section className="product-detail-block">
+            <h3>Organic certification</h3>
+            <p>{product.organicStatus || "Unknown / unavailable"}</p>
+          </section>
+          <section className="product-detail-block">
+            <h3>Seed oil status</h3>
+            <p>{isCatalogProduct(product) ? "Listed as seed-oil-free in the verified trending catalog." : "Unknown / unavailable"}</p>
+          </section>
+          <section className="product-detail-block">
+            <h3>Flagged ingredients</h3>
+            <p>{product.ingredients ? (flags.length ? flags.join(" · ") : "No listed seed oils or refined sugars were found in the available ingredient text.") : "Unknown / unavailable"}</p>
+          </section>
           <ProductIngredients product={product} full />
+          {!product.ingredients && <p className="fine-print">Ingredient list: Unknown / unavailable. This page does not invent ingredients.</p>}
           {product.notes && (
             <div className="product-detail-notes">
               <strong>Why it’s trending</strong>
@@ -350,6 +401,31 @@ function ProductDetailSheet({
             </div>
           )}
           {!product.sample && product.verificationNote && <p className="product-notes">{product.verificationNote}</p>}
+          {alternatives.length > 0 && (
+            <section className="product-detail-block">
+              <h3>Recommended alternatives</h3>
+              <div className="product-alt-list">
+                {alternatives.map((item) => (
+                  <button key={item.id} type="button" className="product-alt" onClick={() => onOpenAlternative(item.id)}>
+                    <strong>{item.name}</strong>
+                    <small>{item.brand}</small>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          <section className="product-detail-block">
+            <h3>Information source & last updated</h3>
+            <p>
+              {product.verificationNote || product.priceNote || "Verified trending catalog listing."}
+              {updated ? ` · Last updated ${updated}` : " · Last updated date unavailable"}
+            </p>
+            {product.priceSourceUrl ? (
+              <a href={product.priceSourceUrl} target="_blank" rel="noreferrer">
+                Price source
+              </a>
+            ) : null}
+          </section>
           <ProductReviewsPanel productId={product.id} reviewerName={reviewerName} onSummaryChange={onSummaryChange} />
           <div className="product-detail-actions">
             {price && (
@@ -362,7 +438,43 @@ function ProductDetailSheet({
             <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
               {saved ? "Saved" : "Save"}
             </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setReportOpen((open) => !open)}>
+              Report incorrect information
+            </button>
           </div>
+          {reportOpen && (
+            <form
+              className="product-report-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const note = reportNote.trim();
+                if (note.length < 8) {
+                  setReportStatus("Please describe what looks incorrect.");
+                  return;
+                }
+                const key = "rfv-product-corrections";
+                const current = JSON.parse(localStorage.getItem(key) || "[]") as unknown[];
+                localStorage.setItem(
+                  key,
+                  JSON.stringify([{ productId: product.id, note, createdAt: new Date().toISOString() }, ...current].slice(0, 80)),
+                );
+                setReportNote("");
+                setReportOpen(false);
+                setReportStatus("Thanks. Your report was saved for review.");
+              }}
+            >
+              <textarea
+                value={reportNote}
+                onChange={(event) => setReportNote(event.target.value)}
+                rows={3}
+                placeholder="What is incorrect about this product listing?"
+              />
+              <button type="submit" className="btn btn-secondary">
+                Send report
+              </button>
+            </form>
+          )}
+          {reportStatus && <p className="fine-print">{reportStatus}</p>}
         </div>
       </section>
     </>
@@ -481,9 +593,8 @@ export function NewTrendingScreen({
           Submit
         </button>
       </div>
-      <p className="brand-kicker">Fresh finds</p>
-      <h1>New & Trending</h1>
-      <p className="trending-lede">Verified seed-oil-free foods. Tap a product for ingredients, notes, and the brand site.</p>
+      <h1>Products</h1>
+      <p className="trending-lede">Verified foods from the trending catalog. Tap a product for ingredients, notes, and the brand site.</p>
 
       {showProducts && (
         <label className="trending-search">
@@ -549,15 +660,22 @@ export function NewTrendingScreen({
             {visibleProducts.map((product) => {
               const saved = savedIds.has(product.id);
               const price = productPriceLabel(product.price);
+              const indicators = productPrefIndicators(product);
               return (
                 <article key={product.id} className="product-tile">
                   <button type="button" className="product-tile-open" onClick={() => setSelectedId(product.id)}>
                     <ProductPhoto product={product} compact />
-                    {price && <ProductPrice price={product.price} />}
-                    {price && product.priceNote && <p className="product-price-note">{product.priceNote}</p>}
-                    <h3>{product.name}</h3>
-                    <ProductRatingRow summary={reviewSummaries[product.id]} />
                     <p className="product-tile-brand">{product.brand}</p>
+                    <h3>{product.name}</h3>
+                    {price && <ProductPrice price={product.price} />}
+                    {indicators.length > 0 && (
+                      <p className="product-pref-row">
+                        {indicators.map((item) => (
+                          <span key={item}>{item}</span>
+                        ))}
+                      </p>
+                    )}
+                    <ProductRatingRow summary={reviewSummaries[product.id]} />
                   </button>
                   <span className="product-rank-pill">{product.rank ? `#${product.rank}` : "New"}</span>
                   <button
@@ -570,11 +688,18 @@ export function NewTrendingScreen({
                       onToggleSaveProduct(product);
                     }}
                   >
-                    {saved ? "♥" : "♡"}
+                    <Bookmark size={16} aria-hidden="true" />
                   </button>
                 </article>
               );
             })}
+            {products.length === 0 && !error && (
+              <div className="product-grid" aria-hidden="true">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="product-tile is-skeleton" />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -623,7 +748,9 @@ export function NewTrendingScreen({
           saved={savedIds.has(selectedProduct.id)}
           reviewerName={reviewerName}
           onClose={() => setSelectedId(null)}
+          catalog={products}
           onToggleSave={() => onToggleSaveProduct(selectedProduct)}
+          onOpenAlternative={setSelectedId}
           onSummaryChange={updateSummary}
         />
       )}

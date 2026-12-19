@@ -37,7 +37,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
         <h2>Show just one kind of real food spot</h2>
       </div>
       <div className="category-switcher-row" role="tablist" aria-label="Place categories">
-        {CATEGORIES.map((cat) => {
+        {CATEGORIES.filter((cat) => cat.id !== "grass_fed_meat").map((cat) => {
           const selected = value === cat.id;
           const icon = CATEGORY_ICONS[cat.id];
           return (

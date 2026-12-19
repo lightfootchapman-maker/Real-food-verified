@@ -143,8 +143,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
 
   return (
     <div className="scan-screen">
-      <p className="brand-kicker">Grocery check</p>
-      <h1>Scan a product</h1>
+      <h1>Scanner</h1>
       <p className="fine-print">
         Point the camera at a barcode. Real Food Verified checks the ingredient list against your saved food standards and does not invent product data.
       </p>
