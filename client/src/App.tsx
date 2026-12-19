@@ -31,6 +31,9 @@ const EMPTY_COUNTS: PlaceCounts = {
   farmers_market: 0,
   bakery: 0,
   refined_sugar_free: 0,
+  grass_fed_meat: 0,
+  corn_soy_free: 0,
+  multi_category: 0,
 };
 
 function loadSaved() {
@@ -358,7 +361,7 @@ export default function App() {
   }
 
   function showOnMap(place: Place) {
-    setSelected(place);
+    setSelected(mobile ? null : place);
     setView(mobile ? "map" : view === "feed" ? "split" : view);
     setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
   }

@@ -307,6 +307,9 @@ a { color: var(--cinnamon-deep); }
 .badge-maybe { background: #f6e2c4; color: #7a4b12; }
 .badge-organic { background: #e4ead3; }
 .badge-raw_dairy { background: #f3e6cf; }
+.badge-grass_fed_meat { background: #ead9c8; }
+.badge-corn_soy_free { background: #e4ead3; }
+.badge-multi_category { background: #f3ddd0; }
 .badge-organic_grocery { background: #ead9c8; }
 .badge-farmers_market { background: #f6e2c4; }
 .badge-bakery { background: #f3ddd0; }

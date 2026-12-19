@@ -11,6 +11,9 @@ export const CATEGORIES: {
   { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#A0522D" },
   { id: "maybe", label: "Maybe Seed Oil Free", short: "Maybe", color: "#C47B2B" },
   { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
+  { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
+  { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
+  { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A0522D" },
   { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#8B5E3C" },
   { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
   { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#B5653B" },
@@ -38,7 +41,7 @@ export function categoryColor(id: PlaceCategory) {
   return CATEGORIES.find((c) => c.id === id)?.color ?? "#A0522D";
 }
 
-export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source">) {
+export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights">) {
   const badges: { key: string; label: string; className: string }[] = [];
   if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") {
     badges.push({ key: "certified-sof", label: "Certified 100% Seed Oil Free", className: "badge-seed_oil_free" });
@@ -77,5 +80,9 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   if (place.source === "osm") badges.push({ key: "live", label: "Live nearby", className: "badge-live" });
   if (place.source === "community") badges.push({ key: "community", label: "Verified Contributor", className: "badge-community" });
   if (place.source === "us-verified") badges.push({ key: "us", label: "US Verified", className: "badge-community" });
+  if (place.source === "us-farm") badges.push({ key: "farm", label: "Verified Farm", className: "badge-community" });
+  if (place.categories.includes("raw_dairy") && place.categories.includes("grass_fed_meat") && place.categories.includes("corn_soy_free")) {
+    badges.push({ key: "triple", label: "Raw Dairy + Meat + Corn & Soy Free", className: "badge-featured" });
+  }
   return badges;
 }

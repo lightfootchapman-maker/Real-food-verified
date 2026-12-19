@@ -100,12 +100,28 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
             <strong>Cooking oils:</strong> {place.cookingOils}
           </p>
         )}
-        {place.notes && !howWeKnow.includes(place.notes) && (
+        {place.notes && place.notes !== place.productsDetail && !howWeKnow.includes(place.notes) && (
           <p>
             <strong>Notes:</strong> {place.notes}
           </p>
         )}
       </section>
+
+      {place.productsDetail && (
+        <p>
+          <strong>Products:</strong> {place.productsDetail}
+        </p>
+      )}
+      {place.fulfillment && (
+        <p>
+          <strong>Fulfillment:</strong> {place.fulfillment}
+        </p>
+      )}
+      {place.phone && (
+        <p>
+          <strong>Phone:</strong> <a href={`tel:${place.phone}`}>{place.phone}</a>
+        </p>
+      )}
 
       {place.organicDetails && (
         <p>
@@ -115,9 +131,17 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
 
       {place.highlights.length > 0 && (
         <ul className="highlight-list">
-          {place.highlights.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
+          {place.highlights
+            .filter(
+              (item) =>
+                item !== place.productsDetail &&
+                item !== place.fulfillment &&
+                item !== "Raw dairy, grass-fed meat, and corn- and soy-free foods" &&
+                item !== "Multi-category farm",
+            )
+            .map((item) => (
+              <li key={item}>{item}</li>
+            ))}
         </ul>
       )}
       {place.marketDays && (

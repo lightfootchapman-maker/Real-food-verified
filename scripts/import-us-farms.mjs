@@ -1,0 +1,215 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zipcodes from "zipcodes";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const sourcePath = path.join(root, "server/data/us-regenerative-farms.json");
+const curatedPath = path.join(root, "server/data/curated.json");
+const outPath = path.join(root, "server/data/us-farms.json");
+const enrichmentPath = path.join(root, "server/data/curated-farm-enrichment.json");
+
+function normalize(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function zip5(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length >= 5) return digits.slice(0, 5);
+  return "";
+}
+
+function hash32(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function locateFallback(record) {
+  const zip = zip5(record.zip);
+  if (zip) {
+    const hit = zipcodes.lookup(zip);
+    if (hit?.latitude && hit?.longitude) return { lat: hit.latitude, lon: hit.longitude, method: "zip" };
+  }
+  const cityHits = zipcodes.lookupByName(record.city, record.state) || [];
+  const cityHit = cityHits.find((hit) => hit.latitude && hit.longitude);
+  if (cityHit) return { lat: cityHit.latitude, lon: cityHit.longitude, method: "city" };
+  return null;
+}
+
+function uniqueList(value) {
+  const seen = new Set();
+  const parts = String(value || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => {
+      const key = part.toLowerCase();
+      if (!part || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  return parts
+    .filter((part) => !parts.some((other) => other !== part && other.toLowerCase().startsWith(part.toLowerCase())))
+    .join(", ");
+}
+
+function categoriesFor(record) {
+  const categories = [];
+  if (record.raw_dairy) categories.push("raw_dairy");
+  if (record.grass_fed_grass_finished_meat) categories.push("grass_fed_meat");
+  if (record.pasture_raised_corn_soy_free) categories.push("corn_soy_free");
+  if (record.multi_category) categories.push("multi_category");
+  return categories;
+}
+
+function isTriple(record) {
+  return Boolean(record.raw_dairy && record.grass_fed_grass_finished_meat && record.pasture_raised_corn_soy_free);
+}
+
+function highlightsFor(record) {
+  const highlights = [];
+  if (isTriple(record)) highlights.push("Raw dairy, grass-fed meat, and corn- and soy-free foods");
+  else if (record.multi_category) highlights.push("Multi-category farm");
+  if (record.products_detail) highlights.push(record.products_detail);
+  if (record.fulfillment) highlights.push(uniqueList(record.fulfillment));
+  return highlights.slice(0, 3);
+}
+
+function verificationNote(record) {
+  const parts = ["Verified farm directory listing."];
+  if (record.categories?.length) parts.push(`Categories: ${record.categories.join(", ")}.`);
+  parts.push("Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.");
+  return parts.join(" ");
+}
+
+function farmPlace(record, lat, lon, coordMethod) {
+  const triple = isTriple(record);
+  return {
+    id: `farm-${record.id}`,
+    name: record.name,
+    categories: categoriesFor(record),
+    lat: Number(lat.toFixed(6)),
+    lon: Number(lon.toFixed(6)),
+    address: record.full_address || [record.street_address, record.city, record.state, record.zip].filter(Boolean).join(", "),
+    city: record.city || "",
+    region: record.state || "",
+    country: "United States",
+    zip: zip5(record.zip) || String(record.zip || ""),
+    highlights: highlightsFor(record),
+    website: record.website || "",
+    notes: record.products_detail || "",
+    phone: record.phone || "",
+    productsDetail: record.products_detail || "",
+    fulfillment: uniqueList(record.fulfillment),
+    sourceUrl: record.source_url || "",
+    venueType: "Farm",
+    featured: triple || Boolean(record.multi_category),
+    source: "us-farm",
+    verificationTags: ["visited_farm_market"],
+    verificationNote: verificationNote(record),
+    coordMethod,
+    tripleCategory: triple,
+  };
+}
+
+function overlapsCurated(record, lat, lon, curated) {
+  const name = normalize(record.name);
+  const city = normalize(record.city);
+  const state = normalize(record.state);
+  return curated.find((place) => {
+    const placeName = normalize(place.name);
+    const placeCity = normalize(place.city);
+    const sameName = placeName === name || placeName.includes(name) || name.includes(placeName);
+    const sameCity = city && placeCity && (city === placeCity || placeCity.includes(city) || city.includes(placeCity));
+    const sameState = !state || !place.region || normalize(place.region) === state || normalize(place.address).includes(state);
+    if (sameName && sameCity && sameState) return true;
+    if (Number.isFinite(lat) && Number.isFinite(lon) && Number.isFinite(place.lat) && Number.isFinite(place.lon)) {
+      const distance = haversineKm(lat, lon, place.lat, place.lon);
+      if (distance <= 0.6 && sameName) return true;
+    }
+    return false;
+  });
+}
+
+const source = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
+const curated = JSON.parse(fs.readFileSync(curatedPath, "utf8"));
+const imported = [];
+const enrichments = [];
+const methods = { exact: 0, zip: 0, city: 0, missing: 0 };
+
+for (const record of source) {
+  let lat = record.latitude == null || record.latitude === "" ? NaN : Number(record.latitude);
+  let lon = record.longitude == null || record.longitude === "" ? NaN : Number(record.longitude);
+  let method = "exact";
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    const fallback = locateFallback(record);
+    if (!fallback) {
+      methods.missing += 1;
+      continue;
+    }
+    const hash = hash32(record.id);
+    lat = fallback.lat + ((hash % 1000) / 1000 - 0.5) * 0.01;
+    lon = fallback.lon + (((Math.floor(hash / 1000) % 1000) / 1000) - 0.5) * 0.012;
+    method = fallback.method;
+  }
+  methods[method] += 1;
+  const overlap = overlapsCurated(record, lat, lon, curated);
+  if (overlap) {
+    enrichments.push({
+      id: overlap.id,
+      farmId: record.id,
+      name: record.name,
+      lat: Number(lat.toFixed(6)),
+      lon: Number(lon.toFixed(6)),
+      address: record.full_address || overlap.address,
+      city: record.city || overlap.city,
+      region: record.state || overlap.region,
+      zip: zip5(record.zip),
+      website: record.website || overlap.website || "",
+      phone: record.phone || "",
+      productsDetail: record.products_detail || "",
+      fulfillment: uniqueList(record.fulfillment),
+      sourceUrl: record.source_url || "",
+      extraCategories: categoriesFor(record),
+      highlights: highlightsFor(record),
+      featured: isTriple(record) || Boolean(record.multi_category) || Boolean(overlap.featured),
+      verificationNote: verificationNote(record),
+      coordMethod: method,
+    });
+    continue;
+  }
+  imported.push(farmPlace(record, lat, lon, method));
+}
+
+fs.writeFileSync(outPath, JSON.stringify(imported));
+fs.writeFileSync(enrichmentPath, JSON.stringify(enrichments, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      source: source.length,
+      imported: imported.length,
+      mergedOverlaps: enrichments.length,
+      accounted: imported.length + enrichments.length,
+      methods,
+      overlaps: enrichments.map((row) => ({ farm: row.name, curatedId: row.id })),
+    },
+    null,
+    2,
+  ),
+);

@@ -1,0 +1,165 @@
+[
+  {
+    "id": "curated-055",
+    "farmId": "the-family-cow-pa",
+    "name": "The Family Cow",
+    "lat": 39.965357,
+    "lon": -77.575605,
+    "address": "3854 Olde Scotland Road, Chambersburg, PA 17202",
+    "city": "Chambersburg",
+    "region": "PA",
+    "zip": "17202",
+    "website": "https://yourfamilyfarmer.com",
+    "phone": "(717) 491-4004",
+    "productsDetail": "Raw cow milk/butter/cream/cheese/kefir/a2, Raw goat cheese, Grass-fed/grass-finished meats; Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn-free & soy-free eggs, chicken, and pork",
+    "fulfillment": "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping",
+    "sourceUrl": "https://yourfamilyfarmer.com/",
+    "extraCategories": [
+      "raw_dairy",
+      "grass_fed_meat",
+      "corn_soy_free",
+      "multi_category"
+    ],
+    "highlights": [
+      "Raw dairy, grass-fed meat, and corn- and soy-free foods",
+      "Raw cow milk/butter/cream/cheese/kefir/a2, Raw goat cheese, Grass-fed/grass-finished meats; Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn-free & soy-free eggs, chicken, and pork",
+      "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping"
+    ],
+    "featured": true,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy, Grass-Fed Grass-Finished Meat, Pasture-Raised Corn & Soy Free. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-060",
+    "farmId": "prigel-family-creamery-md",
+    "name": "Prigel Family Creamery",
+    "lat": 39.471827,
+    "lon": -76.507716,
+    "address": "4852 Long Green Road, Glen Arm, MD 21057",
+    "city": "Glen Arm",
+    "region": "MD",
+    "zip": "21057",
+    "website": "https://prigelfamilycreamery.com",
+    "phone": "(410) 510-7488",
+    "productsDetail": "Raw cow milk, Grass-fed/grass-finished meats",
+    "fulfillment": "On-farm pickup (contact farm)",
+    "sourceUrl": "https://getrawmilk.com/map/prigel-family-creamery-glen-arm-md",
+    "extraCategories": [
+      "raw_dairy",
+      "grass_fed_meat",
+      "multi_category"
+    ],
+    "highlights": [
+      "Multi-category farm",
+      "Raw cow milk, Grass-fed/grass-finished meats",
+      "On-farm pickup (contact farm)"
+    ],
+    "featured": true,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy, Grass-Fed Grass-Finished Meat. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-032",
+    "farmId": "raw-farm-ca",
+    "name": "Raw Farm",
+    "lat": 36.629302,
+    "lon": -119.989132,
+    "address": "7221 S Jameson Ave, Fresno, CA 93706-9386",
+    "city": "Fresno",
+    "region": "CA",
+    "zip": "93706",
+    "website": "https://rawfarmusa.com",
+    "phone": "(559) 846-9732",
+    "productsDetail": "Raw cow milk/butter/cream/cheese/kefir",
+    "fulfillment": "Herdshare / Buying club",
+    "sourceUrl": "https://getrawmilk.com/map/raw-farm-organic-pastures-fresno",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk/butter/cream/cheese/kefir",
+      "Herdshare / Buying club"
+    ],
+    "featured": true,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-057",
+    "farmId": "flayvors-of-cook-farm-ma",
+    "name": "Flayvors Of Cook Farm",
+    "lat": 42.329574,
+    "lon": -72.549906,
+    "address": "129 S Maple St, Hadley, MA 01035",
+    "city": "Hadley",
+    "region": "MA",
+    "zip": "01035",
+    "website": "https://flayvors.com",
+    "phone": "(413) 584-2224",
+    "productsDetail": "Raw cow milk/icecream",
+    "fulfillment": "On-farm store / pickup",
+    "sourceUrl": "https://getrawmilk.com/map/flayvors-of-cook-farm-hadley-ma",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk/icecream",
+      "On-farm store / pickup"
+    ],
+    "featured": true,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-064",
+    "farmId": "churchtown-dairy-ny",
+    "name": "Churchtown Dairy",
+    "lat": 42.228628,
+    "lon": -73.753401,
+    "address": "Hudson, NY 12534",
+    "city": "Hudson",
+    "region": "NY",
+    "zip": "12534",
+    "website": "https://churchtowndairy.org",
+    "phone": "(518) 851-2042",
+    "productsDetail": "Raw cow milk/cheese/a2",
+    "fulfillment": "On-farm pickup (contact farm), Contact farm for street address",
+    "sourceUrl": "https://getrawmilk.com/map/churchtown-dairy-hudson",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk/cheese/a2",
+      "On-farm pickup (contact farm), Contact farm for street address"
+    ],
+    "featured": false,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-043",
+    "farmId": "cast-iron-farm-or",
+    "name": "Cast Iron Farm",
+    "lat": 45.215657,
+    "lon": -123.149196,
+    "address": "4717 NE Riverside Loop, Mcminnville, OR 97128-8426",
+    "city": "Mcminnville",
+    "region": "OR",
+    "zip": "97128",
+    "website": "https://www.castironfarm.com",
+    "phone": "(503) 560-8600",
+    "productsDetail": "Raw cow milk/a2, Raw sheep milk",
+    "fulfillment": "On-farm store / pickup, Herdshare / Buying club",
+    "sourceUrl": "https://getrawmilk.com/map/cast-iron-farm-mcminnville",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk/a2, Raw sheep milk",
+      "On-farm store / pickup, Herdshare / Buying club"
+    ],
+    "featured": false,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  }
+]

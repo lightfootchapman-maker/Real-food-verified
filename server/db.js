@@ -9,6 +9,8 @@ const dbPath = path.join(dataDir, "real-food-verified.db");
 const curatedPath = path.join(root, "server/data/curated.json");
 const usVerifiedPath = path.join(root, "server/data/us-verified.json");
 const enrichmentPath = path.join(root, "server/data/curated-us-enrichment.json");
+const farmsPath = path.join(root, "server/data/us-farms.json");
+const farmEnrichmentPath = path.join(root, "server/data/curated-farm-enrichment.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 
@@ -73,6 +75,9 @@ ensureColumn("places", "organic_details", "TEXT");
 ensureColumn("places", "seed_oil_free_level", "TEXT");
 ensureColumn("places", "refined_sugar_free", "TEXT");
 ensureColumn("places", "source_url", "TEXT");
+ensureColumn("places", "phone", "TEXT");
+ensureColumn("places", "products_detail", "TEXT");
+ensureColumn("places", "fulfillment", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -110,6 +115,9 @@ function rowToPlace(row) {
     seedOilFreeLevel: row.seed_oil_free_level || "",
     refinedSugarFree: row.refined_sugar_free || "",
     sourceUrl: row.source_url || "",
+    phone: row.phone || "",
+    productsDetail: row.products_detail || "",
+    fulfillment: row.fulfillment || "",
   };
 }
 
@@ -123,8 +131,9 @@ const insertPlace = db.prepare(`
     id, name, categories, lat, lon, address, city, region, country,
     highlights, website, notes, market_days, featured, source, created_at,
     verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
-    organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url,
+    phone, products_detail, fulfillment
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 function writePlace(place, source, createdAt) {
@@ -156,6 +165,9 @@ function writePlace(place, source, createdAt) {
     place.seedOilFreeLevel || "",
     place.refinedSugarFree || "",
     place.sourceUrl || "",
+    place.phone || "",
+    place.productsDetail || "",
+    place.fulfillment || "",
   );
 }
 
@@ -251,6 +263,71 @@ export function seedUsVerified() {
   return places.length;
 }
 
+export function seedUsFarms() {
+  if (!fs.existsSync(farmsPath)) {
+    console.warn("US farm dataset missing at", farmsPath);
+    return 0;
+  }
+  const places = JSON.parse(fs.readFileSync(farmsPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM places WHERE source = 'us-farm'").run();
+    for (const place of places) writePlace(place, "us-farm", now);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  applyFarmEnrichment();
+  refreshPlaceCache();
+  return places.length;
+}
+
+function applyFarmEnrichment() {
+  if (!fs.existsSync(farmEnrichmentPath)) return 0;
+  const enrichments = JSON.parse(fs.readFileSync(farmEnrichmentPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    for (const extra of enrichments) {
+      const current = getPlace(extra.id);
+      if (!current) continue;
+      const categories = [...new Set([...(current.categories || []), ...(extra.extraCategories || [])])];
+      writePlace(
+        {
+          ...current,
+          categories,
+          lat: extra.lat ?? current.lat,
+          lon: extra.lon ?? current.lon,
+          address: extra.address || current.address,
+          city: extra.city || current.city,
+          region: extra.region || current.region,
+          zip: extra.zip || current.zip,
+          website: extra.website || current.website,
+          phone: extra.phone || current.phone,
+          productsDetail: extra.productsDetail || current.productsDetail,
+          fulfillment: extra.fulfillment || current.fulfillment,
+          sourceUrl: extra.sourceUrl || current.sourceUrl,
+          highlights: extra.highlights?.length ? extra.highlights : current.highlights,
+          featured: Boolean(extra.featured || current.featured),
+          venueType: current.venueType || "Farm",
+          notes: extra.productsDetail || current.notes,
+          verificationNote: extra.verificationNote || current.verificationNote,
+          verificationTags: current.verificationTags?.length ? current.verificationTags : ["visited_farm_market"],
+        },
+        current.source,
+        current.createdAt || now,
+      );
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return enrichments.length;
+}
+
 export function listPlaces() {
   if (!placeCache) refreshPlaceCache();
   return placeCache;
@@ -281,6 +358,9 @@ function placeMatchesQuery(place, q) {
     place.organicStatus,
     place.seedOilFreeLevel,
     place.venueType,
+    place.phone,
+    place.productsDetail,
+    place.fulfillment,
     ...(place.highlights || []),
   ]
     .join(" ")
@@ -316,6 +396,9 @@ export function queryPlaces(options = {}) {
     farmers_market: 0,
     bakery: 0,
     refined_sugar_free: 0,
+    grass_fed_meat: 0,
+    corn_soy_free: 0,
+    multi_category: 0,
   };
   for (const place of searched) {
     const isMaybe = place.categories.includes("maybe");

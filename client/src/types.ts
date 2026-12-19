@@ -7,7 +7,10 @@ export type CategoryId =
   | "organic_grocery"
   | "farmers_market"
   | "bakery"
-  | "refined_sugar_free";
+  | "refined_sugar_free"
+  | "grass_fed_meat"
+  | "corn_soy_free"
+  | "multi_category";
 
 export type PlaceCategory = Exclude<CategoryId, "all">;
 
@@ -40,6 +43,9 @@ export type Place = {
   seedOilFreeLevel?: string;
   refinedSugarFree?: string;
   sourceUrl?: string;
+  phone?: string;
+  productsDetail?: string;
+  fulfillment?: string;
 };
 
 export type MapPlace = Pick<

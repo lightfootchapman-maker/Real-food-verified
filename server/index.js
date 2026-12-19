@@ -14,6 +14,7 @@ import {
   readCache,
   seedComments,
   seedCurated,
+  seedUsFarms,
   seedUsVerified,
   writeCache,
 } from "./db.js";
@@ -42,8 +43,9 @@ const VERIFY_TAGS = new Set([
 
 seedCurated();
 const usCount = seedUsVerified();
+const farmCount = seedUsFarms();
 seedComments();
-console.log(`Seeded ${listPlaces().length} places, including ${usCount} US verified locations`);
+console.log(`Seeded ${listPlaces().length} places, including ${usCount} US verified locations and ${farmCount} farms`);
 
 const app = express();
 app.use(express.json({ limit: "200kb" }));
