@@ -22,7 +22,15 @@ Then open the Vite URL (usually `http://127.0.0.1:5173`). The API stays on port 
 
 ## Logo
 
-The official Real Food Verified mark lives at `client/public/real-food-verified-logo.png`. The header, favicon, and Apple touch icon all use that file.
+The official Real Food Verified mark lives at `client/public/real-food-verified-logo.png`. The header and favicon use that file. The Home Screen icon is `client/public/apple-touch-icon.png`.
+
+## iPhone Home Screen and GitHub Pages
+
+`npm run build` writes a static site in `dist/` with relative paths, so the same build works in the iOS app and on GitHub Pages at `https://<user>.github.io/<repo>/`.
+
+On iPhone, open the HTTPS Pages link in Safari, tap Share, then Add to Home Screen. The installed name is Real Food.
+
+The Pages workflow in `.github/workflows/deploy-pages.yml` publishes `dist/` after a push to `main`. In the GitHub repository, set Pages to GitHub Actions.
 
 ## Data
 

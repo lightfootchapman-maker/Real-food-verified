@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -513,12 +514,22 @@ app.get("/api/discover", async (req, res) => {
   }
 });
 
-app.use(express.static(dist));
+function sendAppIndex(res, next) {
+  fs.readFile(path.join(dist, "index.html"), "utf8", (err, html) => {
+    if (err) return next(err);
+    const marked = html.includes("__RFV_HAS_API__")
+      ? html
+      : html.replace("<head>", "<head>\n    <script>window.__RFV_HAS_API__=true</script>");
+    res.setHeader("Cache-Control", "no-cache");
+    res.type("html").send(marked);
+  });
+}
+
+app.get(["/", "/index.html"], (_req, res, next) => sendAppIndex(res, next));
+app.use(express.static(dist, { index: false }));
 app.get(/.*/, (req, res, next) => {
   if (req.path.startsWith("/api")) return next();
-  res.sendFile(path.join(dist, "index.html"), (err) => {
-    if (err) next();
-  });
+  sendAppIndex(res, next);
 });
 
 app.listen(PORT, "0.0.0.0", () => {

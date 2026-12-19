@@ -58,8 +58,18 @@ export function apiUrl(path: string) {
   return `${base}${path}`;
 }
 
+function apiHostedHere() {
+  if (String(import.meta.env.VITE_API_BASE_URL || "").trim()) return true;
+  if (import.meta.env.DEV) return true;
+  return typeof window !== "undefined" && window.__RFV_HAS_API__ === true;
+}
+
 async function backendAvailable() {
   if (offlineMode) return false;
+  if (!apiHostedHere()) {
+    offlineMode = true;
+    return false;
+  }
   if (!backendProbe) {
     backendProbe = fetch(apiUrl("/api/health"), { credentials: "include" })
       .then((res) => {
