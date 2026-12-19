@@ -73,9 +73,18 @@ function hash32(value) {
 
 function normalize(value) {
   return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+function seedRank(level) {
+  if (level === "Certified 100% Seed Oil Free") return 3;
+  if (level === "100% Seed Oil Free") return 2;
+  if (level === "Maybe") return 1;
+  return 0;
 }
 
 function zip5(value) {
@@ -199,7 +208,7 @@ for (const record of source) {
   const overlap = overlapsCurated(record, curated);
   if (overlap) {
     skipped.push({ name: record.name, city: record.city, address: record.full_address, curatedId: overlap.id, curatedName: overlap.name });
-    enrichments.push({
+    const enrichment = {
       id: overlap.id,
       brand: record.brand_or_chain || "",
       venueType: record.category || "Restaurant",
@@ -214,7 +223,12 @@ for (const record of source) {
       notes: record.notes || overlap.notes || "",
       extraCategories: categoriesFor(record),
       verificationNote: verificationNote(record),
-    });
+    };
+    const existing = enrichments.findIndex((item) => item.id === overlap.id);
+    if (existing === -1) enrichments.push(enrichment);
+    else if (seedRank(enrichment.seedOilFreeLevel) >= seedRank(enrichments[existing].seedOilFreeLevel)) {
+      enrichments[existing] = enrichment;
+    }
     continue;
   }
   const id = `us-${hash32(`${record.name}|${record.full_address}|${record.city}|${record.state}`).toString(16)}`;
