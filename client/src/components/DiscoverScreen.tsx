@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { fetchHome, fetchTrending, formatDistance, type HomeSections, type TrendingProduct } from "../api";
 import { placeIconKind, type IconKind } from "../categories";
 import { PlaceIcon } from "../icons";
+import { ProductIngredients, ProductPhoto, ProductWebsiteLink } from "./ProductPhoto";
 import { evidenceLevel } from "../evidence";
 import type { FoodPreferences } from "../preferences";
 import type { CategoryId, Place } from "../types";
@@ -154,6 +155,7 @@ export function DiscoverScreen({
           <div className="discover-rail-track">
             {products.map((product) => (
               <article key={product.id} className="discover-card product-shelf-card">
+                <ProductPhoto product={product} compact />
                 <small className="product-rank">{product.rank ? `#${product.rank} Trending` : product.verificationBadge}</small>
                 <strong>{product.name}</strong>
                 <span>{product.brand}</span>
@@ -163,11 +165,11 @@ export function DiscoverScreen({
                     {product.organicStatus}
                   </small>
                 )}
-                <small>{product.fatOil}</small>
-                {product.sweetener && <small>{product.sweetener}</small>}
+                <ProductIngredients product={product} />
                 <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
                   {savedIds.has(product.id) ? "Saved" : "Save"}
                 </button>
+                <ProductWebsiteLink product={product} />
               </article>
             ))}
           </div>

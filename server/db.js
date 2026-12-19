@@ -159,6 +159,8 @@ ensureColumn("trending_products", "rank", "INTEGER");
 ensureColumn("trending_products", "organic_status", "TEXT");
 ensureColumn("trending_products", "sweetener", "TEXT");
 ensureColumn("trending_products", "url", "TEXT");
+ensureColumn("trending_products", "image_url", "TEXT");
+ensureColumn("trending_products", "ingredients", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -1114,6 +1116,8 @@ function rowToProduct(row) {
     verificationBadge: row.verification_badge,
     notes: row.notes || "",
     url: row.url || "",
+    imageUrl: row.image_url || "",
+    ingredients: row.ingredients || "",
     sample: Boolean(row.sample),
     source: row.source,
     verificationTags: row.verification_tags ? JSON.parse(row.verification_tags) : [],
@@ -1139,8 +1143,8 @@ export function seedStarterProducts() {
   const insert = db.prepare(`
     INSERT INTO trending_products (
       id, name, brand, fat_oil, category, verification_badge, notes, sample, source, submitted_by,
-      verification_tags, verification_note, created_at, rank, organic_status, sweetener, url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'catalog', '', '[]', '', ?, ?, ?, ?, ?)
+      verification_tags, verification_note, created_at, rank, organic_status, sweetener, url, image_url, ingredients
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'catalog', '', '[]', '', ?, ?, ?, ?, ?, ?, ?)
   `);
   const now = new Date().toISOString();
   for (const product of products) {
@@ -1157,6 +1161,8 @@ export function seedStarterProducts() {
       product.organicStatus || "",
       product.sweetener || "",
       product.url || "",
+      product.imageUrl || "",
+      product.ingredients || "",
     );
   }
   return products.length;

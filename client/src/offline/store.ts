@@ -12,6 +12,8 @@ export type OfflineProduct = {
   verificationBadge: string;
   notes: string;
   url?: string;
+  imageUrl?: string;
+  ingredients?: string;
   sample: boolean;
   source: string;
   verificationNote?: string;

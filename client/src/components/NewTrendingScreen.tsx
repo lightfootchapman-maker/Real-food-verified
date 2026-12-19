@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchTrending, type TrendingProduct } from "../api";
+import { ProductIngredients, ProductPhoto, ProductWebsiteLink } from "./ProductPhoto";
 import { placeIconKind } from "../categories";
 import { evidenceLevel, formatEvidenceDate } from "../evidence";
 import { PlaceIcon } from "../icons";
@@ -29,7 +30,7 @@ type Props = {
 };
 
 function productHaystack(product: TrendingProduct) {
-  return [product.name, product.brand, product.category, product.fatOil, product.sweetener, product.notes, product.organicStatus]
+  return [product.name, product.brand, product.category, product.fatOil, product.sweetener, product.ingredients, product.notes, product.organicStatus]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -162,6 +163,7 @@ export function NewTrendingScreen({
               const badge = organicBadge(product.organicStatus);
               return (
                 <article key={product.id} className="product-card">
+                  <ProductPhoto product={product} />
                   <div className="product-card-badges">
                     <span className="badge badge-rank">{product.rank ? `#${product.rank} Trending` : product.verificationBadge}</span>
                     {badge && <span className={`badge ${badge === "USDA Organic" ? "badge-usda" : "badge-organic-ingredients"}`}>{badge}</span>}
@@ -169,25 +171,14 @@ export function NewTrendingScreen({
                   <h3>{product.name}</h3>
                   <p className="product-brand">{product.brand}</p>
                   <p className="product-category">{product.category}</p>
-                  <p>
-                    <strong>Fats or oils:</strong> {product.fatOil}
-                  </p>
-                  {product.sweetener && (
-                    <p>
-                      <strong>Sweetener:</strong> {product.sweetener}
-                    </p>
-                  )}
+                  <ProductIngredients product={product} />
                   {product.notes && <p className="product-notes">{product.notes}</p>}
                   {!product.sample && product.verificationNote && <p className="product-notes">{product.verificationNote}</p>}
                   <div className="product-card-actions">
                     <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
                       {savedIds.has(product.id) ? "Saved" : "Save"}
                     </button>
-                    {product.url && (
-                      <a className="btn btn-secondary product-link" href={product.url} target="_blank" rel="noreferrer">
-                        Brand page
-                      </a>
-                    )}
+                    <ProductWebsiteLink product={product} />
                   </div>
                 </article>
               );
