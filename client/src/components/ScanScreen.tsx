@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { scanBarcode, scanIngredients, type ScanResult } from "../api";
+import { cameraErrorMessage, decodeBarcodeFromFile, startCameraBarcodeScan } from "../barcodeScanner";
 
 function IngredientList({ result }: { result: ScanResult }) {
   const text = result.highlightedIngredients || result.ingredientsText;
@@ -26,62 +27,8 @@ export function ScanScreen() {
   const [busy, setBusy] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-
-  useEffect(() => {
-    if (!cameraOn) return;
-    let cancelled = false;
-    let timer = 0;
-    const Detector = (window as unknown as { BarcodeDetector?: new (options: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
-
-    async function start() {
-      if (!Detector) {
-        setError("This browser cannot read barcodes from the camera. Type the UPC or paste the ingredient list.");
-        setCameraOn(false);
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (cancelled) {
-          stream.getTracks().forEach((track) => track.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-        }
-        const detector = new Detector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
-        const tick = async () => {
-          if (cancelled || !videoRef.current) return;
-          try {
-            const codes = await detector.detect(videoRef.current);
-            if (codes[0]?.rawValue) {
-              setCode(codes[0].rawValue);
-              setCameraOn(false);
-              void runBarcode(codes[0].rawValue);
-              return;
-            }
-          } catch {
-            // Keep scanning until a readable barcode appears.
-          }
-          timer = window.setTimeout(() => void tick(), 350);
-        };
-        void tick();
-      } catch {
-        setError("Camera permission is needed to scan a barcode. You can type the UPC instead.");
-        setCameraOn(false);
-      }
-    }
-
-    void start();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    };
-  }, [cameraOn]);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const stopScanRef = useRef<(() => void) | null>(null);
 
   async function runBarcode(value: string) {
     setBusy(true);
@@ -95,9 +42,72 @@ export function ScanScreen() {
     }
   }
 
+  function stopCamera() {
+    stopScanRef.current?.();
+    stopScanRef.current = null;
+    setCameraOn(false);
+  }
+
+  function acceptBarcode(value: string) {
+    stopCamera();
+    setCode(value);
+    void runBarcode(value);
+  }
+
+  useEffect(() => {
+    if (!cameraOn) return;
+    let cancelled = false;
+
+    async function start() {
+      const video = videoRef.current;
+      if (!video) return;
+      try {
+        const stop = await startCameraBarcodeScan(video, (detected) => {
+          if (cancelled) return;
+          cancelled = true;
+          acceptBarcode(detected);
+        });
+        if (cancelled) {
+          stop();
+          return;
+        }
+        stopScanRef.current = stop;
+      } catch (err) {
+        if (cancelled) return;
+        setError(cameraErrorMessage(err));
+        setCameraOn(false);
+      }
+    }
+
+    void start();
+    return () => {
+      cancelled = true;
+      stopScanRef.current?.();
+      stopScanRef.current = null;
+    };
+  }, [cameraOn]);
+
   async function onBarcode(e: FormEvent) {
     e.preventDefault();
     await runBarcode(code);
+  }
+
+  async function onPhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    stopCamera();
+    setBusy(true);
+    setError("");
+    try {
+      const detected = await decodeBarcodeFromFile(file);
+      setCode(detected);
+      setResult(await scanBarcode(detected));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not read a barcode from that photo.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function onIngredients(e: FormEvent) {
@@ -130,13 +140,35 @@ export function ScanScreen() {
           <button type="submit" className="btn btn-primary" disabled={busy || !code.trim()}>
             Look up barcode
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setCameraOn((on) => !on)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setError("");
+              setCameraOn((on) => !on);
+            }}
+          >
             {cameraOn ? "Stop camera" : "Scan with camera"}
           </button>
+          <button type="button" className="btn btn-secondary" onClick={() => photoInputRef.current?.click()} disabled={busy}>
+            Take / Upload Barcode Photo
+          </button>
         </div>
+        <input
+          ref={photoInputRef}
+          className="scan-photo-input"
+          type="file"
+          accept="image/*"
+          onChange={(event) => void onPhoto(event)}
+        />
       </form>
 
-      {cameraOn && <video ref={videoRef} className="scan-video" muted playsInline />}
+      {cameraOn && (
+        <>
+          <video ref={videoRef} className="scan-video" muted playsInline autoPlay />
+          <p className="fine-print scan-camera-hint">Point the rear camera at the UPC or EAN barcode.</p>
+        </>
+      )}
 
       <form className="scan-form" onSubmit={onIngredients}>
         <label>
