@@ -3,7 +3,7 @@ import { fetchBillingConfig, startDemoSubscription, type BillingPlan } from "../
 
 type Props = {
   onClose: () => void;
-  onSubscribed: (token: string, plan: string) => void;
+  onSubscribed: (token: string, plan: string, trialEndsAt?: string | null) => void;
 };
 
 export function SubscriptionModal({ onClose, onSubscribed }: Props) {
@@ -30,7 +30,7 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
     setError("");
     try {
       const result = await startDemoSubscription(plan);
-      onSubscribed(result.token, result.plan);
+      onSubscribed(result.token, result.plan, result.trialEndsAt);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start membership.");
     } finally {
@@ -44,7 +44,7 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
         <div className="detail-head">
           <div>
             <p className="eyebrow">Members only</p>
-            <h2 id="sub-title">Subscribe to add a spot</h2>
+            <h2 id="sub-title">Start 3-Day Free Trial</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close subscription">
             ×
@@ -70,18 +70,19 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
             >
               <strong>{item.label}</strong>
               <span>{item.priceLabel}</span>
+              <em className="plan-savings">Start 3-Day Free Trial</em>
               {item.savingsLabel && <em className="plan-savings">{item.savingsLabel} · {item.monthlyEquivalentLabel}</em>}
               <small>{item.detail}</small>
             </button>
           ))}
         </div>
-        <p className="renewal-terms">
-          Renews monthly at $3.99 / annually at $25 — cancel anytime in one click in Profile, no hidden fees.
-        </p>
         <p className="fine-print">{note}</p>
         {error && <p className="form-error">{error}</p>}
+        <p className="renewal-terms">
+          Free for 3 days, then $3.99/month (or $25/year). Cancel anytime in one click in Profile before your trial ends and you won&apos;t be charged.
+        </p>
         <button type="button" className="btn btn-primary" onClick={subscribe} disabled={busy}>
-          {busy ? "Starting membership…" : "Start demo membership"}
+          {busy ? "Starting trial…" : "Start 3-Day Free Trial"}
         </button>
       </div>
     </div>

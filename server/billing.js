@@ -7,6 +7,7 @@ import {
   isUserSubscribed,
   setSubscriberStatus,
   setUserSubscription,
+  subscriptionIsActive,
 } from "./db.js";
 import { readSessionUser } from "./auth.js";
 
@@ -35,21 +36,35 @@ export const PLANS = {
   },
 };
 
+export const TRIAL_PERIOD_DAYS = 3;
+
+export function trialEndsAtFrom(start = new Date()) {
+  return new Date(start.getTime() + TRIAL_PERIOD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export function billingMode() {
   return process.env.STRIPE_SECRET_KEY ? "stripe" : "demo";
+}
+
+function settleTrial(sub, save) {
+  if (!sub || sub.status !== "trialing" || !sub.trialEndsAt) return sub;
+  if (Date.parse(sub.trialEndsAt) > Date.now()) return sub;
+  return save({ ...sub, status: "active" });
 }
 
 export function billingConfig() {
   return {
     mode: billingMode(),
     stripeReady: Boolean(process.env.STRIPE_SECRET_KEY),
+    trialPeriodDays: TRIAL_PERIOD_DAYS,
     plans: Object.values(PLANS).map((plan) => ({
       ...plan,
+      trialPeriodDays: TRIAL_PERIOD_DAYS,
       stripePriceId: process.env[plan.stripePriceEnv] || null,
     })),
     note:
       billingMode() === "demo"
-        ? "Preview mode: demo membership unlocks submissions instantly. Live payments can be connected later."
+        ? "Preview mode: the 3-day free trial unlocks submissions instantly. Live payments can be connected later."
         : "Stripe keys are present. Checkout can be connected to live billing.",
   };
 }
@@ -87,12 +102,24 @@ export function startDemoSubscription(plan, user) {
     err.status = 400;
     throw err;
   }
+  const trialEndsAt = trialEndsAtFrom();
   if (user) {
-    const subscription = setUserSubscription(user.id, { plan, status: "active", provider: "demo" });
-    return { token: "", plan: subscription.plan, status: subscription.status, provider: subscription.provider };
+    const subscription = setUserSubscription(user.id, {
+      plan,
+      status: "trialing",
+      provider: "demo",
+      trialEndsAt,
+    });
+    return {
+      token: "",
+      plan: subscription.plan,
+      status: subscription.status,
+      provider: subscription.provider,
+      trialEndsAt: subscription.trialEndsAt,
+    };
   }
   const token = `rfv_${crypto.randomBytes(18).toString("hex")}`;
-  return createSubscriber({ token, plan, provider: "demo" });
+  return createSubscriber({ token, plan, provider: "demo", status: "trialing", trialEndsAt });
 }
 
 export function cancelDemoSubscription(token, user) {
@@ -103,7 +130,12 @@ export function cancelDemoSubscription(token, user) {
       err.status = 404;
       throw err;
     }
-    return setUserSubscription(user.id, { plan: current.plan, status: "canceled", provider: current.provider });
+    return setUserSubscription(user.id, {
+      plan: current.plan,
+      status: "canceled",
+      provider: current.provider,
+      trialEndsAt: current.trialEndsAt,
+    });
   }
   const sub = getSubscriber(token);
   if (!sub) {
@@ -117,19 +149,34 @@ export function cancelDemoSubscription(token, user) {
 export function subscriptionStatus(req) {
   const user = readSessionUser(req);
   if (user) {
-    const sub = getUserSubscription(user.id);
+    const sub = settleTrial(getUserSubscription(user.id), (next) =>
+      setUserSubscription(user.id, {
+        plan: next.plan,
+        status: next.status,
+        provider: next.provider,
+        trialEndsAt: next.trialEndsAt,
+      }),
+    );
+    const trialing = Boolean(sub && sub.status === "trialing" && subscriptionIsActive(sub));
     return {
-      active: Boolean(sub && sub.status === "active"),
+      active: subscriptionIsActive(sub),
       plan: sub?.plan || null,
       provider: sub?.provider || null,
+      status: sub?.status || null,
+      trialing,
+      trialEndsAt: sub?.trialEndsAt || null,
       mode: billingMode(),
     };
   }
-  const subscriber = getSubscriber(readToken(req));
+  const subscriber = settleTrial(getSubscriber(readToken(req)), (next) => setSubscriberStatus(next.token, next.status));
+  const trialing = Boolean(subscriber && subscriber.status === "trialing" && subscriptionIsActive(subscriber));
   return {
-    active: Boolean(subscriber && subscriber.status === "active"),
+    active: subscriptionIsActive(subscriber),
     plan: subscriber?.plan || null,
     provider: subscriber?.provider || null,
+    status: subscriber?.status || null,
+    trialing,
+    trialEndsAt: subscriber?.trialEndsAt || null,
     mode: billingMode(),
   };
 }
@@ -148,6 +195,8 @@ export async function createStripeCheckout(planId) {
     interval: plan.interval,
     priceLabel: plan.priceLabel,
     stripePriceId: process.env[plan.stripePriceEnv] || null,
+    trial_period_days: TRIAL_PERIOD_DAYS,
+    subscription_data: { trial_period_days: TRIAL_PERIOD_DAYS },
   };
   if (!process.env.STRIPE_SECRET_KEY) {
     const err = new Error("Stripe is not connected yet. Use demo membership in preview.");

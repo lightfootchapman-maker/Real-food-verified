@@ -9,6 +9,8 @@ type Props = {
   googleReady: boolean;
   isMember: boolean;
   memberPlan: string | null;
+  trialEndsAt: string | null;
+  trialing: boolean;
   onChangePrefs: (prefs: FoodPreferences) => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -23,6 +25,8 @@ export function ProfileScreen({
   googleReady,
   isMember,
   memberPlan,
+  trialEndsAt,
+  trialing,
   onChangePrefs,
   onSignIn,
   onSignOut,
@@ -116,22 +120,27 @@ export function ProfileScreen({
         <h2>Real Food Verified Plus</h2>
         <p>
           {isMember
-            ? `Plus preview is active${memberPlan ? ` · ${memberPlan}` : ""}. You can add a restaurant or spot.`
+            ? trialing && trialEndsAt
+              ? `3-Day Free Trial active — ends ${new Date(trialEndsAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}. You can add a restaurant or spot.`
+              : `Plus is active${memberPlan ? ` · ${memberPlan}` : ""}. You can add a restaurant or spot.`
             : "Browsing, maps, scanning, and saving stay open. Adding a restaurant or spot requires Real Food Verified Plus."}
-        </p>
-        <p className="renewal-terms">
-          Renews monthly at $3.99 / annually at $25 — cancel anytime in one click in Profile, no hidden fees.
         </p>
         <div className="plan-grid profile-plans">
           {plans.map((item) => (
             <div key={item.id} className={`plan-card ${item.id === "annual" ? "is-active" : ""}`}>
               <strong>{item.label}</strong>
               <span>{item.priceLabel}</span>
+              {!isMember && <em className="plan-savings">Start 3-Day Free Trial</em>}
               {item.savingsLabel && <em className="plan-savings">{item.savingsLabel} · {item.monthlyEquivalentLabel}</em>}
               <small>{item.detail}</small>
             </div>
           ))}
         </div>
+        {!isMember && (
+          <p className="renewal-terms">
+            Free for 3 days, then $3.99/month (or $25/year). Cancel anytime in one click in Profile before your trial ends and you won&apos;t be charged.
+          </p>
+        )}
         <div className="scan-actions">
           {!user ? (
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
@@ -139,11 +148,11 @@ export function ProfileScreen({
             </button>
           ) : isMember ? (
             <button type="button" className="btn btn-ghost" onClick={onEndMembership}>
-              Cancel Subscription
+              Cancel Trial / Subscription
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={onSubscribe}>
-              Preview Plus
+              Start 3-Day Free Trial
             </button>
           )}
           <button type="button" className="btn btn-secondary" onClick={onAddSpot}>

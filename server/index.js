@@ -246,6 +246,7 @@ app.post("/api/billing/demo-subscribe", (req, res) => {
       plan: subscriber.plan,
       status: subscriber.status,
       provider: subscriber.provider,
+      trialEndsAt: subscriber.trialEndsAt || null,
       mode: "demo",
     });
   } catch (err) {

@@ -83,6 +83,7 @@ ensureColumn("places", "products_detail", "TEXT");
 ensureColumn("places", "fulfillment", "TEXT");
 ensureColumn("places", "source_label", "TEXT");
 ensureColumn("places", "last_verified", "TEXT");
+ensureColumn("subscribers", "trial_ends_at", "TEXT");
 db.prepare(
   "UPDATE places SET last_verified = created_at WHERE source = 'community' AND (last_verified IS NULL OR last_verified = '')",
 ).run();
@@ -136,6 +137,7 @@ db.exec(`
     updated_at TEXT NOT NULL
   );
 `);
+ensureColumn("user_subscriptions", "trial_ends_at", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -849,12 +851,12 @@ export function writeCache(key, payload, ttlMs) {
   ).run(key, JSON.stringify(payload), Date.now() + ttlMs);
 }
 
-export function createSubscriber({ token, plan, provider }) {
+export function createSubscriber({ token, plan, provider, status = "trialing", trialEndsAt = "" }) {
   const now = new Date().toISOString();
   db.prepare(
-    `INSERT OR REPLACE INTO subscribers (token, plan, status, provider, created_at, updated_at)
-     VALUES (?, ?, 'active', ?, ?, ?)`,
-  ).run(token, plan, provider, now, now);
+    `INSERT OR REPLACE INTO subscribers (token, plan, status, provider, created_at, updated_at, trial_ends_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(token, plan, status, provider, now, now, trialEndsAt || "");
   return getSubscriber(token);
 }
 
@@ -867,6 +869,7 @@ export function getSubscriber(token) {
     plan: row.plan,
     status: row.status,
     provider: row.provider,
+    trialEndsAt: row.trial_ends_at || "",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -879,8 +882,7 @@ export function setSubscriberStatus(token, status) {
 }
 
 export function isActiveSubscriber(token) {
-  const sub = getSubscriber(token);
-  return Boolean(sub && sub.status === "active");
+  return subscriptionIsActive(getSubscriber(token));
 }
 
 function rowToUser(row) {
@@ -1019,22 +1021,31 @@ export function getUserSubscription(userId) {
     plan: row.plan,
     status: row.status,
     provider: row.provider,
+    trialEndsAt: row.trial_ends_at || "",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
-export function setUserSubscription(userId, { plan, status, provider }) {
+export function setUserSubscription(userId, { plan, status, provider, trialEndsAt }) {
   const now = new Date().toISOString();
+  const current = getUserSubscription(userId);
+  const nextTrialEndsAt = trialEndsAt === undefined ? current?.trialEndsAt || "" : trialEndsAt || "";
   db.prepare(
-    `INSERT INTO user_subscriptions (user_id, plan, status, provider, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, status = excluded.status, provider = excluded.provider, updated_at = excluded.updated_at`,
-  ).run(userId, plan, status, provider, now, now);
+    `INSERT INTO user_subscriptions (user_id, plan, status, provider, created_at, updated_at, trial_ends_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, status = excluded.status, provider = excluded.provider, updated_at = excluded.updated_at, trial_ends_at = excluded.trial_ends_at`,
+  ).run(userId, plan, status, provider, current?.createdAt || now, now, nextTrialEndsAt);
   return getUserSubscription(userId);
 }
 
+export function subscriptionIsActive(sub) {
+  if (!sub) return false;
+  if (sub.status === "active") return true;
+  if (sub.status === "trialing" && sub.trialEndsAt && Date.parse(sub.trialEndsAt) > Date.now()) return true;
+  return false;
+}
+
 export function isUserSubscribed(userId) {
-  const sub = getUserSubscription(userId);
-  return Boolean(sub && sub.status === "active");
+  return subscriptionIsActive(getUserSubscription(userId));
 }

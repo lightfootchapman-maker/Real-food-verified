@@ -132,6 +132,8 @@ export default function App() {
   const [paywall, setPaywall] = useState(false);
   const [memberToken, setMemberToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [memberPlan, setMemberPlan] = useState<string | null>(null);
+  const [memberTrialing, setMemberTrialing] = useState(false);
+  const [memberTrialEndsAt, setMemberTrialEndsAt] = useState<string | null>(null);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -170,15 +172,22 @@ export default function App() {
     if (user) return;
     if (!memberToken) {
       setMemberPlan(null);
+      setMemberTrialing(false);
+      setMemberTrialEndsAt(null);
       return;
     }
     fetchBillingStatus(memberToken)
       .then((status) => {
-        if (status.active) setMemberPlan(status.plan);
-        else {
+        if (status.active) {
+          setMemberPlan(status.plan);
+          setMemberTrialing(Boolean(status.trialing));
+          setMemberTrialEndsAt(status.trialEndsAt || null);
+        } else {
           localStorage.removeItem(TOKEN_KEY);
           setMemberToken(null);
           setMemberPlan(null);
+          setMemberTrialing(false);
+          setMemberTrialEndsAt(null);
         }
       })
       .catch(() => undefined);
@@ -473,6 +482,8 @@ export default function App() {
       setSavedState(nextSaved);
       setPrefs(nextPrefs);
       setMemberPlan(migrated.subscription?.active ? migrated.subscription.plan : null);
+      setMemberTrialing(Boolean(migrated.subscription?.active && migrated.subscription.trialing));
+      setMemberTrialEndsAt(migrated.subscription?.active ? migrated.subscription.trialEndsAt || null : null);
       setAccountReady(true);
       setStatus(`Signed in as ${account.user.name}.`);
       await saveAccountSaved(nextSaved);
@@ -524,6 +535,8 @@ export default function App() {
     }
     setUser(null);
     setMemberPlan(null);
+    setMemberTrialing(false);
+    setMemberTrialEndsAt(null);
     setAdding(false);
     setStatus("Signed out. Browsing stays open, and saved spots remain on this device.");
   }
@@ -538,8 +551,10 @@ export default function App() {
     localStorage.removeItem(TOKEN_KEY);
     setMemberToken(null);
     setMemberPlan(null);
+    setMemberTrialing(false);
+    setMemberTrialEndsAt(null);
     setAdding(false);
-    setStatus("Subscription canceled. Adding a spot now opens the membership screen.");
+    setStatus("Trial or subscription canceled. You will not be charged. Adding a spot now opens the membership screen.");
   }
 
   function showOnMap(place: Place) {
@@ -756,6 +771,8 @@ export default function App() {
           googleReady={Boolean(authConfig?.googleReady)}
           isMember={isMember}
           memberPlan={memberPlan}
+          trialEndsAt={memberTrialEndsAt}
+          trialing={memberTrialing}
           onChangePrefs={setPrefs}
           onSignIn={openSignIn}
           onSignOut={() => void signOut()}
@@ -805,15 +822,17 @@ export default function App() {
       {paywall && (
         <SubscriptionModal
           onClose={() => setPaywall(false)}
-          onSubscribed={(token, plan) => {
+          onSubscribed={(token, plan, trialEndsAt) => {
             if (token) {
               localStorage.setItem(TOKEN_KEY, token);
               setMemberToken(token);
             }
             setMemberPlan(plan);
+            setMemberTrialing(true);
+            setMemberTrialEndsAt(trialEndsAt || null);
             setPaywall(false);
             setAdding(true);
-            setStatus("Real Food Verified Plus preview is active. You can add a restaurant or spot.");
+            setStatus("3-day free trial started. You can add a restaurant or spot.");
           }}
         />
       )}

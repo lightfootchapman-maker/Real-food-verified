@@ -142,8 +142,18 @@ export async function fetchBillingConfig() {
   }>(await fetch("/api/billing/config"));
 }
 
+export type BillingStatus = {
+  active: boolean;
+  plan: string | null;
+  provider: string | null;
+  mode: string;
+  status?: string | null;
+  trialing?: boolean;
+  trialEndsAt?: string | null;
+};
+
 export async function fetchBillingStatus(token: string | null) {
-  return parse<{ active: boolean; plan: string | null; provider: string | null; mode: string }>(
+  return parse<BillingStatus>(
     await fetch("/api/billing/status", {
       credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -152,7 +162,7 @@ export async function fetchBillingStatus(token: string | null) {
 }
 
 export async function startDemoSubscription(plan: "monthly" | "annual") {
-  return parse<{ token: string; plan: string; status: string; provider: string; mode: string }>(
+  return parse<{ token: string; plan: string; status: string; provider: string; mode: string; trialEndsAt?: string | null }>(
     await fetch("/api/billing/demo-subscribe", {
       method: "POST",
       credentials: "include",
@@ -218,7 +228,7 @@ export async function fetchAccount() {
     user: import("./types").AccountUser | null;
     saved?: { ids: string[]; collections: Record<string, string[]> };
     preferences?: Record<string, boolean> | null;
-    subscription?: { active: boolean; plan: string | null; provider: string | null; mode: string };
+    subscription?: BillingStatus;
   }>(await fetch("/api/auth/me", withCookies));
 }
 
@@ -243,7 +253,7 @@ export async function migrateAccount(saved: { ids: string[]; collections: Record
   return parse<{
     saved: { ids: string[]; collections: Record<string, string[]> };
     preferences: Record<string, boolean> | null;
-    subscription: { active: boolean; plan: string | null };
+    subscription: BillingStatus;
   }>(
     await fetch("/api/account/migrate", {
       method: "POST",
