@@ -267,7 +267,7 @@ app.post("/api/billing/checkout", async (req, res) => {
     const session = await createStripeCheckout(String(req.body?.plan || "monthly"));
     res.json(session);
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message, mode: billingConfig().mode });
+    res.status(err.status || 500).json({ error: err.message, mode: billingConfig().mode, price: err.price || null });
   }
 });
 

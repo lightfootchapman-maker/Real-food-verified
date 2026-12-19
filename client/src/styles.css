@@ -456,6 +456,9 @@ a { color: var(--cinnamon-deep); }
   bottom: 0;
   box-shadow: 0 -12px 18px #fffdf9;
 }
+.subscription-modal .fine-print {
+  padding-bottom: 4px;
+}
 
 .modal label, .modal legend { font-weight: 700; display: grid; gap: 6px; }
 .modal label.check { display: flex; align-items: center; gap: 8px; }
@@ -597,6 +600,14 @@ a { color: var(--cinnamon-deep); }
   cursor: pointer;
 }
 .plan-card span { color: var(--cinnamon-deep); font-weight: 800; }
+.plan-savings {
+  color: var(--cinnamon-deep);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+.profile-plans { margin-top: 4px; }
+.profile-plans .plan-card { cursor: default; }
 .plan-card small { color: var(--muted); }
 .plan-card.is-active {
   border-color: var(--cinnamon);
@@ -851,6 +862,10 @@ a { color: var(--cinnamon-deep); }
 
 @media (max-width: 860px) {
   .app.is-mobile { padding-bottom: 78px; }
+  .modal-backdrop { padding: 12px 12px 88px; }
+  .modal { max-height: calc(100dvh - 112px); }
+  .subscription-modal .benefit-list { display: none; }
+  .subscription-modal .btn-primary { position: static; box-shadow: none; }
   .topbar { grid-template-columns: 1fr auto; }
   .discover-screen, .scan-screen, .saved-screen, .profile-screen { padding: 8px 12px 18px; }
   .category-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { fetchBillingConfig, type BillingPlan } from "../api";
 import { PREF_OPTIONS, type FoodPreferences } from "../preferences";
 import type { AccountUser } from "../types";
 
@@ -28,6 +30,19 @@ export function ProfileScreen({
   onEndMembership,
   onAddSpot,
 }: Props) {
+  const [plans, setPlans] = useState<BillingPlan[]>([
+    { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Billed monthly." },
+    { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
+  ]);
+
+  useEffect(() => {
+    fetchBillingConfig()
+      .then((config) => {
+        if (config.plans?.length) setPlans(config.plans);
+      })
+      .catch(() => undefined);
+  }, []);
+
   return (
     <div className="profile-screen">
       <p className="brand-kicker">Your standards</p>
@@ -104,6 +119,16 @@ export function ProfileScreen({
             ? `Plus preview is active${memberPlan ? ` · ${memberPlan}` : ""}. You can add a restaurant or spot.`
             : "Browsing, maps, scanning, and saving stay open. Adding a restaurant or spot requires Real Food Verified Plus."}
         </p>
+        <div className="plan-grid profile-plans">
+          {plans.map((item) => (
+            <div key={item.id} className={`plan-card ${item.id === "annual" ? "is-active" : ""}`}>
+              <strong>{item.label}</strong>
+              <span>{item.priceLabel}</span>
+              {item.savingsLabel && <em className="plan-savings">{item.savingsLabel} · {item.monthlyEquivalentLabel}</em>}
+              <small>{item.detail}</small>
+            </div>
+          ))}
+        </div>
         <div className="scan-actions">
           {!user ? (
             <button type="button" className="btn btn-primary" onClick={onSignIn}>

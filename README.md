@@ -47,7 +47,7 @@ If those keys are missing, Continue with Google uses a clearly labeled preview G
 
 ## Membership
 
-Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires an active Real Food Verified subscription.
+Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires Real Food Verified Plus at $3.99/month or $25/year. The annual plan saves about 48% compared with paying monthly, about $2.08/mo.
 
 Preview mode uses demo membership so the paywall and unlocked submission flow can be tested without payment keys. Membership is stored on the signed-in account. The API rejects unauthenticated `POST /api/places` requests. Stripe checkout is scaffolded at `POST /api/billing/checkout` and stays inactive until `STRIPE_SECRET_KEY` is set.
 

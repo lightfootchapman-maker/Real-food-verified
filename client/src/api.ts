@@ -126,6 +126,11 @@ export type BillingPlan = {
   label: string;
   priceLabel: string;
   detail: string;
+  amountCents?: number;
+  currency?: string;
+  interval?: string;
+  monthlyEquivalentLabel?: string;
+  savingsLabel?: string;
 };
 
 export async function fetchBillingConfig() {

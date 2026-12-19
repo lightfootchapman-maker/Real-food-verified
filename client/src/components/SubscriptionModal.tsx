@@ -8,8 +8,8 @@ type Props = {
 
 export function SubscriptionModal({ onClose, onSubscribed }: Props) {
   const [plans, setPlans] = useState<BillingPlan[]>([
-    { id: "monthly", label: "Monthly", priceLabel: "$6 / month", detail: "Add spots whenever you find them." },
-    { id: "annual", label: "Annual", priceLabel: "$48 / year", detail: "Two months free for regular contributors." },
+    { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Add spots whenever you find them." },
+    { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
   ]);
   const [plan, setPlan] = useState<"monthly" | "annual">("annual");
   const [note, setNote] = useState("Preview mode: demo membership unlocks submissions instantly.");
@@ -70,6 +70,7 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
             >
               <strong>{item.label}</strong>
               <span>{item.priceLabel}</span>
+              {item.savingsLabel && <em className="plan-savings">{item.savingsLabel} · {item.monthlyEquivalentLabel}</em>}
               <small>{item.detail}</small>
             </button>
           ))}

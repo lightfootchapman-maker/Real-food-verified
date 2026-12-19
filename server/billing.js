@@ -14,14 +14,24 @@ export const PLANS = {
   monthly: {
     id: "monthly",
     label: "Monthly",
-    priceLabel: "$6 / month",
+    priceLabel: "$3.99 / month",
     detail: "Add restaurants, farms, markets, and grocers whenever you find them.",
+    amountCents: 399,
+    currency: "usd",
+    interval: "month",
+    stripePriceEnv: "STRIPE_PRICE_MONTHLY",
   },
   annual: {
     id: "annual",
     label: "Annual",
-    priceLabel: "$48 / year",
-    detail: "Two months free. Best for regular contributors.",
+    priceLabel: "$25 / year",
+    detail: "Saves ~48% compared with paying monthly, about $2.08/mo.",
+    amountCents: 2500,
+    currency: "usd",
+    interval: "year",
+    monthlyEquivalentLabel: "~$2.08/mo",
+    savingsLabel: "Saves ~48%",
+    stripePriceEnv: "STRIPE_PRICE_ANNUAL",
   },
 };
 
@@ -33,7 +43,10 @@ export function billingConfig() {
   return {
     mode: billingMode(),
     stripeReady: Boolean(process.env.STRIPE_SECRET_KEY),
-    plans: Object.values(PLANS),
+    plans: Object.values(PLANS).map((plan) => ({
+      ...plan,
+      stripePriceId: process.env[plan.stripePriceEnv] || null,
+    })),
     note:
       billingMode() === "demo"
         ? "Preview mode: demo membership unlocks submissions instantly. Live payments can be connected later."
@@ -121,13 +134,31 @@ export function subscriptionStatus(req) {
   };
 }
 
-export async function createStripeCheckout(_plan) {
+export async function createStripeCheckout(planId) {
+  const plan = PLANS[planId];
+  if (!plan) {
+    const err = new Error("Choose a monthly or annual plan.");
+    err.status = 400;
+    throw err;
+  }
+  const price = {
+    plan: plan.id,
+    amountCents: plan.amountCents,
+    currency: plan.currency,
+    interval: plan.interval,
+    priceLabel: plan.priceLabel,
+    stripePriceId: process.env[plan.stripePriceEnv] || null,
+  };
   if (!process.env.STRIPE_SECRET_KEY) {
     const err = new Error("Stripe is not connected yet. Use demo membership in preview.");
     err.status = 503;
+    err.price = price;
     throw err;
   }
-  const err = new Error("Stripe checkout is scaffolded and ready for price IDs, but live billing is not enabled in this preview.");
+  const err = new Error(
+    `Stripe checkout is configured for ${plan.priceLabel} (${plan.amountCents} ${plan.currency} cents per ${plan.interval}), but live billing is not enabled in this preview.`,
+  );
   err.status = 501;
+  err.price = price;
   throw err;
 }
