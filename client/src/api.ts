@@ -112,7 +112,7 @@ export async function fetchFeed(query: PlaceQuery) {
   }>(await apiFetch(`/api/places?${placeParams(query, "feed")}`));
 }
 
-export type MapCluster = { id: string; lat: number; lon: number; count: number };
+export type MapCluster = { id: string; lat: number; lon: number; count: number; focusLat?: number; focusLon?: number };
 
 export async function fetchMapPlaces(query: PlaceQuery) {
   return parse<{ places: MapPlace[]; clusters: MapCluster[]; total: number; counts: PlaceCounts }>(

@@ -9,6 +9,7 @@ import {
   fetchFeed,
   fetchMapPlaces,
   fetchPlace,
+  type MapCluster,
   haversineKm,
   logoutAccount,
   migrateAccount,
@@ -109,7 +110,7 @@ export default function App() {
   const [tab, setTab] = useState<AppTab>("discover");
   const [feedPlaces, setFeedPlaces] = useState<Place[]>([]);
   const [mapPlaces, setMapPlaces] = useState<MapPlace[]>([]);
-  const [mapClusters, setMapClusters] = useState<{ id: string; lat: number; lon: number; count: number }[]>([]);
+  const [mapClusters, setMapClusters] = useState<MapCluster[]>([]);
   const [mapZoom, setMapZoom] = useState(2.4);
   const [livePlaces, setLivePlaces] = useState<Place[]>([]);
   const [counts, setCounts] = useState<PlaceCounts>(EMPTY_COUNTS);

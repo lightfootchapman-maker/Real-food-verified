@@ -166,7 +166,7 @@ export function clusterMapPlaces(places: Place[], zoom: number) {
     if (group) group.push(place);
     else groups.set(key, [place]);
   }
-  const clusters: { id: string; lat: number; lon: number; count: number }[] = [];
+  const clusters: { id: string; lat: number; lon: number; count: number; focusLat: number; focusLon: number }[] = [];
   const singles: ReturnType<typeof compactPlace>[] = [];
   for (const group of groups.values()) {
     if (group.length === 1) {
@@ -175,14 +175,36 @@ export function clusterMapPlaces(places: Place[], zoom: number) {
     }
     const lat = group.reduce((sum, place) => sum + place.lat, 0) / group.length;
     const lon = group.reduce((sum, place) => sum + place.lon, 0) / group.length;
+    const focus = densestClusterFocus(group);
     clusters.push({
       id: `cluster-${lat.toFixed(3)}-${lon.toFixed(3)}-${group.length}`,
       lat,
       lon,
       count: group.length,
+      focusLat: focus.lat,
+      focusLon: focus.lon,
     });
   }
   return { clusters, places: singles };
+}
+
+function densestClusterFocus(group: Place[]) {
+  const bins = new Map<string, Place[]>();
+  for (const place of group) {
+    const key = `${Math.round(place.lat / 0.28)}:${Math.round(place.lon / 0.28)}`;
+    const bin = bins.get(key);
+    if (bin) bin.push(place);
+    else bins.set(key, [place]);
+  }
+  let best: Place[] = [];
+  for (const bin of bins.values()) {
+    if (bin.length > best.length) best = bin;
+  }
+  if (!best.length) best = group;
+  return {
+    lat: best.reduce((sum, place) => sum + place.lat, 0) / best.length,
+    lon: best.reduce((sum, place) => sum + place.lon, 0) / best.length,
+  };
 }
 
 function placeText(place: Place) {

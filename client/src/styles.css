@@ -540,7 +540,11 @@ a { color: var(--cinnamon-deep); }
   z-index: 500;
 }
 
-.verified-pin-wrap, .verified-cluster-wrap { background: transparent; border: 0; }
+.verified-pin-wrap, .verified-cluster-wrap {
+  background: transparent;
+  border: 0;
+  overflow: visible !important;
+}
 .place-icon {
   display: inline-flex;
   flex: 0 0 auto;
@@ -551,15 +555,25 @@ a { color: var(--cinnamon-deep); }
 .map-pin-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  filter: drop-shadow(0 2px 2px rgba(44, 26, 18, 0.38));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffdf9;
+  border: 3px solid #fffdf9;
+  box-shadow: 0 0 0 1px rgba(48, 34, 28, 0.28), 0 4px 10px rgba(48, 34, 28, 0.35);
+  box-sizing: border-box;
 }
 .map-pin-icon svg { width: 32px; height: 32px; display: block; }
+.map-pin-icon svg [stroke] { stroke-width: 2.05; }
 .map-pin-icon.is-selected {
-  border-radius: 50%;
-  outline: 3px solid var(--espresso);
-  background: rgba(250, 244, 236, 0.72);
+  transform: scale(1.18);
+  border-color: #fffdf9;
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 3px #a65d3b,
+    0 0 0 6px #fffdf9,
+    0 4px 12px rgba(48, 34, 28, 0.42);
+  z-index: 3;
 }
 .product-icon-row {
   display: flex;
@@ -588,11 +602,14 @@ a { color: var(--cinnamon-deep); }
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--cinnamon);
-  color: var(--cream);
+  background: #8f4a2c;
+  color: #fffdf9;
   font-weight: 800;
-  font-size: 0.78rem;
-  border: 3px solid var(--tan);
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  border: 3px solid #fffdf9;
+  box-shadow: 0 4px 10px rgba(48, 34, 28, 0.35);
+  box-sizing: border-box;
 }
 
 .leaflet-container { font-family: inherit; background: #e7d7c3; }

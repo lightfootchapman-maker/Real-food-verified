@@ -172,7 +172,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
     const query = readQuery(url);
     const result = queryPlaces(await allPlaces(), query);
     if (query.mode === "map") {
-      if (result.places.length > 280 && query.zoom < 8) {
+      if (result.places.length > 280 && query.zoom < 7) {
         const clustered = clusterMapPlaces(result.places, query.zoom);
         return json({ places: clustered.places, clusters: clustered.clusters, total: result.total, counts: result.counts });
       }

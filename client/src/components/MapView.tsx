@@ -28,14 +28,38 @@ const LEGEND: { kind: IconKind; label: string }[] = [
   { kind: "market", label: "Market" },
 ];
 
+const PIN_SIZE = 44;
+
 function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
   const kind = placeIconKind(place, filter);
   return L.divIcon({
     className: "verified-pin-wrap",
     html: mapPinHtml(kind, selected),
-    iconSize: [34, 34],
-    iconAnchor: [17, 30],
+    iconSize: [PIN_SIZE, PIN_SIZE],
+    iconAnchor: [PIN_SIZE / 2, PIN_SIZE / 2],
   });
+}
+
+function clusterBadgeSize(count: number) {
+  if (count >= 500) return 56;
+  if (count >= 100) return 52;
+  if (count >= 20) return 48;
+  return 44;
+}
+
+function clusterIcon(count: number, size = clusterBadgeSize(count)) {
+  return L.divIcon({
+    className: "verified-cluster-wrap",
+    html: `<span class="verified-cluster" style="width:${size}px;height:${size}px;font-size:${size >= 56 ? 16 : 14}px">${count.toLocaleString()}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
+
+function zoomIntoCluster(map: L.Map | null, lat: number, lon: number) {
+  if (!map) return;
+  const nextZoom = Math.min(Math.max(map.getZoom() + 2, 10), 12);
+  map.flyTo([lat, lon], nextZoom, { duration: 0.55 });
 }
 
 export function MapView({ places, clusters, selectedId, category, userLocation, flyTo, onSelect, onBoundsChange }: Props) {
@@ -72,16 +96,25 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
 
     const cluster = new MarkerClusterGroup({
       showCoverageOnHover: false,
-      maxClusterRadius: 52,
-      spiderfyOnMaxZoom: true,
-      iconCreateFunction: (group: MarkerCluster) => {
-        const count = group.getChildCount();
-        return L.divIcon({
-          className: "verified-cluster-wrap",
-          html: `<span class="verified-cluster">${count}</span>`,
-          iconSize: [42, 42],
-        });
-      },
+      maxClusterRadius: 24,
+      disableClusteringAtZoom: 9,
+      chunkedLoading: true,
+      removeOutsideVisibleBounds: true,
+      spiderfyOnMaxZoom: false,
+      zoomToBoundsOnClick: false,
+      iconCreateFunction: (group: MarkerCluster) => clusterIcon(group.getChildCount()),
+    });
+    (cluster as unknown as L.Evented).on("clusterclick", (event: L.LeafletEvent & { layer: MarkerCluster }) => {
+      const map = mapRef.current;
+      if (!map) return;
+      const bounds = event.layer.getBounds();
+      map.fitBounds(bounds.pad(0.18), { maxZoom: 12, animate: true, duration: 0.55 });
+      map.once("moveend", () => {
+        if (map.getZoom() < 10) {
+          const center = event.layer.getLatLng();
+          map.flyTo(center, 10, { duration: 0.4 });
+        }
+      });
     });
     const clusterLayer = cluster as unknown as L.FeatureGroup;
     clusterLayer.addTo(map);
@@ -143,21 +176,12 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     });
     cluster.addLayers(markers);
     for (const clusterPoint of clusters) {
-      const compact = window.innerWidth < 860;
-      const base = clusterPoint.count >= 500 ? 62 : clusterPoint.count >= 100 ? 54 : clusterPoint.count >= 20 ? 46 : 38;
-      const size = compact ? Math.round(base * 0.68) : base;
       const marker = L.marker([clusterPoint.lat, clusterPoint.lon], {
-        icon: L.divIcon({
-          className: "verified-cluster-wrap",
-          html: `<span class="verified-cluster" style="width:${size}px;height:${size}px">${clusterPoint.count.toLocaleString()}</span>`,
-          iconSize: [size, size],
-        }),
+        icon: clusterIcon(clusterPoint.count),
         title: `${clusterPoint.count.toLocaleString()} spots`,
       });
       marker.on("click", () => {
-        mapRef.current?.flyTo([clusterPoint.lat, clusterPoint.lon], Math.min((mapRef.current?.getZoom() || 3) + 2, 12), {
-          duration: 0.7,
-        });
+        zoomIntoCluster(mapRef.current, clusterPoint.focusLat ?? clusterPoint.lat, clusterPoint.focusLon ?? clusterPoint.lon);
       });
       summary.addLayer(marker);
     }
@@ -193,7 +217,7 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       <div className="map-legend" aria-label="Map pin legend">
         {LEGEND.map((item) => (
           <span key={item.kind}>
-            <PlaceIcon kind={item.kind} size={16} />
+            <PlaceIcon kind={item.kind} size={20} />
             {item.label}
           </span>
         ))}
