@@ -8,20 +8,24 @@
     "dev": "concurrently -k -n server,client \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "node --watch server/index.js",
     "dev:client": "vite --config client/vite.config.ts",
-    "build": "vite build --config client/vite.config.ts",
+    "build": "node scripts/export-offline-snapshot.mjs && vite build --config client/vite.config.ts",
+    "cap:sync": "npm run build && npx cap sync ios",
     "start": "node server/index.js",
     "preview": "npm run build && npm start"
   },
   "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "concurrently": "^10.1.0",
     "express": "^5.3.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",
-    "zipcodes": "^8.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zipcodes": "^8.0.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@types/leaflet": "^1.9.23",
     "@types/leaflet.markercluster": "^1.5.6",
     "@types/react": "^19.3.4",

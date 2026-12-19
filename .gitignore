@@ -6,3 +6,7 @@ data/*.db-*
 *.log
 .env
 .vite
+ios/App/Pods
+ios/App/App/public
+ios/DerivedData
+ios/App/build

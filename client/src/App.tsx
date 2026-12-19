@@ -3,6 +3,7 @@ import {
   cancelDemoSubscription,
   discoverNearby,
   fetchAccount,
+  apiUrl,
   fetchAuthConfig,
   fetchBillingStatus,
   fetchFeed,
@@ -532,7 +533,7 @@ export default function App() {
       const config = authConfig || (await fetchAuthConfig());
       setAuthConfig(config);
       if (config.googleReady) {
-        window.location.href = "/api/auth/google";
+        window.location.href = apiUrl("/api/auth/google");
         return;
       }
       let demoKey = localStorage.getItem(DEMO_KEY);

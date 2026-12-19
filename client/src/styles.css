@@ -36,6 +36,7 @@ a { color: var(--cinnamon-deep); }
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-top: env(safe-area-inset-top);
 }
 
 .topbar {
@@ -935,8 +936,8 @@ a { color: var(--cinnamon-deep); }
 .onboarding-modal { display: grid; gap: 12px; }
 
 @media (max-width: 860px) {
-  .app.is-mobile { padding-bottom: 78px; }
-  .modal-backdrop { padding: 12px 12px 88px; }
+  .app.is-mobile { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .modal-backdrop { padding: calc(12px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom)); }
   .modal { max-height: calc(100dvh - 112px); }
   .subscription-modal .benefit-list { display: none; }
   .subscription-modal .btn-primary { position: static; box-shadow: none; }

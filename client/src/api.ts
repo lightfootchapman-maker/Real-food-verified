@@ -50,6 +50,47 @@ async function parse<T>(res: Response): Promise<T> {
 
 const withCookies: RequestInit = { credentials: "include" };
 
+let offlineMode = false;
+let backendProbe: Promise<boolean> | null = null;
+
+export function apiUrl(path: string) {
+  const base = String(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+  return `${base}${path}`;
+}
+
+async function backendAvailable() {
+  if (offlineMode) return false;
+  if (!backendProbe) {
+    backendProbe = fetch(apiUrl("/api/health"), { credentials: "include" })
+      .then((res) => {
+        const type = res.headers.get("content-type") || "";
+        if (res.ok && type.includes("application/json")) return true;
+        offlineMode = true;
+        return false;
+      })
+      .catch(() => {
+        offlineMode = true;
+        return false;
+      });
+  }
+  return backendProbe;
+}
+
+async function apiFetch(path: string, init?: RequestInit) {
+  if (await backendAvailable()) {
+    try {
+      const res = await fetch(apiUrl(path), init);
+      const type = res.headers.get("content-type") || "";
+      if (type.includes("application/json")) return res;
+    } catch {
+      // The bundled dataset covers static hosts and the iOS WebView.
+    }
+    offlineMode = true;
+  }
+  const { handleOffline } = await import("./offline/handle");
+  return handleOffline(path, init);
+}
+
 export async function fetchFeed(query: PlaceQuery) {
   return parse<{
     places: Place[];
@@ -58,25 +99,25 @@ export async function fetchFeed(query: PlaceQuery) {
     pageSize: number;
     hasMore: boolean;
     counts: PlaceCounts;
-  }>(await fetch(`/api/places?${placeParams(query, "feed")}`));
+  }>(await apiFetch(`/api/places?${placeParams(query, "feed")}`));
 }
 
 export type MapCluster = { id: string; lat: number; lon: number; count: number };
 
 export async function fetchMapPlaces(query: PlaceQuery) {
   return parse<{ places: MapPlace[]; clusters: MapCluster[]; total: number; counts: PlaceCounts }>(
-    await fetch(`/api/places?${placeParams(query, "map")}`),
+    await apiFetch(`/api/places?${placeParams(query, "map")}`),
   );
 }
 
 export async function fetchPlace(id: string) {
-  const data = await parse<{ place: Place }>(await fetch(`/api/places/${encodeURIComponent(id)}`));
+  const data = await parse<{ place: Place }>(await apiFetch(`/api/places/${encodeURIComponent(id)}`));
   return data.place;
 }
 
 export async function searchPlaces(q: string) {
   const data = await parse<{ results: GeoHit[] }>(
-    await fetch(`/api/geocode?q=${encodeURIComponent(q)}`),
+    await apiFetch(`/api/geocode?q=${encodeURIComponent(q)}`),
   );
   return data.results;
 }
@@ -87,7 +128,7 @@ export async function discoverNearby(lat: number, lon: number, radius = 18000) {
     live: boolean;
     fallback: boolean;
     message: string;
-  }>(await fetch(`/api/discover?lat=${lat}&lon=${lon}&radius=${radius}`));
+  }>(await apiFetch(`/api/discover?lat=${lat}&lon=${lon}&radius=${radius}`));
 }
 
 export async function submitPlace(
@@ -108,7 +149,7 @@ export async function submitPlace(
   token?: string,
 ) {
   const data = await parse<{ place: Place }>(
-    await fetch("/api/places", {
+    await apiFetch("/api/places", {
       method: "POST",
       credentials: "include",
       headers: {
@@ -139,7 +180,7 @@ export async function fetchBillingConfig() {
     stripeReady: boolean;
     plans: BillingPlan[];
     note: string;
-  }>(await fetch("/api/billing/config"));
+  }>(await apiFetch("/api/billing/config"));
 }
 
 export type BillingStatus = {
@@ -154,7 +195,7 @@ export type BillingStatus = {
 
 export async function fetchBillingStatus(token: string | null) {
   return parse<BillingStatus>(
-    await fetch("/api/billing/status", {
+    await apiFetch("/api/billing/status", {
       credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
@@ -163,7 +204,7 @@ export async function fetchBillingStatus(token: string | null) {
 
 export async function startDemoSubscription(plan: "monthly" | "annual") {
   return parse<{ token: string; plan: string; status: string; provider: string; mode: string; trialEndsAt?: string | null }>(
-    await fetch("/api/billing/demo-subscribe", {
+    await apiFetch("/api/billing/demo-subscribe", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -174,7 +215,7 @@ export async function startDemoSubscription(plan: "monthly" | "annual") {
 
 export async function cancelDemoSubscription(token: string | null) {
   return parse<{ active: boolean; status: string }>(
-    await fetch("/api/billing/demo-cancel", {
+    await apiFetch("/api/billing/demo-cancel", {
       method: "POST",
       credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -184,14 +225,14 @@ export async function cancelDemoSubscription(token: string | null) {
 
 export async function fetchComments(placeId: string) {
   const data = await parse<{ comments: Comment[] }>(
-    await fetch(`/api/places/${encodeURIComponent(placeId)}/comments`),
+    await apiFetch(`/api/places/${encodeURIComponent(placeId)}/comments`),
   );
   return data.comments;
 }
 
 export async function postComment(placeId: string, body: string) {
   const data = await parse<{ comments: Comment[] }>(
-    await fetch(`/api/places/${encodeURIComponent(placeId)}/comments`, {
+    await apiFetch(`/api/places/${encodeURIComponent(placeId)}/comments`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -203,7 +244,7 @@ export async function postComment(placeId: string, body: string) {
 
 export async function submitCorrection(placeId: string, input: { role: "visitor" | "owner"; note: string }) {
   return parse<{ correction: { id: string } }>(
-    await fetch(`/api/places/${encodeURIComponent(placeId)}/corrections`, {
+    await apiFetch(`/api/places/${encodeURIComponent(placeId)}/corrections`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -220,7 +261,7 @@ export type AuthConfig = {
 };
 
 export async function fetchAuthConfig() {
-  return parse<AuthConfig>(await fetch("/api/auth/config", withCookies));
+  return parse<AuthConfig>(await apiFetch("/api/auth/config", withCookies));
 }
 
 export async function fetchAccount() {
@@ -229,12 +270,12 @@ export async function fetchAccount() {
     saved?: { ids: string[]; collections: Record<string, string[]> };
     preferences?: Record<string, boolean> | null;
     subscription?: BillingStatus;
-  }>(await fetch("/api/auth/me", withCookies));
+  }>(await apiFetch("/api/auth/me", withCookies));
 }
 
 export async function startDemoSignIn(demoKey: string) {
   return parse<{ user: import("./types").AccountUser; demoKey: string; preview: boolean }>(
-    await fetch("/api/auth/demo", {
+    await apiFetch("/api/auth/demo", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -245,7 +286,7 @@ export async function startDemoSignIn(demoKey: string) {
 
 export async function logoutAccount() {
   return parse<{ ok: boolean }>(
-    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
+    await apiFetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   );
 }
 
@@ -255,7 +296,7 @@ export async function migrateAccount(saved: { ids: string[]; collections: Record
     preferences: Record<string, boolean> | null;
     subscription: BillingStatus;
   }>(
-    await fetch("/api/account/migrate", {
+    await apiFetch("/api/account/migrate", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -266,7 +307,7 @@ export async function migrateAccount(saved: { ids: string[]; collections: Record
 
 export async function saveAccountSaved(saved: { ids: string[]; collections: Record<string, string[]> }) {
   return parse<{ saved: { ids: string[]; collections: Record<string, string[]> } }>(
-    await fetch("/api/account/saved", {
+    await apiFetch("/api/account/saved", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -277,7 +318,7 @@ export async function saveAccountSaved(saved: { ids: string[]; collections: Reco
 
 export async function saveAccountPreferences(preferences: object) {
   return parse<{ preferences: Record<string, boolean> }>(
-    await fetch("/api/account/preferences", {
+    await apiFetch("/api/account/preferences", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -310,7 +351,7 @@ export type TrendingProduct = {
 
 export async function fetchTrending(filter = "all") {
   return parse<{ filter: string; products: TrendingProduct[]; spots: Place[] }>(
-    await fetch(`/api/trending?filter=${encodeURIComponent(filter)}`),
+    await apiFetch(`/api/trending?filter=${encodeURIComponent(filter)}`),
   );
 }
 
@@ -326,7 +367,7 @@ export async function submitTrendingProduct(
   token?: string,
 ) {
   return parse<{ product: TrendingProduct }>(
-    await fetch("/api/trending/products", {
+    await apiFetch("/api/trending/products", {
       method: "POST",
       credentials: "include",
       headers: {
@@ -344,12 +385,12 @@ export async function fetchHome(lat?: number, lon?: number) {
     params.set("lat", String(lat));
     params.set("lon", String(lon));
   }
-  return parse<HomeSections>(await fetch(`/api/home?${params}`));
+  return parse<HomeSections>(await apiFetch(`/api/home?${params}`));
 }
 
 export async function lookupPlaces(ids: string[]) {
   if (!ids.length) return [];
-  const data = await parse<{ places: Place[] }>(await fetch(`/api/places/lookup?ids=${encodeURIComponent(ids.join(","))}`));
+  const data = await parse<{ places: Place[] }>(await apiFetch(`/api/places/lookup?ids=${encodeURIComponent(ids.join(","))}`));
   return data.places;
 }
 
@@ -370,12 +411,12 @@ export type ScanResult = {
 };
 
 export async function scanBarcode(code: string) {
-  return parse<ScanResult>(await fetch(`/api/scan/barcode?code=${encodeURIComponent(code)}`));
+  return parse<ScanResult>(await apiFetch(`/api/scan/barcode?code=${encodeURIComponent(code)}`));
 }
 
 export async function scanIngredients(ingredients: string) {
   return parse<ScanResult>(
-    await fetch("/api/scan/ingredients", {
+    await apiFetch("/api/scan/ingredients", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ingredients }),

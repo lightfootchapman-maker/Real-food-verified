@@ -1,0 +1,24 @@
+{
+  "name": "Real Food Verified",
+  "short_name": "Real Food",
+  "description": "Find seed-oil-free restaurants, organic groceries, and raw dairy farms.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#A65D3B",
+  "background_color": "#FAF4E8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

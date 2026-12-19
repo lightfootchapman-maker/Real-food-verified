@@ -12,6 +12,7 @@ export default defineConfig({
       "/api": "http://127.0.0.1:8787",
     },
   },
+  base: "./",
   build: {
     outDir: path.resolve(import.meta.dirname, "../dist"),
     emptyOutDir: true,
