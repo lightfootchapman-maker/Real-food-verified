@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { withFarmProducts } from "./farmProducts.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = path.join(root, "data");
@@ -90,7 +91,7 @@ db.exec(`
 let placeCache = null;
 
 function rowToPlace(row) {
-  return {
+  return withFarmProducts({
     id: row.id,
     name: row.name,
     categories: JSON.parse(row.categories),
@@ -122,7 +123,7 @@ function rowToPlace(row) {
     productsDetail: row.products_detail || "",
     fulfillment: row.fulfillment || "",
     sourceLabel: row.source_label || "",
-  };
+  });
 }
 
 function refreshPlaceCache() {
@@ -463,6 +464,9 @@ export function queryPlaces(options = {}) {
     bakery: 0,
     refined_sugar_free: 0,
     grass_fed_meat: 0,
+    grass_fed_beef: 0,
+    pork: 0,
+    chicken: 0,
     corn_soy_free: 0,
     multi_category: 0,
   };

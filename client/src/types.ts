@@ -9,6 +9,9 @@ export type CategoryId =
   | "bakery"
   | "refined_sugar_free"
   | "grass_fed_meat"
+  | "grass_fed_beef"
+  | "pork"
+  | "chicken"
   | "corn_soy_free"
   | "multi_category";
 

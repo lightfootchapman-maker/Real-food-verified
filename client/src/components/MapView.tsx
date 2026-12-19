@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { MarkerClusterGroup, type MarkerCluster } from "leaflet.markercluster";
-import { pinColor, pinTone } from "../categories";
+import { placeIconKind, type IconKind } from "../categories";
+import { mapPinHtml, PlaceIcon } from "../icons";
 import type { MapCluster } from "../api";
 import type { CategoryId, MapBounds, MapPlace } from "../types";
 
@@ -16,14 +17,24 @@ type Props = {
   onBoundsChange: (bounds: MapBounds, zoom: number) => void;
 };
 
+const LEGEND: { kind: IconKind; label: string }[] = [
+  { kind: "raw-milk", label: "Raw Milk" },
+  { kind: "beef", label: "Beef" },
+  { kind: "chicken", label: "Chicken" },
+  { kind: "pork", label: "Pork" },
+  { kind: "plate-organic", label: "Organic" },
+  { kind: "plate-seed-oil", label: "Seed Oil Free" },
+  { kind: "grocery", label: "Grocery" },
+  { kind: "market", label: "Market" },
+];
+
 function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
-  const tone = pinTone(place);
-  const color = pinColor(place, filter);
+  const kind = placeIconKind(place, filter);
   return L.divIcon({
     className: "verified-pin-wrap",
-    html: `<span class="verified-pin tone-${tone} ${selected ? "is-selected" : ""}" style="--pin:${color}"></span>`,
-    iconSize: [28, 36],
-    iconAnchor: [14, 34],
+    html: mapPinHtml(kind, selected),
+    iconSize: [34, 34],
+    iconAnchor: [17, 30],
   });
 }
 
@@ -180,9 +191,12 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     <>
       <div ref={rootRef} className="map-canvas" role="application" aria-label="World map of real food places" />
       <div className="map-legend" aria-label="Map pin legend">
-        <span><i className="legend-pin tone-organic" /> Organic</span>
-        <span><i className="legend-pin tone-seed-oil" /> Seed Oil Free</span>
-        <span><i className="legend-pin tone-default" /> Other spots</span>
+        {LEGEND.map((item) => (
+          <span key={item.kind}>
+            <PlaceIcon kind={item.kind} size={16} />
+            {item.label}
+          </span>
+        ))}
       </div>
     </>
   );

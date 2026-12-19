@@ -11,6 +11,9 @@ export const CATEGORIES: {
   { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
   { id: "maybe", label: "Maybe Seed Oil Free", short: "Maybe", color: "#C47B2B" },
   { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
+  { id: "grass_fed_beef", label: "Grass-Fed Beef", short: "Beef", color: "#8B5A2B" },
+  { id: "pork", label: "Pork", short: "Pork", color: "#E7A0A8" },
+  { id: "chicken", label: "Chicken", short: "Chicken", color: "#D4A017" },
   { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
   { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
   { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A0522D" },
@@ -60,7 +63,53 @@ export function isSeedOilFreeOnly(place: Pick<Place, "categories" | "organicStat
   );
 }
 
+export type IconKind =
+  | "raw-milk"
+  | "beef"
+  | "pork"
+  | "chicken"
+  | "plate-organic"
+  | "plate-seed-oil"
+  | "plate-other"
+  | "grocery"
+  | "market";
+
 export type PinTone = "organic" | "seed-oil" | "default";
+
+type IconPlace = Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel" | "venueType" | "source">;
+
+export function farmProductIcons(place: Pick<Place, "categories">): IconKind[] {
+  const icons: IconKind[] = [];
+  if (place.categories.includes("raw_dairy")) icons.push("raw-milk");
+  if (place.categories.includes("grass_fed_beef") || place.categories.includes("grass_fed_meat")) icons.push("beef");
+  if (place.categories.includes("pork")) icons.push("pork");
+  if (place.categories.includes("chicken")) icons.push("chicken");
+  return icons;
+}
+
+export function placeIconKind(place: IconPlace, filter: CategoryId = "all"): IconKind {
+  const products = farmProductIcons(place);
+  if (filter === "raw_dairy" && products.includes("raw-milk")) return "raw-milk";
+  if ((filter === "grass_fed_beef" || filter === "grass_fed_meat") && products.includes("beef")) return "beef";
+  if (filter === "pork" && products.includes("pork")) return "pork";
+  if (filter === "chicken" && products.includes("chicken")) return "chicken";
+  if (filter === "corn_soy_free") {
+    if (products.includes("pork")) return "pork";
+    if (products.includes("chicken")) return "chicken";
+  }
+  if (filter === "organic_grocery" && place.categories.includes("organic_grocery")) return "grocery";
+  if (filter === "farmers_market" && place.categories.includes("farmers_market")) return "market";
+  if (filter === "organic" && isOrganicPlace(place) && !place.categories.includes("organic_grocery")) return "plate-organic";
+  if (filter === "seed_oil_free" && isSeedOilFreeOnly(place)) return "plate-seed-oil";
+
+  const farmLike = place.source === "us-farm" || place.venueType === "Farm" || !place.categories.includes("farmers_market");
+  if (products.length && farmLike) return products[0];
+  if (place.categories.includes("organic_grocery")) return "grocery";
+  if (place.categories.includes("farmers_market")) return "market";
+  if (isOrganicPlace(place)) return "plate-organic";
+  if (isSeedOilFreeOnly(place)) return "plate-seed-oil";
+  return "plate-other";
+}
 
 export function pinTone(place: Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel">): PinTone {
   if (isOrganicPlace(place)) return "organic";
@@ -92,7 +141,14 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
     badges.push({ key: "organic", label: "Organic Restaurants", className: "badge-organic" });
   }
   for (const cat of place.categories) {
-    if (cat === "seed_oil_free" || cat === "maybe" || cat === "organic" || cat === "bakery" || cat === "refined_sugar_free") {
+    if (
+      cat === "seed_oil_free" ||
+      cat === "maybe" ||
+      cat === "organic" ||
+      cat === "bakery" ||
+      cat === "refined_sugar_free" ||
+      (cat === "grass_fed_meat" && place.categories.includes("grass_fed_beef"))
+    ) {
       continue;
     }
     badges.push({ key: cat, label: categoryLabel(cat), className: `badge-${cat}` });

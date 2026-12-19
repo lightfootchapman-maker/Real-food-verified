@@ -1,10 +1,23 @@
-import { CATEGORIES } from "../categories";
+import { CATEGORIES, type IconKind } from "../categories";
+import { PlaceIcon } from "../icons";
 import type { CategoryId } from "../types";
 
 type Props = {
   value: CategoryId;
   counts: Record<CategoryId, number>;
   onChange: (id: CategoryId) => void;
+};
+
+const CHIP_ICONS: Partial<Record<CategoryId, IconKind>> = {
+  organic: "plate-organic",
+  seed_oil_free: "plate-seed-oil",
+  raw_dairy: "raw-milk",
+  grass_fed_beef: "beef",
+  grass_fed_meat: "beef",
+  pork: "pork",
+  chicken: "chicken",
+  organic_grocery: "grocery",
+  farmers_market: "market",
 };
 
 export function CategorySwitcher({ value, counts, onChange }: Props) {
@@ -17,6 +30,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
       <div className="category-switcher-row" role="tablist" aria-label="Place categories">
         {CATEGORIES.map((cat) => {
           const selected = value === cat.id;
+          const icon = CHIP_ICONS[cat.id];
           return (
             <button
               key={cat.id}
@@ -27,9 +41,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
               style={{ ["--chip" as string]: cat.color }}
               onClick={() => onChange(cat.id)}
             >
-              {(cat.id === "organic" || cat.id === "organic_grocery" || cat.id === "seed_oil_free") && (
-                <i className={`legend-pin ${cat.id === "seed_oil_free" ? "tone-seed-oil" : "tone-organic"}`} />
-              )}
+              {icon && <PlaceIcon kind={icon} size={18} />}
               <span className="category-chip-label">{cat.label}</span>
               <span className="category-chip-count">{counts[cat.id]}</span>
             </button>

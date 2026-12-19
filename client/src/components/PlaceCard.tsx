@@ -1,22 +1,27 @@
-import { pinTone, placeBadges } from "../categories";
+import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
+import { PlaceIcon } from "../icons";
 import { formatDistance } from "../api";
-import type { Place } from "../types";
+import type { CategoryId, Place } from "../types";
 
 type Props = {
   place: Place;
+  category: CategoryId;
   saved: boolean;
   onOpen: () => void;
   onShowMap: () => void;
   onToggleSave: () => void;
 };
 
-export function PlaceCard({ place, saved, onOpen, onShowMap, onToggleSave }: Props) {
+export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleSave }: Props) {
+  const productIcons = farmProductIcons(place);
+  const leadIcon = placeIconKind(place, category);
+  const extraIcons = productIcons.filter((kind) => kind !== leadIcon);
   return (
     <article className="place-card">
       <button type="button" className="place-card-main" onClick={onOpen}>
         <div className="place-card-top">
           <h3>
-            <i className={`legend-pin tone-${pinTone(place)}`} aria-hidden="true" />
+            <PlaceIcon kind={leadIcon} size={22} />
             {place.name}
           </h3>
           {place.distanceKm != null && <span className="distance">{formatDistance(place.distanceKm)}</span>}
@@ -24,6 +29,13 @@ export function PlaceCard({ place, saved, onOpen, onShowMap, onToggleSave }: Pro
         <p className="place-meta">
           {[place.city, place.region, place.country].filter(Boolean).join(", ") || place.address}
         </p>
+        {extraIcons.length > 0 && (
+          <div className="product-icon-row" aria-label="More farm products">
+            {extraIcons.map((kind) => (
+              <PlaceIcon key={kind} kind={kind} size={18} />
+            ))}
+          </div>
+        )}
         <div className="badge-row">
           {placeBadges(place).map((badge) => (
             <span key={badge.key} className={`badge ${badge.className}`}>

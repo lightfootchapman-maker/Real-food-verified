@@ -32,6 +32,9 @@ const EMPTY_COUNTS: PlaceCounts = {
   bakery: 0,
   refined_sugar_free: 0,
   grass_fed_meat: 0,
+  grass_fed_beef: 0,
+  pork: 0,
+  chicken: 0,
   corn_soy_free: 0,
   multi_category: 0,
 };
@@ -527,6 +530,7 @@ export default function App() {
                   <PlaceCard
                     key={place.id}
                     place={place}
+                    category={category}
                     saved={saved.has(place.id)}
                     onOpen={() => void openPlace(place)}
                     onShowMap={() => showOnMap(place)}

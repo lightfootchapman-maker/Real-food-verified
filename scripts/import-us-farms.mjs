@@ -75,6 +75,17 @@ function categoriesFor(record) {
   if (record.grass_fed_grass_finished_meat) categories.push("grass_fed_meat");
   if (record.pasture_raised_corn_soy_free) categories.push("corn_soy_free");
   if (record.multi_category) categories.push("multi_category");
+  const text = `${record.name || ""} ${record.products_detail || ""}`;
+  const beefNamed = /\b(beef|bison|steaks?|cattle)\b/i.test(text);
+  const genericMeat = /\bmeats?\b/i.test(text);
+  const otherRedMeatOnly = /\b(lamb|goat|sheep|mutton)\b/i.test(text) && !beefNamed && !genericMeat;
+  if (beefNamed || (record.grass_fed_grass_finished_meat && !otherRedMeatOnly && (genericMeat || !String(record.products_detail || "").trim()))) {
+    categories.push("grass_fed_beef");
+  }
+  if (/\b(pork|hogs?|bacon|pigs?)\b/i.test(text)) categories.push("pork");
+  if (/\b(chickens?|poultry|eggs?|turkeys?|ducks?|goose|geese)\b/i.test(text) || /\bchicken\b/i.test(record.name || "")) {
+    categories.push("chicken");
+  }
   return categories;
 }
 

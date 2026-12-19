@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { pinTone, placeBadges } from "../categories";
+import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
+import { PlaceIcon } from "../icons";
 import { fetchComments, formatDistance, mapsLinks, postComment } from "../api";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
@@ -56,6 +57,8 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
     place.verificationNote ||
     "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go."
   );
+  const leadIcon = placeIconKind(place);
+  const extraIcons = farmProductIcons(place).filter((kind) => kind !== leadIcon);
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
@@ -69,7 +72,7 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
                 : "Real food spot"}
           </p>
           <h2 id="place-title">
-            <i className={`legend-pin tone-${pinTone(place)}`} aria-hidden="true" />
+            <PlaceIcon kind={leadIcon} size={26} />
             {place.name}
           </h2>
         </div>
@@ -84,6 +87,13 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
           </span>
         ))}
       </div>
+      {extraIcons.length > 0 && (
+        <div className="product-icon-row" aria-label="More farm products">
+          {extraIcons.map((kind) => (
+            <PlaceIcon key={kind} kind={kind} size={20} />
+          ))}
+        </div>
+      )}
       {place.distanceKm != null && <p className="detail-distance">{formatDistance(place.distanceKm)} away</p>}
 
       <section className="how-we-know">

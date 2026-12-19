@@ -29,6 +29,7 @@ The official Real Food Verified mark lives at `client/public/real-food-verified-
 - Curated places live in `server/data/curated.json`
 - Verified US restaurants and bakeries live in `server/data/us-verified.json`, with coordinates from an offline ZIP and city lookup
 - Verified US farms live in `server/data/us-farms.json`, using each farm's coordinates and a ZIP fallback when a farm has none
+- Farm product text tags raw milk, grass-fed beef, pork, and chicken so those farms can be filtered and shown with matching map icons
 - Verified US organic grocery stores live in `server/data/us-grocers.json`, using each store's coordinates and a ZIP or city fallback when coordinates are missing
 - The map asks for pins in the current view, and the scroll feed loads 24 spots at a time
 - Community submissions and the Overpass cache are stored in `data/real-food-verified.db`

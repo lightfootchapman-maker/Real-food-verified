@@ -18,7 +18,10 @@
       "raw_dairy",
       "grass_fed_meat",
       "corn_soy_free",
-      "multi_category"
+      "multi_category",
+      "grass_fed_beef",
+      "pork",
+      "chicken"
     ],
     "highlights": [
       "Raw dairy, grass-fed meat, and corn- and soy-free foods",
@@ -47,7 +50,8 @@
     "extraCategories": [
       "raw_dairy",
       "grass_fed_meat",
-      "multi_category"
+      "multi_category",
+      "grass_fed_beef"
     ],
     "highlights": [
       "Multi-category farm",
