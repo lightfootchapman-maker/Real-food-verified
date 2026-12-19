@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { placeBadges } from "../categories";
+import { pinTone, placeBadges } from "../categories";
 import { fetchComments, formatDistance, mapsLinks, postComment } from "../api";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
@@ -68,7 +68,10 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
                 ? "Verified Contributor"
                 : "Real food spot"}
           </p>
-          <h2 id="place-title">{place.name}</h2>
+          <h2 id="place-title">
+            <i className={`legend-pin tone-${pinTone(place)}`} aria-hidden="true" />
+            {place.name}
+          </h2>
         </div>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Close details">
           ×

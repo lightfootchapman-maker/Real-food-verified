@@ -23,10 +23,13 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
               type="button"
               role="tab"
               aria-selected={selected}
-              className={`category-chip ${selected ? "is-active" : ""}`}
+              className={`category-chip ${selected ? "is-active" : ""} ${cat.id === "seed_oil_free" ? "is-gold" : ""} ${cat.id === "organic" || cat.id === "organic_grocery" ? "is-leaf" : ""}`}
               style={{ ["--chip" as string]: cat.color }}
               onClick={() => onChange(cat.id)}
             >
+              {(cat.id === "organic" || cat.id === "organic_grocery" || cat.id === "seed_oil_free") && (
+                <i className={`legend-pin ${cat.id === "seed_oil_free" ? "tone-seed-oil" : "tone-organic"}`} />
+              )}
               <span className="category-chip-label">{cat.label}</span>
               <span className="category-chip-count">{counts[cat.id]}</span>
             </button>

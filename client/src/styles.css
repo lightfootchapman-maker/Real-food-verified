@@ -171,6 +171,13 @@ a { color: var(--cinnamon-deep); }
   color: #fffaf4;
 }
 
+.category-chip.is-gold.is-active,
+.category-chip.is-leaf.is-active {
+  background: var(--cinnamon);
+  border-color: var(--cinnamon);
+  color: #fffaf4;
+}
+
 .category-chip-count {
   min-width: 1.7rem;
   text-align: center;
@@ -303,14 +310,14 @@ a { color: var(--cinnamon-deep); }
   color: var(--espresso);
   border: 1px solid var(--tan);
 }
-.badge-seed_oil_free { background: #f3ddd0; }
+.badge-seed_oil_free { background: #f6df7a; color: #2c1a12; border-color: #2c1a12; }
 .badge-maybe { background: #f6e2c4; color: #7a4b12; }
-.badge-organic { background: #e4ead3; }
+.badge-organic { background: #dcead8; color: #1e4d28; border-color: #2f6b3a; }
+.badge-organic_grocery { background: #dcead8; color: #1e4d28; border-color: #2f6b3a; }
 .badge-raw_dairy { background: #f3e6cf; }
 .badge-grass_fed_meat { background: #ead9c8; }
 .badge-corn_soy_free { background: #e4ead3; }
 .badge-multi_category { background: #f3ddd0; }
-.badge-organic_grocery { background: #ead9c8; }
 .badge-farmers_market { background: #f6e2c4; }
 .badge-bakery { background: #f3ddd0; }
 .badge-refined_sugar_free { background: #efe4cf; }
@@ -495,7 +502,46 @@ a { color: var(--cinnamon-deep); }
   border: 2px solid #fffaf4;
   box-shadow: 0 6px 12px rgba(44, 26, 18, 0.28);
 }
+.verified-pin.tone-organic { background: #2f6b3a; border-color: #f4f0e4; }
+.verified-pin.tone-seed-oil {
+  background: #f0c43a;
+  border: 2.5px solid #2c1a12;
+}
 .verified-pin.is-selected { outline: 3px solid var(--espresso); }
+
+.legend-pin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #a0522d;
+  border: 1.5px solid #fffaf4;
+  vertical-align: -1px;
+}
+.legend-pin.tone-organic { background: #2f6b3a; }
+.legend-pin.tone-seed-oil { background: #f0c43a; border-color: #2c1a12; }
+.place-card h3, .detail-drawer h2 { display: flex; align-items: center; gap: 2px; }
+
+.map-legend {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(250, 244, 236, 0.94);
+  border: 1px solid var(--tan);
+  color: var(--espresso);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.map-legend span { display: inline-flex; align-items: center; }
 .verified-cluster {
   display: grid;
   place-items: center;
@@ -589,6 +635,7 @@ a { color: var(--cinnamon-deep); }
   .view-map.is-mobile .stage { flex: 1; min-height: 0; padding-bottom: 8px; }
   .view-map.is-mobile .map-pane,
   .view-map.is-mobile .map-canvas { min-height: 0; height: 100%; }
+  .view-map.is-mobile .map-legend { top: auto; bottom: 64px; }
   .feed-pane { max-height: calc(100dvh - 240px); }
   .detail-drawer {
     left: 8px;

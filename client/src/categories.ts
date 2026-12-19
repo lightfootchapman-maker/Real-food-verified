@@ -7,14 +7,14 @@ export const CATEGORIES: {
   color: string;
 }[] = [
   { id: "all", label: "All", short: "All", color: "#A0522D" },
-  { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#7A8450" },
-  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#A0522D" },
+  { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#2F6B3A" },
+  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
   { id: "maybe", label: "Maybe Seed Oil Free", short: "Maybe", color: "#C47B2B" },
   { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
   { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
   { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
   { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A0522D" },
-  { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#8B5E3C" },
+  { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#2F6B3A" },
   { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
   { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#B5653B" },
   { id: "refined_sugar_free", label: "Refined Sugar Free", short: "Sugar Free", color: "#8A6A3B" },
@@ -26,11 +26,11 @@ export const PLACE_CATEGORIES: {
   short: string;
   color: string;
 }[] = [
-  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#A0522D" },
-  { id: "organic", label: "Organic", short: "Organic", color: "#7A8450" },
+  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
+  { id: "organic", label: "Organic", short: "Organic", color: "#2F6B3A" },
   { id: "farmers_market", label: "Farmers Market", short: "Market", color: "#C47B2B" },
   { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
-  { id: "organic_grocery", label: "Organic Grocery", short: "Grocery", color: "#8B5E3C" },
+  { id: "organic_grocery", label: "Organic Grocery", short: "Grocery", color: "#2F6B3A" },
 ];
 
 export function categoryLabel(id: PlaceCategory) {
@@ -39,6 +39,41 @@ export function categoryLabel(id: PlaceCategory) {
 
 export function categoryColor(id: PlaceCategory) {
   return CATEGORIES.find((c) => c.id === id)?.color ?? "#A0522D";
+}
+
+const ORGANIC_STATUSES = new Set(["Certified Organic", "Organic Ingredients", "Partially Organic"]);
+
+export function isOrganicPlace(place: Pick<Place, "categories" | "organicStatus">) {
+  return (
+    place.categories.includes("organic") ||
+    place.categories.includes("organic_grocery") ||
+    ORGANIC_STATUSES.has(place.organicStatus || "")
+  );
+}
+
+export function isSeedOilFreeOnly(place: Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel">) {
+  if (isOrganicPlace(place)) return false;
+  return (
+    place.categories.includes("seed_oil_free") ||
+    place.seedOilFreeLevel === "Certified 100% Seed Oil Free" ||
+    place.seedOilFreeLevel === "100% Seed Oil Free"
+  );
+}
+
+export type PinTone = "organic" | "seed-oil" | "default";
+
+export function pinTone(place: Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel">): PinTone {
+  if (isOrganicPlace(place)) return "organic";
+  if (isSeedOilFreeOnly(place)) return "seed-oil";
+  return "default";
+}
+
+export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel">, filter: CategoryId) {
+  const tone = pinTone(place);
+  if (tone === "organic") return "#2F6B3A";
+  if (tone === "seed-oil") return "#E0B325";
+  if (filter !== "all" && place.categories.includes(filter)) return categoryColor(filter);
+  return categoryColor(place.categories[0] || "seed_oil_free");
 }
 
 export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights">) {

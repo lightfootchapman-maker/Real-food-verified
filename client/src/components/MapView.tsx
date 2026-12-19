@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { MarkerClusterGroup, type MarkerCluster } from "leaflet.markercluster";
-import { categoryColor } from "../categories";
+import { pinColor, pinTone } from "../categories";
 import type { MapCluster } from "../api";
-import type { CategoryId, MapBounds, MapPlace, PlaceCategory } from "../types";
+import type { CategoryId, MapBounds, MapPlace } from "../types";
 
 type Props = {
   places: MapPlace[];
@@ -16,17 +16,12 @@ type Props = {
   onBoundsChange: (bounds: MapBounds, zoom: number) => void;
 };
 
-function pinCategory(place: MapPlace, filter: CategoryId): PlaceCategory {
-  if (filter !== "all" && place.categories.includes(filter)) return filter;
-  return place.categories[0] || "seed_oil_free";
-}
-
 function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
-  const cat = pinCategory(place, filter);
-  const color = categoryColor(cat);
+  const tone = pinTone(place);
+  const color = pinColor(place, filter);
   return L.divIcon({
     className: "verified-pin-wrap",
-    html: `<span class="verified-pin ${selected ? "is-selected" : ""}" style="--pin:${color}"></span>`,
+    html: `<span class="verified-pin tone-${tone} ${selected ? "is-selected" : ""}" style="--pin:${color}"></span>`,
     iconSize: [28, 36],
     iconAnchor: [14, 34],
   });
@@ -181,5 +176,14 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     map.flyTo([flyTo.lat, flyTo.lon], flyTo.zoom ?? 12, { duration: 1.15 });
   }, [flyTo]);
 
-  return <div ref={rootRef} className="map-canvas" role="application" aria-label="World map of real food places" />;
+  return (
+    <>
+      <div ref={rootRef} className="map-canvas" role="application" aria-label="World map of real food places" />
+      <div className="map-legend" aria-label="Map pin legend">
+        <span><i className="legend-pin tone-organic" /> Organic</span>
+        <span><i className="legend-pin tone-seed-oil" /> Seed Oil Free</span>
+        <span><i className="legend-pin tone-default" /> Other spots</span>
+      </div>
+    </>
+  );
 }

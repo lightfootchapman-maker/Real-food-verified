@@ -1,4 +1,4 @@
-import { placeBadges } from "../categories";
+import { pinTone, placeBadges } from "../categories";
 import { formatDistance } from "../api";
 import type { Place } from "../types";
 
@@ -15,7 +15,10 @@ export function PlaceCard({ place, saved, onOpen, onShowMap, onToggleSave }: Pro
     <article className="place-card">
       <button type="button" className="place-card-main" onClick={onOpen}>
         <div className="place-card-top">
-          <h3>{place.name}</h3>
+          <h3>
+            <i className={`legend-pin tone-${pinTone(place)}`} aria-hidden="true" />
+            {place.name}
+          </h3>
           {place.distanceKm != null && <span className="distance">{formatDistance(place.distanceKm)}</span>}
         </div>
         <p className="place-meta">
