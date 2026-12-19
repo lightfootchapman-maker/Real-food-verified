@@ -74,25 +74,55 @@ function writeJson(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-function dataUrl(file: string) {
-  return `${import.meta.env.BASE_URL}data/${file}`;
+function dataCandidates(file: string) {
+  const base = String(import.meta.env.BASE_URL || "./");
+  const normalizedBase = base.endsWith("/") || base === "./" || base === "." ? base : `${base}/`;
+  const urls = [`${normalizedBase}data/${file}`, `./data/${file}`, `data/${file}`];
+  if (typeof window !== "undefined" && window.location?.href) {
+    urls.push(new URL(`data/${file}`, window.location.href).toString());
+  }
+  return [...new Set(urls)];
+}
+
+async function fetchDataJson<T>(file: string): Promise<T> {
+  let lastError: unknown;
+  for (const url of dataCandidates(file)) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        lastError = new Error(`Could not load ${file} from ${url}`);
+        continue;
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`Could not load ${file}`);
 }
 
 export async function loadSnapshot(): Promise<Snapshot> {
   if (!snapshotPromise) {
     snapshotPromise = Promise.all([
-      fetch(dataUrl("places.json")).then((res) => res.json() as Promise<{ places: Place[] }>),
-      fetch(dataUrl("products.json")).then((res) => res.json() as Promise<{ products: OfflineProduct[] }>),
-      fetch(dataUrl("comments.json")).then((res) => res.json() as Promise<{ comments: Comment[] }>),
-      fetch(dataUrl("verified-places.json"))
-        .then((res) => (res.ok ? res.json() : { verifiedIds: [] }))
-        .catch(() => ({ verifiedIds: [] })) as Promise<{ verifiedIds?: string[] }>,
-    ]).then(([places, products, comments, verified]) => ({
-      places: places.places || [],
-      products: products.products || [],
-      comments: comments.comments || [],
-      verifiedIds: verified.verifiedIds || [],
-    }));
+      fetchDataJson<{ places?: Place[]; count?: number }>("places.json"),
+      fetchDataJson<{ products?: OfflineProduct[] }>("products.json"),
+      fetchDataJson<{ comments?: Comment[] }>("comments.json"),
+      fetchDataJson<{ verifiedIds?: string[] }>("verified-places.json").catch(() => ({ verifiedIds: [] })),
+    ])
+      .then(([places, products, comments, verified]) => {
+        const rows = places.places || [];
+        if (!rows.length) throw new Error("The bundled directory dataset was empty.");
+        return {
+          places: rows,
+          products: products.products || [],
+          comments: comments.comments || [],
+          verifiedIds: verified.verifiedIds || [],
+        };
+      })
+      .catch((err) => {
+        snapshotPromise = null;
+        throw err;
+      });
   }
   return snapshotPromise;
 }

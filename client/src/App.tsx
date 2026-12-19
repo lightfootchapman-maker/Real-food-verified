@@ -48,6 +48,7 @@ import { ScanScreen } from "./components/ScanScreen";
 import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
+import { loadMapFilters, nextWiderRadius, saveMapFilters } from "./filterState";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
 import { isOwnerAccount } from "./owner";
 import {
@@ -141,14 +142,15 @@ export default function App() {
   const [feedTotal, setFeedTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [category, setCategory] = useState<CategoryId>("all");
-  const [includeMaybe, setIncludeMaybe] = useState(false);
+  const initialFilters = useMemo(() => loadMapFilters(), []);
+  const [category, setCategory] = useState<CategoryId>(initialFilters.category);
+  const [includeMaybe, setIncludeMaybe] = useState(initialFilters.includeUnverified);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [placeSearch, setPlaceSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("featured");
   const [view, setView] = useState<ViewMode>("map");
-  const [radius, setRadius] = useState<RadiusMiles>("nationwide");
+  const [radius, setRadius] = useState<RadiusMiles>(initialFilters.radius);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("collapsed");
   const [areaDirty, setAreaDirty] = useState(false);
@@ -157,7 +159,8 @@ export default function App() {
   const [mapTotal, setMapTotal] = useState(0);
   const searchedOnce = useRef(false);
   const viewBoundsRef = useRef<MapBounds | null>(null);
-  const [verificationFilter, setVerificationFilter] = useState<"all" | "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified">("all");
+  const [verificationFilter, setVerificationFilter] = useState<"all" | "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified">(initialFilters.verificationFilter);
+  const [feedReady, setFeedReady] = useState(false);
   const radiusTouched = useRef(false);
   const [selected, setSelected] = useState<Place | null>(null);
   const [preview, setPreview] = useState<Place | null>(null);
@@ -302,28 +305,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!originPoint || radiusTouched.current) return;
-    let cancelled = false;
-    fetchFeed({
-      category: "all",
-      includeMaybe: false,
-      lat: originPoint.lat,
-      lon: originPoint.lon,
-      radiusMiles: 25,
-      page: 1,
-      pageSize: 5,
-    })
-      .then((result) => {
-        if (cancelled || radiusTouched.current) return;
-        setRadius(result.total < 5 ? 50 : 25);
-      })
-      .catch(() => {
-        if (!cancelled && !radiusTouched.current) setRadius(25);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [originPoint?.lat, originPoint?.lon]);
+    saveMapFilters({
+      includeUnverified: includeMaybe,
+      radius,
+      category,
+      verificationFilter,
+    });
+  }, [includeMaybe, radius, category, verificationFilter]);
+
+  useEffect(() => {
+    if (!feedReady || !originPoint || radius === "nationwide" || feedTotal > 0) return;
+    const wider = nextWiderRadius(radius);
+    if (wider === radius) return;
+    setRadius(wider);
+    setStatus(
+      wider === "nationwide"
+        ? "No spots were inside that mile radius, so the full directory is showing."
+        : `No spots were inside ${radius} miles, so the search widened to ${wider} miles.`,
+    );
+  }, [feedReady, feedTotal, originPoint, radius]);
 
   useEffect(() => {
     if (!resumeTrendingSubmit || !user || !accountReady) return;
@@ -359,10 +359,14 @@ export default function App() {
         setFeedTotal(result.total);
         setHasMore(result.hasMore);
         setCounts(result.counts);
+        setFeedReady(true);
         setStatus(`${result.counts.all.toLocaleString()} spots on the Real Food Verified map`);
       })
       .catch(() => {
-        if (!cancelled) setStatus("Could not load places. Refresh to try again.");
+        if (!cancelled) {
+          setFeedReady(false);
+          setStatus("Could not load places. Refresh to try again.");
+        }
       });
     return () => {
       cancelled = true;
@@ -502,29 +506,39 @@ export default function App() {
     }
   }
 
+  function zoomForNearestMiles(distanceKm?: number) {
+    if (distanceKm == null || !Number.isFinite(distanceKm)) return 4;
+    const miles = distanceKm / 1.60934;
+    if (miles <= 25) return 10;
+    if (miles <= 50) return 8;
+    if (miles <= 100) return 7;
+    if (miles <= 250) return 6;
+    return 5;
+  }
+
   async function runDiscover(lat: number, lon: number, label: string, zoom = 10, nearest = true) {
     setBusy(true);
+    let nextZoom = zoom;
     if (nearest) {
       let nextLabel = label;
-      if (label === "Near you") {
-        try {
-          const nearby = await fetchFeed({
-            lat,
-            lon,
-            sort: "nearest",
-            includeMaybe: true,
-            page: 1,
-            pageSize: 1,
-          });
-          const place = nearby.places[0];
-          if (place?.city) nextLabel = [place.city, regionName(place.region)].filter(Boolean).join(", ");
-        } catch {
-          nextLabel = label;
-        }
+      try {
+        const nearby = await fetchFeed({
+          lat,
+          lon,
+          sort: "nearest",
+          includeMaybe: true,
+          page: 1,
+          pageSize: 1,
+        });
+        const place = nearby.places[0];
+        if (label === "Near you" && place?.city) nextLabel = [place.city, regionName(place.region)].filter(Boolean).join(", ");
+        if (zoom >= 10) nextZoom = zoomForNearestMiles(place?.distanceKm);
+      } catch {
+        nextLabel = label;
       }
       setOrigin({ lat, lon, label: nextLabel });
     } else setOrigin(null);
-    setFlyTo({ lat, lon, zoom, token: Date.now() });
+    setFlyTo({ lat, lon, zoom: nextZoom, token: Date.now() });
     if (nearest) setSort("nearest");
     setStatus(`Showing spots near ${label}.`);
     setBusy(false);
@@ -1258,7 +1272,7 @@ export default function App() {
                   <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
                   Include unverified locations
                 </label>
-                <p className="fine-print">Unverified directory listings stay labeled Awaiting RFV verification. Turn this on to include Maybe seed-oil spots as well.</p>
+                <p className="fine-print">All directory listings show by default. Unverified spots stay labeled Awaiting RFV verification. Turn this off to hide Maybe seed-oil spots.</p>
               </section>
             </div>
           )}
