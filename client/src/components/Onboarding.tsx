@@ -1,5 +1,6 @@
 import { Ban, Beef, CandyOff, Egg, Leaf, Milk, WheatOff } from "lucide-react";
 import { STANDARD_OPTIONS, type FoodPreferences } from "../preferences";
+import { ModalPortal } from "./ModalPortal";
 
 const ICONS = {
   avoidSeedOils: Ban,
@@ -23,6 +24,7 @@ export function Onboarding({
   onSkip: () => void;
 }) {
   return (
+    <ModalPortal>
     <div className="modal-backdrop">
       <section className="modal onboarding-modal" role="dialog" aria-labelledby="onboarding-title">
         <p className="brand-kicker">Real Food. Real Transparency.</p>
@@ -61,5 +63,6 @@ export function Onboarding({
         </div>
       </section>
     </div>
+    </ModalPortal>
   );
 }

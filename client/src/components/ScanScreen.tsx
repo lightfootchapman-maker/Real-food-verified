@@ -5,6 +5,7 @@ import { cameraErrorMessage, decodeBarcodeFromFile, setCameraTorch, startCameraB
 import { scanSuccessFeedback } from "../haptics";
 import type { FoodPreferences } from "../preferences";
 import { classifyProvidedIngredients, evaluateScan, recommendAlternatives } from "../scanStandards";
+import { ModalPortal } from "./ModalPortal";
 import { ProductPhoto, ProductPrice, productPriceLabel } from "./ProductPhoto";
 
 type ScanMode = "camera" | "photo" | "ingredients" | "barcode";
@@ -345,8 +346,9 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
       )}
 
       {selectedAlt && (
+        <ModalPortal>
         <div className="sheet-backdrop" onClick={() => setSelectedAlt(null)}>
-          <section className="filter-sheet" role="dialog" aria-labelledby="alt-title" onClick={(event) => event.stopPropagation()}>
+          <section className="location-sheet" role="dialog" aria-modal="true" aria-labelledby="alt-title" onClick={(event) => event.stopPropagation()}>
             <ProductPhoto product={selectedAlt} large />
             <h2 id="alt-title">{selectedAlt.name}</h2>
             <p>{selectedAlt.brand}</p>
@@ -362,6 +364,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
             </button>
           </section>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

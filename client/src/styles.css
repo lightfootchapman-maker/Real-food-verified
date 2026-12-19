@@ -461,7 +461,7 @@ a { color: var(--cinnamon-deep); }
   overflow-x: hidden;
   padding: 16px;
   box-shadow: var(--shadow);
-  z-index: 1360;
+  z-index: 8010;
 }
 
 .detail-drawer p,
@@ -542,7 +542,7 @@ a { color: var(--cinnamon-deep); }
   display: grid;
   place-items: center;
   padding: 16px;
-  z-index: 1400;
+  z-index: 8000;
 }
 
 .modal {
@@ -1167,7 +1167,7 @@ a { color: var(--cinnamon-deep); }
   inset: 0;
   border: 0;
   background: rgba(48, 34, 28, 0.28);
-  z-index: 1250;
+  z-index: 8000;
 }
 .pref-grid { grid-template-columns: 1fr 1fr; }
 .onboarding-modal .btn-primary { position: sticky; bottom: 0; }
@@ -1326,11 +1326,12 @@ a { color: var(--cinnamon-deep); }
     font-size: 1.3rem;
     box-shadow: var(--shadow);
   }
-  .detail-drawer { bottom: 68px; z-index: 1360; }
-  .detail-backdrop { bottom: 68px; z-index: 1340; }
+  .detail-drawer { bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 8010; }
+  .detail-backdrop { inset: 0; z-index: 8000; }
   .product-detail-sheet {
     bottom: calc(68px + env(safe-area-inset-bottom));
     max-height: calc(100dvh - 84px - env(safe-area-inset-bottom));
+    z-index: 8010;
   }
 }
 
@@ -1520,14 +1521,14 @@ a { color: var(--cinnamon-deep); }
   inset: 0;
   border: 0;
   background: rgba(48, 34, 28, 0.38);
-  z-index: 1500;
+  z-index: 8000;
 }
 .product-detail-sheet {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1510;
+  z-index: 8010;
   display: grid;
   grid-template-rows: auto 1fr;
   max-height: min(92dvh, 860px);
@@ -1550,7 +1551,7 @@ a { color: var(--cinnamon-deep); }
 }
 .product-detail-scroll {
   overflow: auto;
-  padding: 8px 16px 24px;
+  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
   display: grid;
   gap: 10px;
 }
@@ -1999,7 +2000,7 @@ a { color: var(--cinnamon-deep); }
   position: fixed;
   inset: 0;
   background: rgba(48, 34, 28, 0.35);
-  z-index: 1600;
+  z-index: 8000;
   display: grid;
   align-items: end;
 }
@@ -2284,6 +2285,8 @@ a { color: var(--cinnamon-deep); }
     top: calc(8px + env(safe-area-inset-top));
     bottom: calc(76px + env(safe-area-inset-bottom));
     max-height: none;
+    z-index: 8010;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
   .is-mobile.tab-map .app,
   .app.tab-map.is-mobile {
@@ -2331,7 +2334,7 @@ a { color: var(--cinnamon-deep); }
   .hero-card { padding: 12px 14px; margin-bottom: 8px; gap: 6px; }
   .hero-card h2 { font-size: 1.35rem; }
   .hero-cta { margin-top: 2px; min-height: 44px; }
-  .detail-drawer { padding: 18px; }
+  .detail-drawer { padding: 18px 18px max(24px, env(safe-area-inset-bottom)); }
   .map-pane .leaflet-bottom { z-index: 840; }
 }
 
@@ -2528,7 +2531,75 @@ button:active,
 .filter-sheet,
 .detail-drawer,
 .product-detail-sheet,
-.modal {
+.modal,
+.location-sheet {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.location-sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #faf4e8;
+  border-radius: 22px 22px 0 0;
+  padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 -16px 40px rgba(44, 26, 18, 0.18);
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.location-sheet h2 {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+}
+.location-sheet .discover-search {
+  margin: 0;
+}
+.location-sheet .radius-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.location-sheet .category-chip {
+  min-height: 44px;
+}
+
+@keyframes sheet-up {
+  from { transform: translate3d(0, 28px, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.sheet-backdrop,
+.modal-backdrop,
+.detail-backdrop,
+.product-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+}
+.detail-drawer,
+.product-detail-sheet {
+  z-index: 8010;
+}
+
+@media (max-width: 860px) {
+  .detail-backdrop,
+  .product-detail-backdrop,
+  .sheet-backdrop,
+  .modal-backdrop {
+    inset: 0;
+    bottom: 0;
+  }
+  .filter-sheet {
+    max-height: 85dvh;
+  }
+  .filter-sheet-footer {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
 }

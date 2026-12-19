@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isNativeAppShell, renderGoogleButton, type LocalAccountUser } from "../accountAuth";
+import { ModalPortal } from "./ModalPortal";
 
 type Props = {
   googleReady: boolean;
@@ -49,6 +50,7 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onG
   }, [googleReady, nativeApp]);
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal signin-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="signin-title">
         <div className="detail-head">
@@ -79,5 +81,6 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onG
         )}
       </div>
     </div>
+    </ModalPortal>
   );
 }

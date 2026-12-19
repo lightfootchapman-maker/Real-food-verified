@@ -10,6 +10,7 @@ import { markVerified } from "../verifiedStore";
 import { PlaceIcon } from "../icons";
 import type { IconKind } from "../categories";
 import { LogoSlot } from "./LogoSlot";
+import { ModalPortal } from "./ModalPortal";
 import { VerificationBadge } from "./VerificationBadge";
 
 const CATEGORY_CARDS: { id: CategoryId; label: string; pref?: keyof FoodPreferences; icon: IconKind }[] = [
@@ -321,45 +322,53 @@ export function DiscoverScreen({
       </section>
 
       {locationOpen && (
-        <div className="sheet-backdrop" onClick={() => setLocationOpen(false)}>
-          <section className="filter-sheet" role="dialog" aria-labelledby="location-title" onClick={(event) => event.stopPropagation()}>
-            <div className="rail-head">
-              <h2 id="location-title">Change location</h2>
-              <button type="button" className="btn btn-ghost" onClick={() => setLocationOpen(false)}>
-                Close
-              </button>
-            </div>
-            <button type="button" className="btn btn-primary" onClick={() => { onLocate(); setLocationOpen(false); }}>
-              Use my location
-            </button>
-            <form
-              className="discover-search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (cityQuery.trim()) {
-                  onSearchCity(cityQuery.trim());
-                  setLocationOpen(false);
-                }
-              }}
+        <ModalPortal>
+          <div className="sheet-backdrop" onClick={() => setLocationOpen(false)}>
+            <section
+              className="location-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="location-title"
+              onClick={(event) => event.stopPropagation()}
             >
-              <Search size={18} aria-hidden="true" />
-              <input value={cityQuery} onChange={(e) => setCityQuery(e.target.value)} placeholder="Search a city" />
-            </form>
-            <p className="eyebrow">Radius</p>
-            <div className="radius-row">
-              {RADIUS_OPTIONS.map((option) => (
-                <button
-                  key={String(option.id)}
-                  type="button"
-                  className={`category-chip ${radius === option.id ? "is-active" : ""}`}
-                  onClick={() => onRadius(option.id)}
-                >
-                  {option.label}
+              <div className="rail-head">
+                <h2 id="location-title">Change location</h2>
+                <button type="button" className="btn btn-ghost" onClick={() => setLocationOpen(false)}>
+                  Close
                 </button>
-              ))}
-            </div>
-          </section>
-        </div>
+              </div>
+              <button type="button" className="btn btn-primary" onClick={() => { onLocate(); setLocationOpen(false); }}>
+                Use my location
+              </button>
+              <form
+                className="discover-search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (cityQuery.trim()) {
+                    onSearchCity(cityQuery.trim());
+                    setLocationOpen(false);
+                  }
+                }}
+              >
+                <Search size={18} aria-hidden="true" />
+                <input value={cityQuery} onChange={(e) => setCityQuery(e.target.value)} placeholder="Search a city" />
+              </form>
+              <p className="eyebrow">Radius</p>
+              <div className="radius-row">
+                {RADIUS_OPTIONS.map((option) => (
+                  <button
+                    key={String(option.id)}
+                    type="button"
+                    className={`category-chip ${radius === option.id ? "is-active" : ""}`}
+                    onClick={() => onRadius(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

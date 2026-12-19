@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchBillingConfig, startDemoSubscription, type BillingPlan } from "../api";
+import { ModalPortal } from "./ModalPortal";
 
 type Props = {
   onClose: () => void;
@@ -39,6 +40,7 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
   }
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal subscription-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="sub-title">
         <div className="detail-head">
@@ -86,5 +88,6 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
         </button>
       </div>
     </div>
+    </ModalPortal>
   );
 }

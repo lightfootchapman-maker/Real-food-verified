@@ -30,6 +30,7 @@ import { cityDistanceLine, directionsHref, foodStandardsSummary, regionName } fr
 import { PlaceIcon } from "./icons";
 import { Bookmark, ListFilter, Navigation, Search } from "lucide-react";
 import { MapBottomSheet, type SheetSnap } from "./components/MapBottomSheet";
+import { ModalPortal } from "./components/ModalPortal";
 import { VerificationBadge } from "./components/VerificationBadge";
 import { AddSpotModal } from "./components/AddSpotModal";
 import { BottomNav } from "./components/BottomNav";
@@ -1442,7 +1443,9 @@ export default function App() {
       )}
 
       {selected && (
-        <button type="button" className="detail-backdrop" aria-label="Close details" onClick={() => setSelected(null)} />
+        <ModalPortal>
+          <button type="button" className="detail-backdrop" aria-label="Close details" onClick={() => setSelected(null)} />
+        </ModalPortal>
       )}
 
       {selected && (

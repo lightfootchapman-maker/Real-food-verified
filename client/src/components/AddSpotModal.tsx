@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { PLACE_CATEGORIES } from "../categories";
 import { submitPlace } from "../api";
 import { VERIFY_OPTIONS, type Place, type PlaceCategory } from "../types";
+import { ModalPortal } from "./ModalPortal";
 
 type Props = {
   token?: string;
@@ -74,6 +75,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
   }
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" onClick={onClose}>
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={onSubmit}>
         <div className="detail-head">
@@ -175,5 +177,6 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
         </button>
       </form>
     </div>
+    </ModalPortal>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { submitTrendingProduct } from "../api";
 import { VERIFY_OPTIONS } from "../types";
+import { ModalPortal } from "./ModalPortal";
 
 type Props = {
   token?: string;
@@ -43,6 +44,7 @@ export function SubmitTrendingModal({ token, onClose, onSpot, onProduct }: Props
   }
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="trending-submit-title">
         <div className="detail-head">
@@ -120,5 +122,6 @@ export function SubmitTrendingModal({ token, onClose, onSpot, onProduct }: Props
         )}
       </div>
     </div>
+    </ModalPortal>
   );
 }

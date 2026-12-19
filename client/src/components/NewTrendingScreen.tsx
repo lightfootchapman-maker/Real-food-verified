@@ -17,6 +17,7 @@ import {
   summarizeAllLocalReviews,
   summarizeLocalReviews,
 } from "../productReviews";
+import { ModalPortal } from "./ModalPortal";
 import { ProductIngredients, ProductPhoto, ProductPrice, ProductWebsiteLink, productPriceLabel } from "./ProductPhoto";
 import { Bookmark } from "lucide-react";
 import { placeIconKind } from "../categories";
@@ -330,7 +331,7 @@ function ProductDetailSheet({
   }, [onClose]);
 
   return (
-    <>
+    <ModalPortal>
       <button type="button" className="product-detail-backdrop" aria-label="Close product details" onClick={onClose} />
       <section
         className="product-detail-sheet"
@@ -477,7 +478,7 @@ function ProductDetailSheet({
           {reportStatus && <p className="fine-print">{reportStatus}</p>}
         </div>
       </section>
-    </>
+    </ModalPortal>
   );
 }
 

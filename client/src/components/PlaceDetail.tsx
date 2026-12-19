@@ -3,6 +3,7 @@ import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import { fetchComments, postComment, submitCorrection } from "../api";
 import { confirmedClaims, evidenceLevel, evidenceSource, isGenuinelyVerified, lastCheckedDate, verificationMethod, verificationPill } from "../evidence";
+import { ModalPortal } from "./ModalPortal";
 import { VerificationBadge } from "./VerificationBadge";
 import { cityDistanceLine, directionsHref } from "../placeFormat";
 import { displayDirectoryText } from "../placeMatch";
@@ -136,7 +137,8 @@ export function PlaceDetail({
   const verified = isGenuinelyVerified(place);
 
   return (
-    <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
+    <ModalPortal>
+    <aside className="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="place-title">
       <div className="detail-head">
         <div>
           <p className="eyebrow">{pill}</p>
@@ -484,5 +486,6 @@ export function PlaceDetail({
         Cooking fats, raw dairy rules, and market days change. Call ahead before you rely on a listing.
       </p>
     </aside>
+    </ModalPortal>
   );
 }

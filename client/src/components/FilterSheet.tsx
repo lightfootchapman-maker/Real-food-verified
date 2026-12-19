@@ -8,6 +8,7 @@ import {
 } from "../filterState";
 import { FOOD_STANDARDS, LOCATION_TYPES, VERIFICATION_TIERS } from "../placeMatch";
 import type { PlaceCounts, RadiusMiles } from "../types";
+import { ModalPortal } from "./ModalPortal";
 
 const DISTANCE_CHIPS: { id: RadiusMiles; label: string }[] = [
   { id: 5, label: "5 miles" },
@@ -90,8 +91,9 @@ export function FilterSheet({ open, value, counts, query, origin, verifiedIds, o
   }
 
   return (
+    <ModalPortal>
     <div className="sheet-backdrop" onClick={onClose}>
-      <section className="filter-sheet" role="dialog" aria-labelledby="filters-title" onClick={(event) => event.stopPropagation()}>
+      <section className="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filters-title" onClick={(event) => event.stopPropagation()}>
         <div className="filter-sheet-head">
           <div>
             <h2 id="filters-title">Filters</h2>
@@ -311,5 +313,6 @@ export function FilterSheet({ open, value, counts, query, origin, verifiedIds, o
         </div>
       </section>
     </div>
+    </ModalPortal>
   );
 }
