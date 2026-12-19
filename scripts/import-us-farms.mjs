@@ -73,17 +73,23 @@ function categoriesFor(record) {
   const categories = [];
   if (record.raw_dairy) categories.push("raw_dairy");
   if (record.grass_fed_grass_finished_meat) categories.push("grass_fed_meat");
-  if (record.pasture_raised_corn_soy_free) categories.push("corn_soy_free");
+  if (record.pasture_raised_corn_soy_free || record.corn_soy_free_eggs) categories.push("corn_soy_free");
+  if (record.pasture_raised_elk || record.pasture_raised_venison || record.pasture_raised_boar) categories.push("game_meat");
   if (record.multi_category) categories.push("multi_category");
   const text = `${record.name || ""} ${record.products_detail || ""}`;
-  const beefNamed = /\b(beef|bison|steaks?|cattle)\b/i.test(text);
-  const genericMeat = /\bmeats?\b/i.test(text);
+  const gameOnly = (record.pasture_raised_elk || record.pasture_raised_venison || record.pasture_raised_boar) && !/\b(beef|bison|cattle)\b/i.test(text);
+  const beefNamed = /\b(beef|bison|cattle)\b/i.test(text) || (!gameOnly && /\bsteaks?\b/i.test(text));
+  const genericMeat = /\bmeats?\b/i.test(text) && !gameOnly;
   const otherRedMeatOnly = /\b(lamb|goat|sheep|mutton)\b/i.test(text) && !beefNamed && !genericMeat;
-  if (beefNamed || (record.grass_fed_grass_finished_meat && !otherRedMeatOnly && (genericMeat || !String(record.products_detail || "").trim()))) {
+  if (beefNamed || (record.grass_fed_grass_finished_meat && !gameOnly && !otherRedMeatOnly && (genericMeat || !String(record.products_detail || "").trim()))) {
     categories.push("grass_fed_beef");
   }
   if (/\b(pork|hogs?|bacon|pigs?)\b/i.test(text)) categories.push("pork");
-  if (/\b(chickens?|poultry|eggs?|turkeys?|ducks?|goose|geese)\b/i.test(text) || /\bchicken\b/i.test(record.name || "")) {
+  if (
+    record.corn_soy_free_eggs ||
+    /\b(chickens?|poultry|eggs?|turkeys?|ducks?|goose|geese)\b/i.test(text) ||
+    /\bchicken\b/i.test(record.name || "")
+  ) {
     categories.push("chicken");
   }
   return categories;
@@ -129,6 +135,11 @@ function farmPlace(record, lat, lon, coordMethod) {
     productsDetail: record.products_detail || "",
     fulfillment: uniqueList(record.fulfillment),
     sourceUrl: record.source_url || "",
+    cornSoyFreeEggs: Boolean(record.corn_soy_free_eggs),
+    pastureRaisedElk: Boolean(record.pasture_raised_elk),
+    pastureRaisedVenison: Boolean(record.pasture_raised_venison),
+    pastureRaisedBoar: Boolean(record.pasture_raised_boar),
+    gameMeatStandards: record.game_meat_standards || "",
     venueType: "Farm",
     featured: triple || Boolean(record.multi_category),
     source: "us-farm",
@@ -197,6 +208,11 @@ for (const record of source) {
       productsDetail: record.products_detail || "",
       fulfillment: uniqueList(record.fulfillment),
       sourceUrl: record.source_url || "",
+      cornSoyFreeEggs: Boolean(record.corn_soy_free_eggs),
+      pastureRaisedElk: Boolean(record.pasture_raised_elk),
+      pastureRaisedVenison: Boolean(record.pasture_raised_venison),
+      pastureRaisedBoar: Boolean(record.pasture_raised_boar),
+      gameMeatStandards: record.game_meat_standards || "",
       extraCategories: categoriesFor(record),
       highlights: highlightsFor(record),
       featured: isTriple(record) || Boolean(record.multi_category) || Boolean(overlap.featured),

@@ -17,6 +17,7 @@ const CHIP_ICONS: Partial<Record<CategoryId, IconKind>> = {
   grass_fed_meat: "beef",
   pork: "pork",
   chicken: "chicken",
+  game_meat: "beef",
   organic_grocery: "grocery",
   farmers_market: "market",
 };

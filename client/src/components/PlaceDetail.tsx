@@ -188,6 +188,16 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
               <strong>Products and animal foods:</strong> {place.productsDetail}
             </p>
           )}
+          {place.cornSoyFreeEggs && (
+            <p>
+              <strong>Pasture-raised eggs:</strong> Corn- and soy-free eggs
+            </p>
+          )}
+          {place.gameMeatStandards && (
+            <p>
+              <strong>Wild/Pasture Game Meat:</strong> {place.gameMeatStandards}
+            </p>
+          )}
           {place.fulfillment && (
             <p>
               <strong>Pickup, delivery, and fulfillment:</strong> {place.fulfillment}

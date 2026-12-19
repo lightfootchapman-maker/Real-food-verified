@@ -83,6 +83,8 @@ ensureColumn("places", "products_detail", "TEXT");
 ensureColumn("places", "fulfillment", "TEXT");
 ensureColumn("places", "source_label", "TEXT");
 ensureColumn("places", "last_verified", "TEXT");
+ensureColumn("places", "corn_soy_free_eggs", "INTEGER");
+ensureColumn("places", "game_meat_standards", "TEXT");
 ensureColumn("subscribers", "trial_ends_at", "TEXT");
 db.prepare(
   "UPDATE places SET last_verified = created_at WHERE source = 'community' AND (last_verified IS NULL OR last_verified = '')",
@@ -180,6 +182,8 @@ function rowToPlace(row) {
     fulfillment: row.fulfillment || "",
     sourceLabel: row.source_label || "",
     lastVerified: row.last_verified || "",
+    cornSoyFreeEggs: Boolean(row.corn_soy_free_eggs),
+    gameMeatStandards: row.game_meat_standards || "",
   });
 }
 
@@ -194,8 +198,8 @@ const insertPlace = db.prepare(`
     highlights, website, notes, market_days, featured, source, created_at,
     verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
     organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url,
-    phone, products_detail, fulfillment, source_label, last_verified
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    phone, products_detail, fulfillment, source_label, last_verified, corn_soy_free_eggs, game_meat_standards
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 function datesBySource(source) {
@@ -241,6 +245,8 @@ function writePlace(place, source, createdAt) {
     place.fulfillment || "",
     place.sourceLabel || "",
     lastVerified,
+    place.cornSoyFreeEggs ? 1 : 0,
+    place.gameMeatStandards || "",
   );
 }
 
@@ -390,6 +396,8 @@ function applyFarmEnrichment() {
           productsDetail: extra.productsDetail || current.productsDetail,
           fulfillment: extra.fulfillment || current.fulfillment,
           sourceUrl: extra.sourceUrl || current.sourceUrl,
+          cornSoyFreeEggs: Boolean(extra.cornSoyFreeEggs || current.cornSoyFreeEggs),
+          gameMeatStandards: extra.gameMeatStandards || current.gameMeatStandards,
           highlights: extra.highlights?.length ? extra.highlights : current.highlights,
           featured: Boolean(extra.featured || current.featured),
           venueType: current.venueType || "Farm",
@@ -550,6 +558,7 @@ export function queryPlaces(options = {}) {
     pork: 0,
     chicken: 0,
     corn_soy_free: 0,
+    game_meat: 0,
     multi_category: 0,
   };
   for (const place of searched) {
@@ -646,12 +655,13 @@ function isFarmPlace(place) {
     place.venueType === "Farm" ||
     place.categories.includes("raw_dairy") ||
     place.categories.includes("grass_fed_meat") ||
-    place.categories.includes("corn_soy_free")
+    place.categories.includes("corn_soy_free") ||
+    place.categories.includes("game_meat")
   );
 }
 
 function placeText(place) {
-  return [place.name, place.notes, place.productsDetail, place.fulfillment, ...(place.highlights || [])].join(" ");
+  return [place.name, place.notes, place.productsDetail, place.fulfillment, place.gameMeatStandards, ...(place.highlights || [])].join(" ");
 }
 
 export function homeSections(options = {}) {

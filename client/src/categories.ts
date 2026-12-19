@@ -15,9 +15,10 @@ export const CATEGORIES: {
   { id: "farm", label: "Local Farms", short: "Farms", color: "#A65D3B" },
   { id: "grass_fed_beef", label: "Grass-Fed Beef", short: "Beef", color: "#8B5A2B" },
   { id: "pork", label: "Pork", short: "Pork", color: "#E7A0A8" },
-  { id: "chicken", label: "Chicken", short: "Chicken", color: "#D4A017" },
+  { id: "chicken", label: "Chicken & Eggs", short: "Eggs", color: "#D4A017" },
   { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
   { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
+  { id: "game_meat", label: "Wild/Pasture Game Meat", short: "Game Meat", color: "#6B4A32" },
   { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A65D3B" },
   { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#2F6B3A" },
   { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
@@ -80,12 +81,12 @@ export type PinTone = "organic" | "seed-oil" | "default";
 
 type IconPlace = Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel" | "venueType" | "source">;
 
-export function farmProductIcons(place: Pick<Place, "categories">): IconKind[] {
+export function farmProductIcons(place: Pick<Place, "categories" | "cornSoyFreeEggs">): IconKind[] {
   const icons: IconKind[] = [];
   if (place.categories.includes("raw_dairy")) icons.push("raw-milk");
   if (place.categories.includes("grass_fed_beef") || place.categories.includes("grass_fed_meat")) icons.push("beef");
   if (place.categories.includes("pork")) icons.push("pork");
-  if (place.categories.includes("chicken")) icons.push("chicken");
+  if (place.categories.includes("chicken") || place.cornSoyFreeEggs) icons.push("chicken");
   return icons;
 }
 
@@ -95,9 +96,9 @@ export function placeIconKind(place: IconPlace, filter: CategoryId = "all"): Ico
   if ((filter === "grass_fed_beef" || filter === "grass_fed_meat") && products.includes("beef")) return "beef";
   if (filter === "pork" && products.includes("pork")) return "pork";
   if (filter === "chicken" && products.includes("chicken")) return "chicken";
-  if (filter === "corn_soy_free") {
-    if (products.includes("pork")) return "pork";
+  if (filter === "corn_soy_free" || filter === "chicken") {
     if (products.includes("chicken")) return "chicken";
+    if (filter === "corn_soy_free" && products.includes("pork")) return "pork";
   }
   if (filter === "organic_grocery" && place.categories.includes("organic_grocery")) return "grocery";
   if (filter === "farmers_market" && place.categories.includes("farmers_market")) return "market";
@@ -127,7 +128,7 @@ export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "se
   return categoryColor(place.categories[0] || "seed_oil_free");
 }
 
-export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags">) {
+export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags" | "cornSoyFreeEggs">) {
   const badges: { key: string; label: string; className: string }[] = [];
   if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") {
     badges.push({ key: "certified-sof", label: "Certified 100% Seed Oil Free", className: "badge-seed_oil_free" });
@@ -149,6 +150,8 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
       cat === "organic" ||
       cat === "bakery" ||
       cat === "refined_sugar_free" ||
+      cat === "game_meat" ||
+      (cat === "chicken" && place.cornSoyFreeEggs) ||
       (cat === "grass_fed_meat" && place.categories.includes("grass_fed_beef"))
     ) {
       continue;
@@ -169,6 +172,8 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
       className: "badge-refined_sugar_free",
     });
   }
+  if (place.cornSoyFreeEggs) badges.push({ key: "eggs", label: "Pasture-Raised Eggs", className: "badge-chicken" });
+  if (place.categories.includes("game_meat")) badges.push({ key: "game", label: "Wild/Pasture Game Meat", className: "badge-game_meat" });
   if (place.featured) badges.push({ key: "featured", label: "Featured", className: "badge-featured" });
   if (place.source === "osm") badges.push({ key: "live", label: "Live nearby", className: "badge-live" });
   badges.push({ key: "evidence", label: evidenceLevel(place), className: "badge-verify" });

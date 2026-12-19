@@ -11,9 +11,14 @@
     "zip": "17202",
     "website": "https://yourfamilyfarmer.com",
     "phone": "(717) 491-4004",
-    "productsDetail": "Raw cow milk/butter/cream/cheese/kefir/a2, Raw goat cheese, Grass-fed/grass-finished meats; Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn-free & soy-free eggs, chicken, and pork",
+    "productsDetail": "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork",
     "fulfillment": "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping",
     "sourceUrl": "https://yourfamilyfarmer.com/",
+    "cornSoyFreeEggs": true,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy",
       "grass_fed_meat",
@@ -25,7 +30,7 @@
     ],
     "highlights": [
       "Raw dairy, grass-fed meat, and corn- and soy-free foods",
-      "Raw cow milk/butter/cream/cheese/kefir/a2, Raw goat cheese, Grass-fed/grass-finished meats; Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn-free & soy-free eggs, chicken, and pork",
+      "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork",
       "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping"
     ],
     "featured": true,
@@ -47,6 +52,11 @@
     "productsDetail": "Raw cow milk, Grass-fed/grass-finished meats",
     "fulfillment": "On-farm pickup (contact farm)",
     "sourceUrl": "https://getrawmilk.com/map/prigel-family-creamery-glen-arm-md",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy",
       "grass_fed_meat",
@@ -77,6 +87,11 @@
     "productsDetail": "Raw cow milk/butter/cream/cheese/kefir",
     "fulfillment": "Herdshare / Buying club",
     "sourceUrl": "https://getrawmilk.com/map/raw-farm-organic-pastures-fresno",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy"
     ],
@@ -103,6 +118,11 @@
     "productsDetail": "Raw cow milk/icecream",
     "fulfillment": "On-farm store / pickup",
     "sourceUrl": "https://getrawmilk.com/map/flayvors-of-cook-farm-hadley-ma",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy"
     ],
@@ -127,14 +147,19 @@
     "website": "https://churchtowndairy.org",
     "phone": "(518) 851-2042",
     "productsDetail": "Raw cow milk/cheese/a2",
-    "fulfillment": "On-farm pickup (contact farm), Contact farm for street address",
+    "fulfillment": "Local pickup / Contact farm for street address",
     "sourceUrl": "https://getrawmilk.com/map/churchtown-dairy-hudson",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy"
     ],
     "highlights": [
       "Raw cow milk/cheese/a2",
-      "On-farm pickup (contact farm), Contact farm for street address"
+      "Local pickup / Contact farm for street address"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -155,12 +180,110 @@
     "productsDetail": "Raw cow milk/a2, Raw sheep milk",
     "fulfillment": "On-farm store / pickup, Herdshare / Buying club",
     "sourceUrl": "https://getrawmilk.com/map/cast-iron-farm-mcminnville",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
     "extraCategories": [
       "raw_dairy"
     ],
     "highlights": [
       "Raw cow milk/a2, Raw sheep milk",
       "On-farm store / pickup, Herdshare / Buying club"
+    ],
+    "featured": false,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-044",
+    "farmId": "westerlook-farm-or",
+    "name": "Westerlook Farm",
+    "lat": 45.28546,
+    "lon": -123.180169,
+    "address": "9771 OR-47, Carlton, OR 97111",
+    "city": "Carlton",
+    "region": "OR",
+    "zip": "97111",
+    "website": "https://mdhaneyco.com",
+    "phone": "(503) 437-1239",
+    "productsDetail": "Raw cow milk",
+    "fulfillment": "Herdshare / Buying club",
+    "sourceUrl": "https://getrawmilk.com/map/westerlook-farm-carlton-or",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk",
+      "Herdshare / Buying club"
+    ],
+    "featured": false,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-054",
+    "farmId": "klein-farms-dairy-creamery-pa",
+    "name": "Klein Farms Dairy & Creamery",
+    "lat": 40.762987,
+    "lon": -75.227916,
+    "address": "410 Klein Rd, Easton, PA 18040-6905",
+    "city": "Easton",
+    "region": "PA",
+    "zip": "18040",
+    "website": "https://kleinfarms.com",
+    "phone": "(610) 253-8942",
+    "productsDetail": "Raw cow milk",
+    "fulfillment": "On-farm store / pickup",
+    "sourceUrl": "https://getrawmilk.com/map/klein-farms-dairy-and-creamery-easton",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk",
+      "On-farm store / pickup"
+    ],
+    "featured": true,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "exact"
+  },
+  {
+    "id": "curated-051",
+    "farmId": "bells-bend-farms-tn",
+    "name": "Bells Bend Farms",
+    "lat": 36.21719,
+    "lon": -86.91777,
+    "address": "5194 Old Hickory Boulevard, Nashville, TN 37218",
+    "city": "Nashville",
+    "region": "TN",
+    "zip": "37218",
+    "website": "https://facebook.com/BellsBendFarms",
+    "phone": "",
+    "productsDetail": "Raw cow milk",
+    "fulfillment": "On-farm pickup (contact farm)",
+    "sourceUrl": "https://getrawmilk.com/map/bells-bend-farms-nashville-tn",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw cow milk",
+      "On-farm pickup (contact farm)"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",

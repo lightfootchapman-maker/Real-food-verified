@@ -56,6 +56,7 @@ const EMPTY_COUNTS: PlaceCounts = {
   pork: 0,
   chicken: 0,
   corn_soy_free: 0,
+  game_meat: 0,
   multi_category: 0,
 };
 
@@ -88,7 +89,8 @@ function liveMatches(place: Place, category: CategoryId, query: string, includeM
       place.venueType === "Farm" ||
       place.categories.includes("raw_dairy") ||
       place.categories.includes("grass_fed_meat") ||
-      place.categories.includes("corn_soy_free");
+      place.categories.includes("corn_soy_free") ||
+      place.categories.includes("game_meat");
     if (!farmLike) return false;
   } else if (category !== "all" && !place.categories.includes(category)) return false;
   const q = query.trim().toLowerCase();

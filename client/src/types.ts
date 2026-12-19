@@ -14,6 +14,7 @@ export type CategoryId =
   | "pork"
   | "chicken"
   | "corn_soy_free"
+  | "game_meat"
   | "multi_category";
 
 export type PlaceCategory = Exclude<CategoryId, "all">;
@@ -52,6 +53,8 @@ export type Place = {
   phone?: string;
   productsDetail?: string;
   fulfillment?: string;
+  cornSoyFreeEggs?: boolean;
+  gameMeatStandards?: string;
 };
 
 export type MapPlace = Pick<

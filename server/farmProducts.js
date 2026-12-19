@@ -16,6 +16,7 @@ function isFarmPlace(place) {
     categories.includes("raw_dairy") ||
     categories.includes("grass_fed_meat") ||
     categories.includes("corn_soy_free") ||
+    categories.includes("game_meat") ||
     categories.includes("multi_category")
   );
 }
@@ -25,14 +26,15 @@ export function farmProductCategories(place) {
   const text = farmText(place);
   const categories = place.categories || [];
   const extra = [];
-  const beefNamed = BEEF.test(text);
-  const genericMeat = GENERIC_MEAT.test(text);
+  const gameOnly = categories.includes("game_meat") && !/\b(beef|bison|cattle)\b/i.test(text);
+  const beefNamed = /\b(beef|bison|cattle)\b/i.test(text) || (!gameOnly && /\bsteaks?\b/i.test(text));
+  const genericMeat = GENERIC_MEAT.test(text) && !gameOnly;
   const otherRedMeatOnly = OTHER_RED_MEAT.test(text) && !beefNamed && !genericMeat;
-  if (beefNamed || (categories.includes("grass_fed_meat") && !otherRedMeatOnly && (genericMeat || !text.trim()))) {
+  if (beefNamed || (categories.includes("grass_fed_meat") && !gameOnly && !otherRedMeatOnly && (genericMeat || !text.trim()))) {
     extra.push("grass_fed_beef");
   }
   if (PORK.test(text)) extra.push("pork");
-  if (POULTRY.test(text) || /\bchicken\b/i.test(place.name || "")) extra.push("chicken");
+  if (place.cornSoyFreeEggs || POULTRY.test(text) || /\bchicken\b/i.test(place.name || "")) extra.push("chicken");
   return extra;
 }
 
