@@ -25,10 +25,12 @@ import {
 } from "./api";
 import { canUseGoogleSignIn, clearLegacyAccount, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
 import { CATEGORIES, placeIconKind } from "./categories";
-import { verificationPill } from "./evidence";
-import { cityDistanceLine, directionsHref, regionName } from "./placeFormat";
+import { lastCheckedDate, verificationPill } from "./evidence";
+import { cityDistanceLine, directionsHref, foodStandardsSummary, regionName } from "./placeFormat";
 import { PlaceIcon } from "./icons";
-import { ListFilter, Navigation, Search } from "lucide-react";
+import { Bookmark, ListFilter, Navigation, Search } from "lucide-react";
+import { MapBottomSheet, type SheetSnap } from "./components/MapBottomSheet";
+import { VerificationBadge } from "./components/VerificationBadge";
 import { AddSpotModal } from "./components/AddSpotModal";
 import { BottomNav } from "./components/BottomNav";
 import { CategorySwitcher } from "./components/CategorySwitcher";
@@ -148,7 +150,13 @@ export default function App() {
   const [view, setView] = useState<ViewMode>("map");
   const [radius, setRadius] = useState<RadiusMiles>("nationwide");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("collapsed");
+  const [areaDirty, setAreaDirty] = useState(false);
+  const [mapLoading, setMapLoading] = useState(false);
+  const [mapError, setMapError] = useState("");
+  const [mapTotal, setMapTotal] = useState(0);
+  const searchedOnce = useRef(false);
+  const viewBoundsRef = useRef<MapBounds | null>(null);
   const [verificationFilter, setVerificationFilter] = useState<"all" | "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified">("all");
   const radiusTouched = useRef(false);
   const [selected, setSelected] = useState<Place | null>(null);
@@ -185,7 +193,7 @@ export default function App() {
   const [signInBusy, setSignInBusy] = useState(false);
   const [accountReady, setAccountReady] = useState(false);
   const hydratingAccount = useRef(false);
-  const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom?: number; token: number } | null>(null);
+  const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom?: number; token: number; offsetY?: number } | null>(null);
   const feedRef = useRef<HTMLElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingMore = useRef(false);
@@ -267,6 +275,31 @@ export default function App() {
   useEffect(() => {
     if (mobile && view === "split") setView("map");
   }, [mobile, view]);
+
+  useEffect(() => {
+    if (!navigator.geolocation || !navigator.permissions?.query) return;
+    let cancelled = false;
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((result) => {
+        if (cancelled || result.state !== "granted") return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (cancelled) return;
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            setUserLocation({ lat, lon });
+            void runDiscover(lat, lon, "Near you");
+          },
+          () => undefined,
+          { enableHighAccuracy: true, timeout: 12000 },
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!originPoint || radiusTouched.current) return;
@@ -362,20 +395,34 @@ export default function App() {
   useEffect(() => {
     if (!bounds || tab !== "map") return;
     let cancelled = false;
+    setMapLoading(true);
     const timer = window.setTimeout(() => {
       fetchMapPlaces({ ...queryBase, bounds, zoom: mapZoom })
         .then((result) => {
           if (cancelled) return;
           setMapPlaces(result.places);
           setMapClusters(result.clusters || []);
+          setMapTotal(result.total);
+          setMapError("");
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (!cancelled) setMapError("Could not load spots for this map view.");
+        })
+        .finally(() => {
+          if (!cancelled) setMapLoading(false);
+        });
     }, 160);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
   }, [bounds, mapZoom, queryBase, tab]);
+
+  useEffect(() => {
+    if (!viewBoundsRef.current) return;
+    setBounds(viewBoundsRef.current);
+    setAreaDirty(false);
+  }, [queryBase]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -437,7 +484,7 @@ export default function App() {
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
   async function openPlace(place: MapPlace | Place) {
-    const complete = "marketDays" in place || "cookingOils" in place;
+    const complete = "highlights" in place && "notes" in place;
     try {
       const full = complete ? (place as Place) : await fetchPlace(place.id);
       const next = markVerified(
@@ -455,7 +502,7 @@ export default function App() {
     }
   }
 
-  async function runDiscover(lat: number, lon: number, label: string, zoom = 11, nearest = true) {
+  async function runDiscover(lat: number, lon: number, label: string, zoom = 10, nearest = true) {
     setBusy(true);
     if (nearest) {
       let nextLabel = label;
@@ -820,7 +867,7 @@ export default function App() {
     setTab("map");
     setView(mobile ? "map" : "split");
     if (originPoint) {
-      setFlyTo({ lat: originPoint.lat, lon: originPoint.lon, zoom: 11, token: Date.now() });
+      setFlyTo({ lat: originPoint.lat, lon: originPoint.lon, zoom: 10, token: Date.now() });
       return;
     }
     locateMe();
@@ -830,9 +877,23 @@ export default function App() {
   const showFeed = tab === "map" && (view === "feed" || view === "split");
   const resultCount = category === "all" ? counts.all : counts[category];
   const locationLabel = origin?.label || (userLocation ? "Near you" : "Set location");
-  const sheetPlaces = preview
-    ? [preview, ...visibleFeed.filter((place) => place.id !== preview.id)].slice(0, 12)
-    : visibleFeed.slice(0, 12);
+  const sheetPlaces = useMemo(() => {
+    const nearby = visibleMap
+      .map((place) =>
+        markVerified(
+          {
+            ...place,
+            distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : place.distanceKm,
+          },
+          verifiedIds,
+          pendingIds,
+        ),
+      )
+      .sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9) || a.name.localeCompare(b.name));
+    if (!preview) return nearby;
+    return [preview, ...nearby.filter((place) => place.id !== preview.id)];
+  }, [visibleMap, preview, originPoint, verifiedIds, pendingIds]);
+  const spotsInView = mapTotal || sheetPlaces.length + mapClusters.reduce((sum, cluster) => sum + cluster.count, 0);
 
   return (
     <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
@@ -894,7 +955,7 @@ export default function App() {
           onSeeAllNearby={() => {
             setTab("map");
             setView(mobile ? "map" : "split");
-            setSheetExpanded(true);
+            setSheetSnap("full");
           }}
           savedIds={saved}
           onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
@@ -960,7 +1021,7 @@ export default function App() {
               </label>
               <label className="maybe-toggle">
                 <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
-                Show Maybe / Unverified spots
+                Include unverified locations
               </label>
               <p className="result-count">
                 {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
@@ -975,7 +1036,7 @@ export default function App() {
           </p>
           <main className={`stage ${mobile ? "map-stage-full" : ""}`}>
             {showMap && (
-              <section className="map-pane">
+              <section className={`map-pane ${mobile ? `sheet-${sheetSnap}` : ""}`}>
                 {mobile && (
                   <div className="map-float-bar">
                     <label className="map-float-search">
@@ -996,63 +1057,138 @@ export default function App() {
                   category={category}
                   userLocation={userLocation}
                   flyTo={flyTo}
-                  onSelect={(place) => void openPlace(place)}
-                  onBoundsChange={(nextBounds, zoom) => {
-                    setBounds(nextBounds);
-                    setMapZoom(zoom);
+                  showSearchArea={areaDirty}
+                  onSelect={(place) => {
+                    void openPlace(place);
+                    setSheetSnap("half");
+                    setFlyTo({ lat: place.lat, lon: place.lon, zoom: Math.max(mapZoom, 12), token: Date.now(), offsetY: mobile ? 220 : 0 });
                   }}
+                  onBoundsChange={(nextBounds, zoom, meta) => {
+                    viewBoundsRef.current = nextBounds;
+                    setMapZoom(zoom);
+                    if (!searchedOnce.current || !meta?.userMove) {
+                      searchedOnce.current = true;
+                      setBounds(nextBounds);
+                      setAreaDirty(false);
+                    } else {
+                      setAreaDirty(true);
+                    }
+                  }}
+                  onSearchArea={() => {
+                    if (!viewBoundsRef.current) return;
+                    setBounds(viewBoundsRef.current);
+                    setAreaDirty(false);
+                  }}
+                  onLocate={locateMe}
                 />
+                {mapLoading && <p className="map-status-chip">Loading spots in view…</p>}
+                {mapError && <p className="map-status-chip is-error">{mapError}</p>}
                 {preview && !mobile && (
                   <article className="map-preview">
                     <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
                       <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
                       <strong>{preview.name}</strong>
-                      <span>
-                        {cityDistanceLine(preview)} · {verificationPill(preview)}
-                      </span>
+                      <span>{cityDistanceLine(preview)}</span>
+                      <VerificationBadge place={preview} compact />
                     </button>
                     <a className="btn btn-primary" href={directionsHref(preview)} target="_blank" rel="noreferrer">
                       Directions
                     </a>
+                    <button type="button" className="btn btn-ghost" onClick={() => toggleSave(preview)}>
+                      {saved.has(preview.id) ? "Saved" : "Save"}
+                    </button>
                     <button type="button" className="icon-btn" onClick={() => setPreview(null)} aria-label="Close preview">
                       ×
                     </button>
                   </article>
                 )}
                 {mobile && (
-                  <section className={`map-sheet ${sheetExpanded ? "is-expanded" : ""}`} aria-label="Nearby spots">
-                    <button type="button" className="map-sheet-handle" onClick={() => setSheetExpanded((open) => !open)}>
-                      {sheetExpanded ? "Hide list" : "Swipe cards or expand list"}
-                    </button>
-                    {preview && (
+                  <MapBottomSheet
+                    snap={sheetSnap}
+                    onSnap={setSheetSnap}
+                    countLabel={`${spotsInView.toLocaleString()} ${spotsInView === 1 ? "spot" : "spots"} in view`}
+                  >
+                    {preview && sheetSnap !== "collapsed" && (
                       <article className="map-pin-card">
-                        <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
+                        {preview.photoUrl ? <img className="map-pin-photo" src={preview.photoUrl} alt="" /> : null}
+                        <div className="map-pin-copy">
                           <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
                           <strong>{preview.name}</strong>
                           <span>{cityDistanceLine(preview)}</span>
-                          <small>{verificationPill(preview)}</small>
-                        </button>
-                        <a className="btn btn-primary" href={directionsHref(preview)} target="_blank" rel="noreferrer">
-                          <Navigation size={16} aria-hidden="true" />
-                          Directions
-                        </a>
-                      </article>
-                    )}
-                    <div className={`map-sheet-track ${sheetExpanded ? "is-list" : ""}`}>
-                      {sheetPlaces.map((place) => (
-                        <article key={place.id} className="map-sheet-card">
-                          <button type="button" onClick={() => { setPreview(place); setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() }); }}>
-                            <strong>{place.name}</strong>
-                            <span>{cityDistanceLine(place)}</span>
-                            <small>{verificationPill(place)}</small>
-                          </button>
-                          <a className="btn btn-secondary" href={directionsHref(place)} target="_blank" rel="noreferrer">
+                          <VerificationBadge place={preview} />
+                          <small>{foodStandardsSummary(preview)}</small>
+                          {preview.lastVerified ? (
+                            <small>Last verified {lastCheckedDate({ lastVerified: preview.lastVerified })}</small>
+                          ) : null}
+                        </div>
+                        <div className="map-pin-actions">
+                          <a className="btn btn-primary" href={directionsHref(preview)} target="_blank" rel="noreferrer">
+                            <Navigation size={16} aria-hidden="true" />
                             Directions
                           </a>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
+                          <button type="button" className="btn btn-secondary" onClick={() => toggleSave(preview)}>
+                            <Bookmark size={16} aria-hidden="true" />
+                            {saved.has(preview.id) ? "Saved" : "Save"}
+                          </button>
+                          <button type="button" className="btn btn-ghost" onClick={() => setSelected(preview)}>
+                            View full details
+                          </button>
+                        </div>
+                      </article>
+                    )}
+                    {sheetSnap !== "collapsed" && mapError && <p className="form-error">{mapError}</p>}
+                    {sheetSnap !== "collapsed" && !mapLoading && sheetPlaces.length === 0 && (
+                      <div className="empty-feed">
+                        <h2>No spots in this view</h2>
+                        <p>Search this area, widen the radius, or include unverified locations.</p>
+                      </div>
+                    )}
+                    {sheetSnap === "half" && !preview && (
+                      <div className="map-sheet-track">
+                        {sheetPlaces.slice(0, 12).map((place) => (
+                          <article key={place.id} className="map-sheet-card">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void openPlace(place as Place);
+                                setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
+                              }}
+                            >
+                              <strong>{place.name}</strong>
+                              <span>{cityDistanceLine(place)}</span>
+                              <VerificationBadge place={place} compact />
+                            </button>
+                            <a className="btn btn-secondary" href={directionsHref(place)} target="_blank" rel="noreferrer">
+                              Directions
+                            </a>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    {sheetSnap === "full" && (
+                      <div className="map-sheet-track is-list">
+                        {sheetPlaces.map((place) => (
+                          <article key={place.id} className="map-sheet-card">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void openPlace(place as Place);
+                                setSheetSnap("half");
+                                setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
+                              }}
+                            >
+                              <strong>{place.name}</strong>
+                              <span>{cityDistanceLine(place)}</span>
+                              <VerificationBadge place={place} compact />
+                            </button>
+                            <a className="btn btn-secondary" href={directionsHref(place)} target="_blank" rel="noreferrer">
+                              Directions
+                            </a>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </MapBottomSheet>
                 )}
               </section>
             )}
@@ -1120,9 +1256,9 @@ export default function App() {
                 </div>
                 <label className="maybe-toggle">
                   <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
-                  Show Maybe / Unverified spots
+                  Include unverified locations
                 </label>
-                <p className="fine-print">Maybe spots stay off by default so cleaner listings show first. Directory listings remain labeled Awaiting RFV verification.</p>
+                <p className="fine-print">Unverified directory listings stay labeled Awaiting RFV verification. Turn this on to include Maybe seed-oil spots as well.</p>
               </section>
             </div>
           )}

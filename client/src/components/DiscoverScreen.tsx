@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Beef, ChevronRight, Egg, Leaf, MapPin, Milk, Search, Store, Tractor, User, WheatOff } from "lucide-react";
+import { ChevronRight, MapPin, Search, User } from "lucide-react";
 import { fetchFeed, fetchHome, fetchTrending, type HomeSections, type TrendingProduct } from "../api";
 import { cityDistanceLine, foodStandardsSummary } from "../placeFormat";
 import { verificationPill } from "../evidence";
@@ -7,17 +7,22 @@ import { ProductPhoto, ProductPrice } from "./ProductPhoto";
 import type { FoodPreferences } from "../preferences";
 import type { CategoryId, Place, RadiusMiles } from "../types";
 import { markVerified } from "../verifiedStore";
+import { PlaceIcon } from "../icons";
+import type { IconKind } from "../categories";
 import { LogoSlot } from "./LogoSlot";
+import { VerificationBadge } from "./VerificationBadge";
 
-const CATEGORY_CARDS: { id: CategoryId; label: string; pref?: keyof FoodPreferences; Icon: typeof Leaf }[] = [
-  { id: "seed_oil_free", label: "Seed oil free", pref: "avoidSeedOils", Icon: Leaf },
-  { id: "organic", label: "Organic restaurants", pref: "organic", Icon: Leaf },
-  { id: "raw_dairy", label: "Raw milk", pref: "rawMilk", Icon: Milk },
-  { id: "grass_fed_beef", label: "Grass-fed beef", pref: "grassFedBeef", Icon: Beef },
-  { id: "chicken", label: "Pasture-raised eggs", pref: "eggs", Icon: Egg },
-  { id: "corn_soy_free", label: "Corn & soy free", pref: "cornSoyFree", Icon: WheatOff },
-  { id: "farm", label: "Local farms", pref: "localFarms", Icon: Tractor },
-  { id: "organic_grocery", label: "Grocery stores", Icon: Store },
+const CATEGORY_CARDS: { id: CategoryId; label: string; pref?: keyof FoodPreferences; icon: IconKind }[] = [
+  { id: "seed_oil_free", label: "Seed oil-free restaurants", pref: "avoidSeedOils", icon: "plate-seed-oil" },
+  { id: "organic", label: "Organic restaurants", pref: "organic", icon: "plate-organic" },
+  { id: "raw_dairy", label: "Raw milk", pref: "rawMilk", icon: "raw-milk" },
+  { id: "grass_fed_beef", label: "Grass-fed & grass-finished beef", pref: "grassFedBeef", icon: "beef" },
+  { id: "chicken", label: "Chicken & eggs", pref: "eggs", icon: "chicken" },
+  { id: "pork", label: "Pork", pref: "pork", icon: "pork" },
+  { id: "farm", label: "Local farms", pref: "localFarms", icon: "farm" },
+  { id: "corn_soy_free", label: "Corn & soy free", pref: "cornSoyFree", icon: "corn-soy" },
+  { id: "organic_grocery", label: "Grocery stores", icon: "grocery" },
+  { id: "farmers_market", label: "Farmers markets", icon: "market" },
 ];
 
 const RADIUS_OPTIONS: { id: RadiusMiles; label: string }[] = [
@@ -193,7 +198,7 @@ export function DiscoverScreen({
               <button key={marked.id} type="button" className="search-hit" onClick={() => onOpenPlace(marked)}>
                 <strong>{marked.name}</strong>
                 <span>{cityDistanceLine(marked)}</span>
-                <small>{verificationPill(marked)}</small>
+                <VerificationBadge place={marked} compact />
               </button>
             );
           })}
@@ -227,7 +232,7 @@ export function DiscoverScreen({
         <div className="category-cards" aria-label="Food categories">
           {cards.map((card) => (
             <button key={card.label} type="button" className="category-card" onClick={() => onOpenCategory(card.id)}>
-              <card.Icon size={22} aria-hidden="true" />
+              <PlaceIcon kind={card.icon} size={28} />
               <span>{card.label}</span>
             </button>
           ))}
@@ -265,7 +270,7 @@ export function DiscoverScreen({
             <button key={place.id} type="button" className="near-card" onClick={() => onOpenPlace(place)}>
               <strong>{place.name}</strong>
               <span>{cityDistanceLine(place)}</span>
-              <small className={`verify-pill verify-${verificationPill(place).toLowerCase().replace(/[^a-z]+/g, "-")}`}>{verificationPill(place)}</small>
+              <VerificationBadge place={place} compact />
               <em>{foodStandardsSummary(place)}</em>
             </button>
           ))}
@@ -308,7 +313,7 @@ export function DiscoverScreen({
               <button key={place.id} type="button" className="discover-card" onClick={() => onOpenPlace(place)}>
                 <strong>{place.name}</strong>
                 <span>{cityDistanceLine(place)}</span>
-                <small>{verificationPill(place)}</small>
+                <VerificationBadge place={place} compact />
               </button>
             ))}
           </div>

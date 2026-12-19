@@ -687,7 +687,7 @@ export function queryPlaces(options = {}) {
 export function clusterMapPlaces(places, zoom) {
   const verified = places.filter((place) => place.rfvVerified);
   const rest = places.filter((place) => !place.rfvVerified);
-  const cell = zoom <= 3 ? 14 : zoom <= 4 ? 8 : zoom <= 5 ? 3.6 : zoom <= 6 ? 1.6 : 0.6;
+  const cell = zoom <= 3 ? 12 : zoom <= 4 ? 7 : zoom <= 5 ? 3.2 : zoom <= 6 ? 1.8 : zoom <= 7 ? 0.9 : zoom <= 8 ? 0.45 : zoom <= 9 ? 0.22 : zoom <= 10 ? 0.12 : 0.06;
   const groups = new Map();
   for (const place of rest) {
     const key = `${Math.round(place.lat / cell)}:${Math.round(place.lon / cell)}`;
@@ -756,6 +756,13 @@ export function compactPlace(place) {
     verificationTags: place.verificationTags || [],
     rfvVerified: Boolean(place.rfvVerified),
     verificationStatus: place.verificationStatus || "",
+    address: place.address || "",
+    lastVerified: place.lastVerified || "",
+    createdAt: place.createdAt || "",
+    website: place.website || "",
+    cookingOils: place.cookingOils || "",
+    cornSoyFreeEggs: Boolean(place.cornSoyFreeEggs),
+    photoUrl: place.photoUrl || "",
   };
 }
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Info, LocateFixed } from "lucide-react";
 import L from "leaflet";
 import { MarkerClusterGroup, type MarkerCluster } from "leaflet.markercluster";
 import { placeIconKind, type IconKind } from "../categories";
@@ -12,30 +13,35 @@ type Props = {
   selectedId: string | null;
   category: CategoryId;
   userLocation: { lat: number; lon: number } | null;
-  flyTo: { lat: number; lon: number; zoom?: number; token: number } | null;
+  flyTo: { lat: number; lon: number; zoom?: number; token: number; offsetY?: number } | null;
+  showSearchArea: boolean;
   onSelect: (place: MapPlace) => void;
-  onBoundsChange: (bounds: MapBounds, zoom: number) => void;
+  onBoundsChange: (bounds: MapBounds, zoom: number, meta?: { userMove: boolean }) => void;
+  onSearchArea: () => void;
+  onLocate: () => void;
 };
 
 const LEGEND: { kind: IconKind; label: string }[] = [
   { kind: "plate-verified", label: "RFV Verified" },
-  { kind: "raw-milk", label: "Raw Milk" },
-  { kind: "beef", label: "Beef" },
-  { kind: "chicken", label: "Chicken" },
-  { kind: "pork", label: "Pork" },
+  { kind: "plate-seed-oil", label: "Seed oil-free" },
   { kind: "plate-organic", label: "Organic" },
-  { kind: "plate-seed-oil", label: "Seed Oil Free" },
+  { kind: "raw-milk", label: "Raw milk" },
+  { kind: "beef", label: "Grass-fed beef" },
+  { kind: "chicken", label: "Chicken & eggs" },
+  { kind: "pork", label: "Pork" },
+  { kind: "farm", label: "Local farms" },
+  { kind: "corn-soy", label: "Corn & soy free" },
   { kind: "grocery", label: "Grocery" },
-  { kind: "market", label: "Market" },
+  { kind: "market", label: "Farmers market" },
 ];
 
-const PIN_SIZE = 44;
+const PIN_SIZE = 33;
 
 function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
   const kind = placeIconKind(place, filter);
   const verified = kind === "plate-verified";
-  const width = verified ? 72 : PIN_SIZE;
-  const height = verified ? 48 : PIN_SIZE;
+  const width = verified ? 54 : PIN_SIZE;
+  const height = verified ? 36 : PIN_SIZE;
   return L.divIcon({
     className: verified ? "verified-pin-wrap is-verified-pin" : "verified-pin-wrap",
     html: mapPinHtml(kind, selected),
@@ -45,16 +51,16 @@ function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
 }
 
 function clusterBadgeSize(count: number) {
-  if (count >= 500) return 56;
-  if (count >= 100) return 52;
-  if (count >= 20) return 48;
-  return 44;
+  if (count >= 500) return 46;
+  if (count >= 100) return 42;
+  if (count >= 20) return 38;
+  return 34;
 }
 
 function clusterIcon(count: number, size = clusterBadgeSize(count)) {
   return L.divIcon({
     className: "verified-cluster-wrap",
-    html: `<span class="verified-cluster" style="width:${size}px;height:${size}px;font-size:${size >= 56 ? 16 : 14}px">${count.toLocaleString()}</span>`,
+    html: `<span class="verified-cluster" style="width:${size}px;height:${size}px;font-size:${size >= 42 ? 13 : 12}px">${count.toLocaleString()}</span>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
@@ -62,18 +68,39 @@ function clusterIcon(count: number, size = clusterBadgeSize(count)) {
 
 function zoomIntoCluster(map: L.Map | null, lat: number, lon: number) {
   if (!map) return;
-  const nextZoom = Math.min(Math.max(map.getZoom() + 2, 10), 12);
+  const nextZoom = Math.min(Math.max(map.getZoom() + 2, 10), 13);
   map.flyTo([lat, lon], nextZoom, { duration: 0.55 });
 }
 
-export function MapView({ places, clusters, selectedId, category, userLocation, flyTo, onSelect, onBoundsChange }: Props) {
+export function MapView({
+  places,
+  clusters,
+  selectedId,
+  category,
+  userLocation,
+  flyTo,
+  showSearchArea,
+  onSelect,
+  onBoundsChange,
+  onSearchArea,
+  onLocate,
+}: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<L.FeatureGroup | null>(null);
   const summaryRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
+  const programmaticUntil = useRef(Date.now() + 1800);
+  const programmaticPending = useRef(true);
+  const lastViewRef = useRef<{ lat: number; lon: number; zoom: number } | null>(null);
+  const markProgrammatic = () => {
+    programmaticPending.current = true;
+    programmaticUntil.current = Date.now() + 1800;
+  };
   const onSelectRef = useRef(onSelect);
   const onBoundsRef = useRef(onBoundsChange);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   onSelectRef.current = onSelect;
   onBoundsRef.current = onBoundsChange;
 
@@ -83,6 +110,9 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       zoomControl: false,
       worldCopyJump: true,
       minZoom: 2,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+      wheelPxPerZoomLevel: 80,
     }).fitBounds(
       [
         [24.2, -125.2],
@@ -91,32 +121,36 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       { padding: [18, 18] },
     );
 
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Tiles &copy; Esri &mdash; Esri, USGS, NOAA",
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, and the GIS user community",
       maxZoom: 19,
     }).addTo(map);
 
-    L.control.zoom({ position: "bottomright" }).addTo(map);
+    if (window.matchMedia("(min-width: 861px)").matches) {
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+    }
 
     const cluster = new MarkerClusterGroup({
       showCoverageOnHover: false,
-      maxClusterRadius: 24,
-      disableClusteringAtZoom: 9,
+      maxClusterRadius: 46,
+      disableClusteringAtZoom: 13,
       chunkedLoading: true,
       removeOutsideVisibleBounds: true,
       spiderfyOnMaxZoom: false,
       zoomToBoundsOnClick: false,
+      animate: true,
       iconCreateFunction: (group: MarkerCluster) => clusterIcon(group.getChildCount()),
     });
     (cluster as unknown as L.Evented).on("clusterclick", (event: L.LeafletEvent & { layer: MarkerCluster }) => {
-      const map = mapRef.current;
-      if (!map) return;
+      const current = mapRef.current;
+      if (!current) return;
+      markProgrammatic();
       const bounds = event.layer.getBounds();
-      map.fitBounds(bounds.pad(0.18), { maxZoom: 12, animate: true, duration: 0.55 });
-      map.once("moveend", () => {
-        if (map.getZoom() < 10) {
+      current.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: true, duration: 0.55 });
+      current.once("moveend", () => {
+        if (current.getZoom() < 11) {
           const center = event.layer.getLatLng();
-          map.flyTo(center, 10, { duration: 0.4 });
+          current.flyTo(center, 11, { duration: 0.4 });
         }
       });
     });
@@ -126,9 +160,21 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     mapRef.current = map;
     clusterRef.current = clusterLayer;
     summaryRef.current = summaryLayer;
+    setMapReady(true);
 
     const emitBounds = () => {
-      const bounds = map.getBounds().pad(0.18);
+      const bounds = map.getBounds().pad(0.12);
+      const center = map.getCenter();
+      const zoom = map.getZoom();
+      const previous = lastViewRef.current;
+      const moved =
+        !previous ||
+        Math.abs(previous.lat - center.lat) > 0.0008 ||
+        Math.abs(previous.lon - center.lng) > 0.0008 ||
+        Math.abs(previous.zoom - zoom) > 0.05;
+      lastViewRef.current = { lat: center.lat, lon: center.lng, zoom };
+      const userMove = moved && !programmaticPending.current && Date.now() > programmaticUntil.current;
+      programmaticPending.current = false;
       onBoundsRef.current(
         {
           north: bounds.getNorth(),
@@ -137,27 +183,33 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
           west: bounds.getWest(),
         },
         map.getZoom(),
+        { userMove },
       );
     };
     map.on("moveend", emitBounds);
-    map.on("zoomend", emitBounds);
 
-    const resize = () => map.invalidateSize();
+    const resize = () => {
+      markProgrammatic();
+      map.invalidateSize();
+      const cluster = clusterRef.current as unknown as { refreshClusters?: () => void } | null;
+      cluster?.refreshClusters?.();
+    };
     const observer = new ResizeObserver(resize);
     observer.observe(rootRef.current);
     setTimeout(() => {
       resize();
+      markProgrammatic();
       emitBounds();
     }, 80);
 
     return () => {
       observer.disconnect();
       map.off("moveend", emitBounds);
-      map.off("zoomend", emitBounds);
       map.remove();
       mapRef.current = null;
       clusterRef.current = null;
       summaryRef.current = null;
+      setMapReady(false);
     };
   }, []);
 
@@ -167,7 +219,8 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       addLayers: (layers: L.Marker[]) => void;
     } | null;
     const summary = summaryRef.current;
-    if (!cluster || !summary) return;
+    const map = mapRef.current;
+    if (!cluster || !summary || !map) return;
     cluster.clearLayers();
     summary.clearLayers();
     const markers = places.map((place) => {
@@ -181,17 +234,19 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       return marker;
     });
     cluster.addLayers(markers);
+    (cluster as unknown as { refreshClusters?: () => void }).refreshClusters?.();
     for (const clusterPoint of clusters) {
       const marker = L.marker([clusterPoint.lat, clusterPoint.lon], {
         icon: clusterIcon(clusterPoint.count),
         title: `${clusterPoint.count.toLocaleString()} spots`,
       });
       marker.on("click", () => {
+        markProgrammatic();
         zoomIntoCluster(mapRef.current, clusterPoint.focusLat ?? clusterPoint.lat, clusterPoint.focusLon ?? clusterPoint.lon);
       });
       summary.addLayer(marker);
     }
-  }, [places, clusters, selectedId, category]);
+  }, [places, clusters, selectedId, category, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -202,7 +257,7 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     }
     if (userLocation) {
       userMarkerRef.current = L.circleMarker([userLocation.lat, userLocation.lon], {
-        radius: 9,
+        radius: 8,
         color: "#30221C",
         weight: 2,
         fillColor: "#FAF4E8",
@@ -214,20 +269,42 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !flyTo) return;
+    markProgrammatic();
     map.flyTo([flyTo.lat, flyTo.lon], flyTo.zoom ?? 12, { duration: 1.15 });
+    if (flyTo.offsetY) {
+      map.once("moveend", () => {
+        markProgrammatic();
+        map.panBy([0, flyTo.offsetY || 0], { animate: true, duration: 0.25 });
+      });
+    }
   }, [flyTo]);
 
   return (
     <>
       <div ref={rootRef} className="map-canvas" role="application" aria-label="World map of real food places" />
-      <div className="map-legend" aria-label="Map pin legend">
-        {LEGEND.map((item) => (
-          <span key={item.kind}>
-            <PlaceIcon kind={item.kind} size={item.kind === "plate-verified" ? 22 : 20} />
-            {item.label}
-          </span>
-        ))}
+      {showSearchArea && (
+        <button type="button" className="map-search-area" onClick={onSearchArea}>
+          Search this area
+        </button>
+      )}
+      <div className="map-float-tools">
+        <button type="button" className="map-float-btn" onClick={() => setLegendOpen((open) => !open)} aria-expanded={legendOpen} aria-label="Map legend">
+          <Info size={18} aria-hidden="true" />
+        </button>
+        <button type="button" className="map-float-btn" onClick={onLocate} aria-label="Current location">
+          <LocateFixed size={18} aria-hidden="true" />
+        </button>
       </div>
+      {legendOpen && (
+        <div className="map-legend" aria-label="Map pin legend">
+          {LEGEND.map((item) => (
+            <span key={item.kind}>
+              <PlaceIcon kind={item.kind} size={item.kind === "plate-verified" ? 18 : 18} />
+              {item.label}
+            </span>
+          ))}
+        </div>
+      )}
     </>
   );
 }

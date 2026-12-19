@@ -136,7 +136,7 @@ app.get("/api/places", (req, res) => {
   const result = queryPlaces(query);
   if (mode === "map") {
     const zoom = Number(req.query.zoom) || 3;
-    if (result.places.length > 280 && zoom < 7) {
+    if (result.places.length > 140 && zoom < 11) {
       const clustered = clusterMapPlaces(result.places, zoom);
       res.json({
         places: clustered.places,

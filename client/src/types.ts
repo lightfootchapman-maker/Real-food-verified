@@ -58,6 +58,7 @@ export type Place = {
   gameMeatStandards?: string;
   rfvVerified?: boolean;
   verificationStatus?: "pending" | "verified" | "rejected" | "";
+  photoUrl?: string;
 };
 
 export type MapPlace = Pick<
@@ -80,6 +81,13 @@ export type MapPlace = Pick<
   | "verificationTags"
   | "rfvVerified"
   | "verificationStatus"
+  | "address"
+  | "lastVerified"
+  | "createdAt"
+  | "website"
+  | "cookingOils"
+  | "cornSoyFreeEggs"
+  | "photoUrl"
 >;
 
 export type PlaceCounts = Record<CategoryId, number>;

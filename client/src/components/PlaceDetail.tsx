@@ -3,6 +3,7 @@ import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import { fetchComments, postComment, submitCorrection } from "../api";
 import { confirmedClaims, evidenceLevel, evidenceSource, isGenuinelyVerified, lastCheckedDate, verificationMethod, verificationPill } from "../evidence";
+import { VerificationBadge } from "./VerificationBadge";
 import { cityDistanceLine, directionsHref } from "../placeFormat";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
@@ -153,7 +154,7 @@ export function PlaceDetail({
           <span>Verified by RFV</span>
         </div>
       )}
-      <span className={`verify-pill verify-${pill.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{pill}</span>
+      <VerificationBadge place={place} />
       {!isOwner && !place.rfvVerified && place.verificationStatus !== "pending" && (
         <button type="button" className="btn btn-primary request-verify-btn" onClick={onRequestVerification} disabled={verificationBusy}>
           Request Verification

@@ -24,7 +24,7 @@ export const CATEGORIES: {
   { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
   { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#B5653B" },
   { id: "refined_sugar_free", label: "Refined Sugar Free", short: "Sugar Free", color: "#8A6A3B" },
-  { id: "rfv_verified", label: "RFV Verified", short: "Verified", color: "#22C7DC" },
+  { id: "rfv_verified", label: "RFV Verified", short: "Verified", color: "#8A97A3" },
 ];
 
 export const PLACE_CATEGORIES: {
@@ -77,6 +77,8 @@ export type IconKind =
   | "plate-other"
   | "grocery"
   | "market"
+  | "farm"
+  | "corn-soy"
   | "plate-verified";
 
 export type PinTone = "organic" | "seed-oil" | "default";
@@ -99,19 +101,20 @@ export function placeIconKind(place: IconPlace, filter: CategoryId = "all"): Ico
   if ((filter === "grass_fed_beef" || filter === "grass_fed_meat") && products.includes("beef")) return "beef";
   if (filter === "pork" && products.includes("pork")) return "pork";
   if (filter === "chicken" && products.includes("chicken")) return "chicken";
-  if (filter === "corn_soy_free" || filter === "chicken") {
-    if (products.includes("chicken")) return "chicken";
-    if (filter === "corn_soy_free" && products.includes("pork")) return "pork";
-  }
+  if (filter === "chicken" && products.includes("chicken")) return "chicken";
+  if (filter === "corn_soy_free") return "corn-soy";
+  if (filter === "farm") return products[0] || "farm";
   if (filter === "organic_grocery" && place.categories.includes("organic_grocery")) return "grocery";
   if (filter === "farmers_market" && place.categories.includes("farmers_market")) return "market";
   if (filter === "organic" && isOrganicPlace(place) && !place.categories.includes("organic_grocery")) return "plate-organic";
   if (filter === "seed_oil_free" && isSeedOilFreeOnly(place)) return "plate-seed-oil";
 
-  const farmLike = place.source === "us-farm" || place.venueType === "Farm" || !place.categories.includes("farmers_market");
+  const farmLike = place.source === "us-farm" || place.venueType === "Farm";
   if (products.length && farmLike) return products[0];
+  if (farmLike) return "farm";
   if (place.categories.includes("organic_grocery")) return "grocery";
   if (place.categories.includes("farmers_market")) return "market";
+  if (place.categories.includes("corn_soy_free")) return "corn-soy";
   if (isOrganicPlace(place)) return "plate-organic";
   if (isSeedOilFreeOnly(place)) return "plate-seed-oil";
   return "plate-other";

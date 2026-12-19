@@ -2,7 +2,7 @@ import { Globe, Navigation, Phone } from "lucide-react";
 import { farmProductIcons, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import { cityDistanceLine, directionsHref, foodStandardsSummary } from "../placeFormat";
-import { verificationPill } from "../evidence";
+import { VerificationBadge } from "./VerificationBadge";
 import type { CategoryId, Place } from "../types";
 
 type Props = {
@@ -18,7 +18,6 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
   const productIcons = farmProductIcons(place);
   const leadIcon = placeIconKind(place, category);
   const extraIcons = productIcons.filter((kind) => kind !== leadIcon);
-  const pill = verificationPill(place);
   return (
     <article className="place-card">
       <button type="button" className="place-card-main" onClick={onOpen}>
@@ -29,7 +28,7 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
           </h3>
         </div>
         <p className="place-meta">{cityDistanceLine(place)}</p>
-        <span className={`verify-pill verify-${pill.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{pill}</span>
+        <VerificationBadge place={place} />
         <p className="place-standards">
           <strong>Food standards:</strong> {foodStandardsSummary(place)}
         </p>
