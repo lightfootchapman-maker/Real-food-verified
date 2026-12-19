@@ -8,7 +8,6 @@ import type { VerificationRequest } from "../verifiedStore";
 type Props = {
   prefs: FoodPreferences;
   user: AccountUser | null;
-  googleReady: boolean;
   isMember: boolean;
   memberPlan: string | null;
   trialEndsAt: string | null;
@@ -29,7 +28,6 @@ type Props = {
 export function ProfileScreen({
   prefs,
   user,
-  googleReady,
   isMember,
   memberPlan,
   trialEndsAt,
@@ -101,9 +99,7 @@ export function ProfileScreen({
           <>
             <h2>Your account</h2>
             <p className="fine-print">
-              {googleReady
-                ? "Sign in with Google, or continue with the email on your Google account."
-                : "Google sign-in cannot finish in this app yet. Continue with the email on your Google account and a display name. Your session stays on this device."}
+              Sign in with Google, or continue with the email on your Google account.
             </p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
               Sign in with Google

@@ -1192,6 +1192,13 @@ a { color: var(--cinnamon-deep); }
   background: #fffdf9;
 }
 .signin-modal { gap: 12px; }
+.google-signin-button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+.google-signin-button:empty { display: none; }
 .pref-grid { display: grid; gap: 8px; }
 .kitchen-section, .farm-section { margin-top: 12px; padding: 12px; }
 .safety-note {

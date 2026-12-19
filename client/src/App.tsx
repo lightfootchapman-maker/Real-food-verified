@@ -24,7 +24,7 @@ import {
   startLocalGoogleSignIn,
   type AuthConfig,
 } from "./api";
-import { canUseGoogleIdentity, isNativeAppShell, signInWithGoogleIdentity } from "./accountAuth";
+import { canUseGoogleSignIn, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
 import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
 import { evidenceLevel } from "./evidence";
 import { PlaceIcon } from "./icons";
@@ -186,7 +186,7 @@ export default function App() {
   const loadingMore = useRef(false);
   const isMember = Boolean(memberPlan);
   const isOwner = isOwnerEmail(user?.email);
-  const googleReady = canUseGoogleIdentity() || (Boolean(authConfig?.googleReady) && Boolean(window.__RFV_HAS_API__) && !isNativeAppShell());
+  const googleReady = canUseGoogleSignIn() || (Boolean(authConfig?.googleReady) && Boolean(window.__RFV_HAS_API__) && !isNativeAppShell());
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
   const verifiedIdList = useMemo(() => [...verifiedIds], [verifiedIds]);
@@ -209,6 +209,7 @@ export default function App() {
     }
     void hydrateAccount();
     void refreshVerifications();
+    if (!isNativeAppShell()) void loadGoogleScript().catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -689,25 +690,29 @@ export default function App() {
     setSignInOpen(true);
   }
 
+  async function finishGoogleSignIn(googleUser: LocalAccountUser) {
+    await startLocalGoogleSignIn(googleUser);
+    setSignInOpen(false);
+    await hydrateAccount();
+    await refreshVerifications();
+  }
+
   async function continueWithGoogle() {
     setSignInBusy(true);
     setSignInError("");
     try {
-      const config = authConfig || (await fetchAuthConfig());
-      setAuthConfig(config);
-      if (canUseGoogleIdentity()) {
-        const googleUser = await signInWithGoogleIdentity();
-        await startLocalGoogleSignIn(googleUser);
-        setSignInOpen(false);
-        await hydrateAccount();
-        await refreshVerifications();
+      if (canUseGoogleSignIn()) {
+        const pending = signInWithGoogle();
+        await finishGoogleSignIn(await pending);
         return;
       }
+      const config = authConfig || (await fetchAuthConfig());
+      setAuthConfig(config);
       if (config.googleReady && window.__RFV_HAS_API__ && !isNativeAppShell()) {
         window.location.href = apiUrl("/api/auth/google");
         return;
       }
-      setSignInError("Google sign-in cannot finish in this app yet. Continue with the email on your Google account.");
+      setSignInError("Google sign-in could not start. Continue with the email on your Google account.");
     } catch (err) {
       setSignInError(err instanceof Error ? err.message : "Could not sign in. Continue with email instead.");
     } finally {
@@ -996,7 +1001,6 @@ export default function App() {
         <ProfileScreen
           prefs={prefs}
           user={user}
-          googleReady={googleReady}
           isMember={isMember}
           memberPlan={memberPlan}
           trialEndsAt={memberTrialEndsAt}
@@ -1064,6 +1068,7 @@ export default function App() {
             setResumeTrendingSubmit(false);
           }}
           onContinue={() => void continueWithGoogle()}
+          onGoogleUser={finishGoogleSignIn}
           onEmailSignIn={signInWithEmail}
         />
       )}

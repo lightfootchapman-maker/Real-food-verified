@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isNativeAppShell, renderGoogleButton, type LocalAccountUser } from "../accountAuth";
 
 type Props = {
   googleReady: boolean;
@@ -6,22 +7,59 @@ type Props = {
   busy?: boolean;
   onClose: () => void;
   onContinue: () => void;
+  onGoogleUser: (user: LocalAccountUser) => Promise<void>;
   onEmailSignIn: (email: string, name: string) => Promise<void>;
 };
 
-export function SignInModal({ googleReady, error, busy, onClose, onContinue, onEmailSignIn }: Props) {
+export function SignInModal({ googleReady, error, busy, onClose, onContinue, onGoogleUser, onEmailSignIn }: Props) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const [googleError, setGoogleError] = useState("");
+  const [googleButtonReady, setGoogleButtonReady] = useState(false);
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
+  const onGoogleUserRef = useRef(onGoogleUser);
+  const nativeApp = isNativeAppShell();
+  onGoogleUserRef.current = onGoogleUser;
+
+  useEffect(() => {
+    if (nativeApp || !googleReady) return;
+    const parent = googleButtonRef.current;
+    if (!parent) return;
+    let cancelled = false;
+    void renderGoogleButton(
+      parent,
+      (user) => {
+        if (cancelled) return;
+        setGoogleError("");
+        void onGoogleUserRef.current(user).catch((err) => {
+          setGoogleError(err instanceof Error ? err.message : "Google sign-in failed.");
+        });
+      },
+      (message) => {
+        if (!cancelled) setGoogleError(message);
+      },
+    )
+      .then((rendered) => {
+        if (!cancelled) setGoogleButtonReady(rendered);
+      })
+      .catch(() => {
+        if (!cancelled) setGoogleButtonReady(false);
+      });
+    return () => {
+      cancelled = true;
+      parent.replaceChildren();
+    };
+  }, [googleReady, nativeApp]);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal signin-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="signin-title">
         <div className="detail-head">
           <div>
-            <p className="eyebrow">{googleReady ? "Google account" : "Account sign-in"}</p>
-            <h2 id="signin-title">{googleReady ? "Sign in with Google" : "Continue with Email"}</h2>
+            <p className="eyebrow">Google account</p>
+            <h2 id="signin-title">Sign in with Google</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close sign in">
             ×
@@ -30,13 +68,16 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onE
         <p>
           Browsing, search, and the map stay open without an account. Sign in to save collections, sync food preferences, comment, leave reviews, and manage Real Food Verified Plus.
         </p>
-        {!googleReady && (
-          <p className="fine-print">
-            Google sign-in cannot finish in this app yet. Enter the email on your Google account and a display name to sign in now. Your session stays on this device.
-          </p>
+        {(error || googleError) && <p className="form-error">{error || googleError}</p>}
+        {!nativeApp && (
+          <div
+            ref={googleButtonRef}
+            className="google-signin-button"
+            data-google-signin-button={googleButtonReady ? "ready" : "loading"}
+            aria-label="Sign in with Google"
+          />
         )}
-        {error && <p className="form-error">{error}</p>}
-        {googleReady && (
+        {(nativeApp || !googleButtonReady) && (
           <button type="button" className="btn btn-primary" onClick={onContinue} disabled={busy}>
             {busy ? "Signing in…" : "Sign in with Google"}
           </button>
@@ -52,6 +93,7 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onE
               .finally(() => setEmailBusy(false));
           }}
         >
+          <p className="fine-print">Or continue with the email on your Google account.</p>
           <label>
             Display name
             <input

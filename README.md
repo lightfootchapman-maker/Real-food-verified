@@ -49,11 +49,11 @@ Each spot shows whether the information is Business Confirmed, Community Reporte
 
 ## Accounts
 
-Browsing, search, scanning, and the map stay open without an account. Saving collections to an account, syncing food preferences, commenting, and managing Real Food Verified Plus use **Continue with Google**.
+Browsing, search, scanning, and the map stay open without an account. Saving collections to an account, syncing food preferences, commenting, and managing Real Food Verified Plus use **Sign in with Google**.
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to turn on real Google OAuth. The callback URL is derived from the request host: `https://YOUR_HOST/api/auth/google/callback`. Add that exact URL as an authorized redirect URI in the Google Cloud console.
+The web app uses the public Google Web Client ID, overridable with `VITE_GOOGLE_CLIENT_ID`. Google Identity Services returns the account profile in the browser, and the signed-in Google profile is stored on this device. The native iOS app uses the public iOS Client ID with OAuth PKCE. No Google client secret belongs in this repo.
 
-If those keys are missing, Continue with Google uses a clearly labeled preview Google account so the signed-in flow can still be tested. Guest saved spots are merged into the account on sign-in.
+**Continue with Email** stays available under Sign in with Google if Google sign-in cannot finish. Guest saved spots are merged into the account on sign-in. The owner account unlocks when the signed-in email is `lightfootchapman@gmail.com`.
 
 ## Membership
 
