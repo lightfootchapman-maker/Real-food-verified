@@ -187,9 +187,16 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   if (place.categories.includes("game_meat")) badges.push({ key: "game", label: "Wild/Pasture Game Meat", className: "badge-game_meat" });
   if (place.featured) badges.push({ key: "featured", label: "Featured", className: "badge-featured" });
   if (place.source === "osm") badges.push({ key: "live", label: "Live nearby", className: "badge-live" });
-  if (!place.rfvVerified) badges.push({ key: "evidence", label: evidenceLevel(place), className: "badge-verify" });
   if (place.categories.includes("raw_dairy") && place.categories.includes("grass_fed_meat") && place.categories.includes("corn_soy_free")) {
     badges.push({ key: "triple", label: "Raw Dairy + Meat + Corn & Soy Free", className: "badge-featured" });
+  }
+  const verified = place.rfvVerified || evidenceLevel(place) === "Business Confirmed";
+  if (!verified) {
+    for (const badge of badges) {
+      if (badge.key === "certified-sof" || badge.key === "sof") {
+        badge.label = badge.label.startsWith("Listed") ? badge.label : `Listed as ${badge.label.replace(/^Certified /, "").toLowerCase()}`;
+      }
+    }
   }
   return badges;
 }

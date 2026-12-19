@@ -252,6 +252,11 @@ function compactHomePlace(place: Place) {
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
     createdAt: place.createdAt,
+    verificationTags: place.verificationTags || [],
+    lastVerified: place.lastVerified || "",
+    rfvVerified: Boolean(place.rfvVerified),
+    phone: place.phone || "",
+    cookingOils: place.cookingOils || "",
   };
 }
 
@@ -270,9 +275,14 @@ export function homeSections(places: Place[], options: { lat?: number; lon?: num
     .sort((a, b) => restaurantRank(a) - restaurantRank(b) || (hasOrigin ? byDistance(a, b) : Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name)))
     .slice(0, 12);
   const farms = withDistance.filter(isFarmPlace).sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name)).slice(0, 12);
+  const isGenuinelyVerified = (place: Place) => {
+    if (place.rfvVerified) return true;
+    const tags = place.verificationTags || [];
+    return tags.includes("confirmed_owner") || tags.includes("asked_staff");
+  };
   const verifiedPool = (predicate: (place: Place) => boolean) =>
     withDistance
-      .filter((place) => place.source !== "osm" && place.source !== "community" && predicate(place))
+      .filter((place) => isGenuinelyVerified(place) && predicate(place))
       .sort(hasOrigin ? byDistance : (a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
   const recent: Place[] = [];
   const recentGroups = [

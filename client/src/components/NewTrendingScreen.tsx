@@ -19,7 +19,7 @@ import {
 } from "../productReviews";
 import { ProductIngredients, ProductPhoto, ProductPrice, ProductWebsiteLink, productPriceLabel } from "./ProductPhoto";
 import { placeIconKind } from "../categories";
-import { evidenceLevel, formatEvidenceDate } from "../evidence";
+import { formatEvidenceDate, verificationPill } from "../evidence";
 import { PlaceIcon } from "../icons";
 import type { Place } from "../types";
 import { markVerified } from "../verifiedStore";
@@ -597,9 +597,8 @@ export function NewTrendingScreen({
                           .join(", ")}
                       </small>
                       <small>
-                        {marked.rfvVerified ? "RFV Verified" : marked.source === "community" ? "Community submitted" : marked.featured ? "Featured listing" : "Directory listing"}
+                        {verificationPill(marked)}
                         {formatEvidenceDate(marked.lastVerified) ? ` · ${formatEvidenceDate(marked.lastVerified)}` : ""}
-                        {` · ${evidenceLevel(marked)}`}
                       </small>
                     </span>
                   </button>

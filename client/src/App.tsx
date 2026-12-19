@@ -24,9 +24,11 @@ import {
   type AuthConfig,
 } from "./api";
 import { canUseGoogleSignIn, clearLegacyAccount, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
-import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
-import { evidenceLevel } from "./evidence";
+import { CATEGORIES, placeIconKind } from "./categories";
+import { verificationPill } from "./evidence";
+import { cityDistanceLine, directionsHref, regionName } from "./placeFormat";
 import { PlaceIcon } from "./icons";
+import { ListFilter, Navigation, Search } from "lucide-react";
 import { AddSpotModal } from "./components/AddSpotModal";
 import { BottomNav } from "./components/BottomNav";
 import { CategorySwitcher } from "./components/CategorySwitcher";
@@ -138,13 +140,17 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [category, setCategory] = useState<CategoryId>("all");
-  const [includeMaybe, setIncludeMaybe] = useState(true);
+  const [includeMaybe, setIncludeMaybe] = useState(false);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [placeSearch, setPlaceSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("featured");
   const [view, setView] = useState<ViewMode>("map");
   const [radius, setRadius] = useState<RadiusMiles>("nationwide");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [verificationFilter, setVerificationFilter] = useState<"all" | "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified">("all");
+  const radiusTouched = useRef(false);
   const [selected, setSelected] = useState<Place | null>(null);
   const [preview, setPreview] = useState<Place | null>(null);
   const [savedState, setSavedState] = useState<SavedState>(loadSavedState);
@@ -261,6 +267,30 @@ export default function App() {
   useEffect(() => {
     if (mobile && view === "split") setView("map");
   }, [mobile, view]);
+
+  useEffect(() => {
+    if (!originPoint || radiusTouched.current) return;
+    let cancelled = false;
+    fetchFeed({
+      category: "all",
+      includeMaybe: false,
+      lat: originPoint.lat,
+      lon: originPoint.lon,
+      radiusMiles: 25,
+      page: 1,
+      pageSize: 5,
+    })
+      .then((result) => {
+        if (cancelled || radiusTouched.current) return;
+        setRadius(result.total < 5 ? 50 : 25);
+      })
+      .catch(() => {
+        if (!cancelled && !radiusTouched.current) setRadius(25);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [originPoint?.lat, originPoint?.lon]);
 
   useEffect(() => {
     if (!resumeTrendingSubmit || !user || !accountReady) return;
@@ -382,8 +412,10 @@ export default function App() {
   const visibleFeed = useMemo(() => {
     const byId = new Map<string, Place>();
     for (const place of [...visibleLive, ...feedPlaces]) byId.set(place.id, place);
-    return [...byId.values()].map((place) => markVerified(place, verifiedIds, pendingIds));
-  }, [visibleLive, feedPlaces, verifiedIds, pendingIds]);
+    return [...byId.values()]
+      .map((place) => markVerified(place, verifiedIds, pendingIds))
+      .filter((place) => verificationFilter === "all" || verificationPill(place) === verificationFilter || (verificationFilter === "Unverified" && verificationPill(place) === "Awaiting RFV verification"));
+  }, [visibleLive, feedPlaces, verifiedIds, pendingIds, verificationFilter]);
 
   const visibleMap = useMemo(() => {
     const byId = new Map<string, MapPlace>();
@@ -397,8 +429,10 @@ export default function App() {
         byId.set(place.id, place);
       }
     }
-    return [...byId.values()].map((place) => markVerified(place, verifiedIds, pendingIds));
-  }, [mapPlaces, visibleLive, bounds, verifiedIds, pendingIds]);
+    return [...byId.values()]
+      .map((place) => markVerified(place, verifiedIds, pendingIds))
+      .filter((place) => verificationFilter === "all" || verificationPill(place) === verificationFilter || (verificationFilter === "Unverified" && verificationPill(place) === "Awaiting RFV verification"));
+  }, [mapPlaces, visibleLive, bounds, verifiedIds, pendingIds, verificationFilter]);
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
@@ -423,8 +457,26 @@ export default function App() {
 
   async function runDiscover(lat: number, lon: number, label: string, zoom = 11, nearest = true) {
     setBusy(true);
-    if (nearest) setOrigin({ lat, lon, label });
-    else setOrigin(null);
+    if (nearest) {
+      let nextLabel = label;
+      if (label === "Near you") {
+        try {
+          const nearby = await fetchFeed({
+            lat,
+            lon,
+            sort: "nearest",
+            includeMaybe: true,
+            page: 1,
+            pageSize: 1,
+          });
+          const place = nearby.places[0];
+          if (place?.city) nextLabel = [place.city, regionName(place.region)].filter(Boolean).join(", ");
+        } catch {
+          nextLabel = label;
+        }
+      }
+      setOrigin({ lat, lon, label: nextLabel });
+    } else setOrigin(null);
     setFlyTo({ lat, lon, zoom, token: Date.now() });
     if (nearest) setSort("nearest");
     setStatus(`Showing spots near ${label}.`);
@@ -760,19 +812,34 @@ export default function App() {
       locateMe();
       return;
     }
+    radiusTouched.current = true;
     setRadius(next);
+  }
+
+  function exploreNearMe() {
+    setTab("map");
+    setView(mobile ? "map" : "split");
+    if (originPoint) {
+      setFlyTo({ lat: originPoint.lat, lon: originPoint.lon, zoom: 11, token: Date.now() });
+      return;
+    }
+    locateMe();
   }
 
   const showMap = tab === "map" && (view === "map" || view === "split");
   const showFeed = tab === "map" && (view === "feed" || view === "split");
   const resultCount = category === "all" ? counts.all : counts[category];
   const locationLabel = origin?.label || (userLocation ? "Near you" : "Set location");
+  const sheetPlaces = preview
+    ? [preview, ...visibleFeed.filter((place) => place.id !== preview.id)].slice(0, 12)
+    : visibleFeed.slice(0, 12);
 
   return (
     <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
+      <div className="status-safe-area" aria-hidden="true" />
       <header className="topbar">
         <div className="brand">
-          <LogoSlot />
+          <LogoSlot compact={mobile} />
           <div>
             <p className="brand-kicker">Real Food. Real Transparency.</p>
             <h1>Real Food Verified</h1>
@@ -810,14 +877,24 @@ export default function App() {
           locationLabel={locationLabel}
           origin={originPoint}
           prefs={prefs}
-          onSearch={(value) => void searchLocation(value)}
+          radius={radius}
+          accountName={user?.name}
+          onSearchCity={(value) => void searchLocation(value)}
           onLocate={locateMe}
+          onRadius={changeRadius}
+          onExploreNearMe={exploreNearMe}
           onOpenCategory={openCategory}
           verifiedIds={verifiedIds}
           onOpenPlace={(place) => void openPlace(place)}
           onOpenTrending={(filter = "all") => {
             setTrendingFilter(filter);
             setTrendingOpen(true);
+          }}
+          onOpenProfile={() => setTab("profile")}
+          onSeeAllNearby={() => {
+            setTab("map");
+            setView(mobile ? "map" : "split");
+            setSheetExpanded(true);
           }}
           savedIds={saved}
           onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
@@ -850,71 +927,68 @@ export default function App() {
 
       {tab === "map" && (
         <>
-          <CategorySwitcher value={category} counts={counts} onChange={setCategory} />
-          <div className="toolbar">
-            <form className="city-search" onSubmit={onCitySearch}>
-              <label className="sr-only" htmlFor="city-search">
-                Search a city or country
+          {!mobile && <CategorySwitcher value={category} counts={counts} onChange={setCategory} />}
+          {!mobile && (
+            <div className="toolbar">
+              <form className="city-search" onSubmit={onCitySearch}>
+                <label className="sr-only" htmlFor="city-search">
+                  Search a city or country
+                </label>
+                <input
+                  id="city-search"
+                  value={placeSearch}
+                  onChange={(e) => setPlaceSearch(e.target.value)}
+                  placeholder="Find real food near you"
+                />
+                <button type="submit" className="btn btn-secondary" disabled={busy}>
+                  Search
+                </button>
+              </form>
+              <label className="feed-search">
+                <span className="sr-only">Filter places</span>
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names, cities, fats, markets…" />
               </label>
-              <input
-                id="city-search"
-                value={placeSearch}
-                onChange={(e) => setPlaceSearch(e.target.value)}
-                placeholder="Find real food near you"
-              />
-              <button type="submit" className="btn btn-secondary" disabled={busy}>
-                Search
-              </button>
-            </form>
-            <label className="feed-search">
-              <span className="sr-only">Filter places</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names, cities, fats, markets…" />
-            </label>
-            <label className="sort radius-picker">
-              Radius
-              <select value={String(radius)} onChange={(e) => changeRadius(e.target.value === "nationwide" ? "nationwide" : (Number(e.target.value) as RadiusMiles))}>
-                {RADIUS_OPTIONS.map((option) => (
-                  <option key={String(option.id)} value={String(option.id)}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="sort">
-              Sort
-              <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-                <option value="featured">Featured / Curated</option>
-                <option value="nearest" disabled={!origin && !userLocation}>
-                  Nearest
-                </option>
-                <option value="az">A–Z</option>
-              </select>
-            </label>
-            <label className="maybe-toggle">
-              <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
-              Show Maybe spots
-            </label>
-            <div className="view-toggle" role="group" aria-label="Map or list">
-              <button type="button" className={view !== "feed" ? "is-active" : ""} onClick={() => setView(mobile ? "map" : "split")}>
-                Map
-              </button>
-              <button type="button" className={view === "feed" ? "is-active" : ""} onClick={() => setView("feed")}>
-                List
-              </button>
+              <label className="sort radius-picker">
+                Radius
+                <select value={String(radius)} onChange={(e) => changeRadius(e.target.value === "nationwide" ? "nationwide" : (Number(e.target.value) as RadiusMiles))}>
+                  {RADIUS_OPTIONS.map((option) => (
+                    <option key={String(option.id)} value={String(option.id)}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="maybe-toggle">
+                <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
+                Show Maybe / Unverified spots
+              </label>
+              <p className="result-count">
+                {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
+                {origin ? ` · ${origin.label}` : ""}
+                {radius !== "nationwide" ? ` · within ${radius} miles` : ""}
+                {feedTotal !== resultCount ? ` · ${feedTotal.toLocaleString()} in this list` : ""}
+              </p>
             </div>
-            <p className="result-count">
-              {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
-              {origin ? ` · ${origin.label}` : ""}
-              {radius !== "nationwide" ? ` · within ${radius} miles` : ""}
-              {feedTotal !== resultCount ? ` · ${feedTotal.toLocaleString()} in this list` : ""}
-            </p>
-          </div>
-          <p className="status-line" role="status">
+          )}
+          <p className="sr-only" role="status">
             {busy ? "Working…" : status}
           </p>
-          <main className="stage">
+          <main className={`stage ${mobile ? "map-stage-full" : ""}`}>
             {showMap && (
               <section className="map-pane">
+                {mobile && (
+                  <div className="map-float-bar">
+                    <label className="map-float-search">
+                      <Search size={16} aria-hidden="true" />
+                      <span className="sr-only">Search the map</span>
+                      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search restaurants, farms, products" />
+                    </label>
+                    <button type="button" className="btn btn-secondary map-filter-btn" onClick={() => setFiltersOpen(true)}>
+                      <ListFilter size={16} aria-hidden="true" />
+                      Filters
+                    </button>
+                  </div>
+                )}
                 <MapView
                   places={visibleMap}
                   clusters={mapClusters}
@@ -928,25 +1002,61 @@ export default function App() {
                     setMapZoom(zoom);
                   }}
                 />
-                {preview && (
+                {preview && !mobile && (
                   <article className="map-preview">
                     <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
                       <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
                       <strong>{preview.name}</strong>
                       <span>
-                        {preview.distanceKm != null ? `${(preview.distanceKm * 0.621371).toFixed(1)} mi · ` : ""}
-                        {preview.rfvVerified ? "RFV Verified" : evidenceLevel(preview)}
+                        {cityDistanceLine(preview)} · {verificationPill(preview)}
                       </span>
-                      <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || (preview.categories[0] ? categoryLabel(preview.categories[0]) : "")}</small>
                     </button>
+                    <a className="btn btn-primary" href={directionsHref(preview)} target="_blank" rel="noreferrer">
+                      Directions
+                    </a>
                     <button type="button" className="icon-btn" onClick={() => setPreview(null)} aria-label="Close preview">
                       ×
                     </button>
                   </article>
                 )}
+                {mobile && (
+                  <section className={`map-sheet ${sheetExpanded ? "is-expanded" : ""}`} aria-label="Nearby spots">
+                    <button type="button" className="map-sheet-handle" onClick={() => setSheetExpanded((open) => !open)}>
+                      {sheetExpanded ? "Hide list" : "Swipe cards or expand list"}
+                    </button>
+                    {preview && (
+                      <article className="map-pin-card">
+                        <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
+                          <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
+                          <strong>{preview.name}</strong>
+                          <span>{cityDistanceLine(preview)}</span>
+                          <small>{verificationPill(preview)}</small>
+                        </button>
+                        <a className="btn btn-primary" href={directionsHref(preview)} target="_blank" rel="noreferrer">
+                          <Navigation size={16} aria-hidden="true" />
+                          Directions
+                        </a>
+                      </article>
+                    )}
+                    <div className={`map-sheet-track ${sheetExpanded ? "is-list" : ""}`}>
+                      {sheetPlaces.map((place) => (
+                        <article key={place.id} className="map-sheet-card">
+                          <button type="button" onClick={() => { setPreview(place); setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() }); }}>
+                            <strong>{place.name}</strong>
+                            <span>{cityDistanceLine(place)}</span>
+                            <small>{verificationPill(place)}</small>
+                          </button>
+                          <a className="btn btn-secondary" href={directionsHref(place)} target="_blank" rel="noreferrer">
+                            Directions
+                          </a>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </section>
             )}
-            {showFeed && (
+            {showFeed && !mobile && (
               <section className="feed-pane" aria-label="Scroll-through places" ref={feedRef}>
                 {visibleFeed.length === 0 ? (
                   <div className="empty-feed">
@@ -972,10 +1082,54 @@ export default function App() {
               </section>
             )}
           </main>
+          {filtersOpen && (
+            <div className="sheet-backdrop" onClick={() => setFiltersOpen(false)}>
+              <section className="filter-sheet" role="dialog" aria-labelledby="filters-title" onClick={(event) => event.stopPropagation()}>
+                <div className="rail-head">
+                  <h2 id="filters-title">Filters</h2>
+                  <button type="button" className="btn btn-ghost" onClick={() => setFiltersOpen(false)}>
+                    Close
+                  </button>
+                </div>
+                <CategorySwitcher value={category} counts={counts} onChange={setCategory} />
+                <p className="eyebrow">Verification</p>
+                <div className="radius-row">
+                  {(["all", "RFV Verified", "Business Confirmed", "Community Reported", "Unverified"] as const).map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      className={`category-chip ${verificationFilter === level ? "is-active" : ""}`}
+                      onClick={() => setVerificationFilter(level)}
+                    >
+                      {level === "all" ? "All levels" : level === "Unverified" ? "Awaiting RFV verification" : level}
+                    </button>
+                  ))}
+                </div>
+                <p className="eyebrow">Radius</p>
+                <div className="radius-row">
+                  {RADIUS_OPTIONS.map((option) => (
+                    <button
+                      key={String(option.id)}
+                      type="button"
+                      className={`category-chip ${radius === option.id ? "is-active" : ""}`}
+                      onClick={() => changeRadius(option.id)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <label className="maybe-toggle">
+                  <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
+                  Show Maybe / Unverified spots
+                </label>
+                <p className="fine-print">Maybe spots stay off by default so cleaner listings show first. Directory listings remain labeled Awaiting RFV verification.</p>
+              </section>
+            </div>
+          )}
         </>
       )}
 
-      {tab === "scan" && <ScanScreen />}
+      {tab === "scan" && <ScanScreen prefs={prefs} />}
       {tab === "saved" && (
         <SavedScreen
           saved={savedState}
@@ -1044,6 +1198,7 @@ export default function App() {
           prefs={prefs}
           onChange={setPrefs}
           onDone={() => setPrefs((current) => ({ ...current, onboarded: true }))}
+          onSkip={() => setPrefs((current) => ({ ...current, onboarded: true }))}
         />
       )}
 

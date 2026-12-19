@@ -9,23 +9,27 @@ export type FoodPreferences = {
   localFarms: boolean;
   regenerative: boolean;
   avoidSugar: boolean;
+  cornSoyFree: boolean;
   onboarded: boolean;
 };
 
 export const PREF_KEY = "real-food-verified-preferences";
 
 export const PREF_OPTIONS: { key: keyof Omit<FoodPreferences, "onboarded">; label: string }[] = [
-  { key: "avoidSeedOils", label: "Avoid seed oils" },
-  { key: "organic", label: "Prioritize organic ingredients" },
-  { key: "grassFedBeef", label: "Find grass-fed and grass-finished beef" },
-  { key: "rawMilk", label: "Find raw milk" },
+  { key: "avoidSeedOils", label: "Seed oil free" },
+  { key: "organic", label: "Organic" },
+  { key: "rawMilk", label: "Raw dairy" },
+  { key: "grassFedBeef", label: "Grass-fed & grass-finished beef" },
+  { key: "eggs", label: "Pasture-raised eggs" },
+  { key: "cornSoyFree", label: "Corn & soy free" },
+  { key: "avoidSugar", label: "Refined sugar free" },
   { key: "chicken", label: "Find corn- and soy-free chicken" },
   { key: "pork", label: "Find corn- and soy-free pork" },
-  { key: "eggs", label: "Find pasture-raised eggs" },
   { key: "localFarms", label: "Support local farms" },
   { key: "regenerative", label: "Prioritize regenerative agriculture" },
-  { key: "avoidSugar", label: "Avoid refined sugar" },
 ];
+
+export const STANDARD_OPTIONS = PREF_OPTIONS.slice(0, 7);
 
 export const DEFAULT_PREFERENCES: FoodPreferences = {
   avoidSeedOils: true,
@@ -38,6 +42,7 @@ export const DEFAULT_PREFERENCES: FoodPreferences = {
   localFarms: false,
   regenerative: false,
   avoidSugar: false,
+  cornSoyFree: false,
   onboarded: false,
 };
 

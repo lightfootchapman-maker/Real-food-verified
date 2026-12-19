@@ -1,12 +1,52 @@
 import type { Place } from "./types";
 
-export type EvidenceLevel = "Business Confirmed" | "Community Reported" | "Public Directory / Unverified";
+export type EvidenceLevel = "RFV Verified" | "Business Confirmed" | "Community Reported" | "Unverified";
 
-export function evidenceLevel(place: Pick<Place, "source" | "verificationTags">): EvidenceLevel {
+export type VerificationPlace = Pick<Place, "source" | "verificationTags" | "rfvVerified" | "lastVerified" | "createdAt" | "seedOilFreeLevel" | "organicStatus" | "refinedSugarFree" | "categories" | "cornSoyFreeEggs" | "cookingOils">;
+
+export function evidenceLevel(place: Pick<Place, "source" | "verificationTags" | "rfvVerified">): EvidenceLevel {
+  if (place.rfvVerified) return "RFV Verified";
   const tags = place.verificationTags || [];
   if (tags.includes("confirmed_owner") || tags.includes("asked_staff")) return "Business Confirmed";
   if (place.source === "community") return "Community Reported";
-  return "Public Directory / Unverified";
+  return "Unverified";
+}
+
+export function isGenuinelyVerified(place: Pick<Place, "source" | "verificationTags" | "rfvVerified">) {
+  const level = evidenceLevel(place);
+  return level === "RFV Verified" || level === "Business Confirmed";
+}
+
+export function verificationPill(place: Pick<Place, "source" | "verificationTags" | "rfvVerified" | "verificationStatus">) {
+  if (place.verificationStatus === "pending" && !place.rfvVerified) return "Pending Review";
+  const level = evidenceLevel(place);
+  if (level === "Unverified") return "Awaiting RFV verification";
+  return level;
+}
+
+export function verificationMethod(place: Pick<Place, "source" | "verificationTags" | "rfvVerified">) {
+  const level = evidenceLevel(place);
+  if (level === "RFV Verified") return "Directly confirmed by Real Food Verified";
+  if (level === "Business Confirmed") return "Business owner or manager provided info directly";
+  if (level === "Community Reported") return "Submitted by app users, awaiting independent verification";
+  return "Public directory info, not yet independently confirmed";
+}
+
+export function confirmedClaims(place: VerificationPlace) {
+  if (!isGenuinelyVerified(place)) return [] as string[];
+  const claims: string[] = [];
+  if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free" || place.seedOilFreeLevel === "100% Seed Oil Free" || place.categories.includes("seed_oil_free")) {
+    claims.push(place.seedOilFreeLevel === "Certified 100% Seed Oil Free" ? "Certified 100% seed oil free" : "Seed oil free");
+  }
+  if (place.organicStatus && place.organicStatus !== "Not Specified") claims.push(place.organicStatus);
+  else if (place.categories.includes("organic")) claims.push("Organic");
+  if (place.categories.includes("raw_dairy")) claims.push("Raw dairy");
+  if (place.categories.includes("grass_fed_beef") || place.categories.includes("grass_fed_meat")) claims.push("Grass-fed beef");
+  if (place.cornSoyFreeEggs || place.categories.includes("chicken")) claims.push("Pasture-raised eggs");
+  if (place.categories.includes("corn_soy_free")) claims.push("Corn & soy free");
+  if (place.refinedSugarFree === "Yes" || place.categories.includes("refined_sugar_free")) claims.push("Refined sugar free");
+  if (place.cookingOils) claims.push(`Cooking oils: ${place.cookingOils}`);
+  return claims;
 }
 
 export function evidenceSource(place: Pick<Place, "source" | "sourceLabel" | "sourceUrl">) {
@@ -26,4 +66,8 @@ export function formatEvidenceDate(value?: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+export function lastCheckedDate(place: Pick<Place, "lastVerified" | "createdAt">) {
+  return formatEvidenceDate(place.lastVerified) || formatEvidenceDate(place.createdAt) || "Not recorded";
 }

@@ -789,9 +789,14 @@ export function homeSections(options = {}) {
     .sort((a, b) => restaurantRank(a) - restaurantRank(b) || (hasOrigin ? byDistance(a, b) : Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name)))
     .slice(0, 12);
   const farms = withDistance.filter(isFarmPlace).sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name)).slice(0, 12);
+  const isGenuinelyVerified = (place) => {
+    if (place.rfvVerified) return true;
+    const tags = place.verificationTags || [];
+    return tags.includes("confirmed_owner") || tags.includes("asked_staff");
+  };
   const verifiedPool = (predicate) =>
     withDistance
-      .filter((place) => place.source !== "osm" && place.source !== "community" && predicate(place))
+      .filter((place) => isGenuinelyVerified(place) && predicate(place))
       .sort(hasOrigin ? byDistance : (a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
   const recent = [];
   const recentGroups = [
@@ -854,6 +859,11 @@ function compactHomePlace(place) {
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
     createdAt: place.createdAt,
+    verificationTags: place.verificationTags || [],
+    lastVerified: place.lastVerified || "",
+    rfvVerified: Boolean(place.rfvVerified),
+    phone: place.phone || "",
+    cookingOils: place.cookingOils || "",
   };
 }
 

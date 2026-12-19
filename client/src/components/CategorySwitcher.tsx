@@ -1,4 +1,5 @@
-import { CATEGORIES, type IconKind } from "../categories";
+import { Beef, Egg, Leaf, MapPinned, Milk, ShieldCheck, Store, Tractor, WheatOff } from "lucide-react";
+import { CATEGORIES } from "../categories";
 import { PlaceIcon } from "../icons";
 import type { CategoryId } from "../types";
 
@@ -8,19 +9,25 @@ type Props = {
   onChange: (id: CategoryId) => void;
 };
 
-const CHIP_ICONS: Partial<Record<CategoryId, IconKind>> = {
-  organic: "plate-organic",
-  seed_oil_free: "plate-seed-oil",
-  raw_dairy: "raw-milk",
-  farm: "beef",
-  grass_fed_beef: "beef",
-  grass_fed_meat: "beef",
-  pork: "pork",
-  chicken: "chicken",
-  game_meat: "beef",
-  organic_grocery: "grocery",
-  farmers_market: "market",
-  rfv_verified: "plate-verified",
+const LUCIDE_ICONS: Partial<Record<CategoryId, typeof Leaf>> = {
+  all: MapPinned,
+  organic: Leaf,
+  seed_oil_free: Leaf,
+  maybe: Leaf,
+  raw_dairy: Milk,
+  farm: Tractor,
+  grass_fed_beef: Beef,
+  grass_fed_meat: Beef,
+  pork: Beef,
+  chicken: Egg,
+  game_meat: Beef,
+  corn_soy_free: WheatOff,
+  organic_grocery: Store,
+  farmers_market: Store,
+  bakery: Store,
+  refined_sugar_free: Leaf,
+  multi_category: Tractor,
+  rfv_verified: ShieldCheck,
 };
 
 export function CategorySwitcher({ value, counts, onChange }: Props) {
@@ -33,7 +40,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
       <div className="category-switcher-row" role="tablist" aria-label="Place categories">
         {CATEGORIES.map((cat) => {
           const selected = value === cat.id;
-          const icon = CHIP_ICONS[cat.id];
+          const Icon = LUCIDE_ICONS[cat.id];
           return (
             <button
               key={cat.id}
@@ -44,7 +51,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
               style={{ ["--chip" as string]: cat.color }}
               onClick={() => onChange(cat.id)}
             >
-              {icon && <PlaceIcon kind={icon} size={18} />}
+              {cat.id === "rfv_verified" ? <PlaceIcon kind="plate-verified" size={18} /> : Icon ? <Icon size={16} aria-hidden="true" /> : null}
               <span className="category-chip-label">{cat.label}</span>
               <span className="category-chip-count">{counts[cat.id]}</span>
             </button>

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
-import { fetchComments, formatDistance, mapsLinks, postComment, submitCorrection } from "../api";
-import { evidenceLevel, evidenceSource, formatEvidenceDate } from "../evidence";
+import { fetchComments, postComment, submitCorrection } from "../api";
+import { confirmedClaims, evidenceLevel, evidenceSource, isGenuinelyVerified, lastCheckedDate, verificationMethod, verificationPill } from "../evidence";
+import { cityDistanceLine, directionsHref } from "../placeFormat";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
 type Props = {
@@ -61,7 +62,6 @@ export function PlaceDetail({
   onToggleVerified,
   onRequestVerification,
 }: Props) {
-  const links = mapsLinks(place);
   const [comments, setComments] = useState<Comment[]>([]);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
@@ -128,15 +128,16 @@ export function PlaceDetail({
   const leadIcon = placeIconKind(place);
   const extraIcons = farmProductIcons(place).filter((kind) => kind !== leadIcon);
   const evidence = evidenceLevel(place);
+  const pill = verificationPill(place);
   const source = evidenceSource(place);
-  const lastVerified = formatEvidenceDate(place.lastVerified);
-  const recorded = formatEvidenceDate(place.createdAt);
+  const claims = confirmedClaims(place);
+  const verified = isGenuinelyVerified(place);
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
       <div className="detail-head">
         <div>
-          <p className="eyebrow">{place.rfvVerified ? "RFV Verified" : evidence}</p>
+          <p className="eyebrow">{pill}</p>
           <h2 id="place-title">
             <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 32 : 26} />
             {place.name}
@@ -152,6 +153,12 @@ export function PlaceDetail({
           <span>Verified by RFV</span>
         </div>
       )}
+      <span className={`verify-pill verify-${pill.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{pill}</span>
+      {!isOwner && !place.rfvVerified && place.verificationStatus !== "pending" && (
+        <button type="button" className="btn btn-primary request-verify-btn" onClick={onRequestVerification} disabled={verificationBusy}>
+          Request Verification
+        </button>
+      )}
       <div className="badge-row">
         {placeBadges(place).map((badge) => (
           <span key={badge.key} className={`badge ${badge.className}`}>
@@ -166,11 +173,24 @@ export function PlaceDetail({
           ))}
         </div>
       )}
-      {place.distanceKm != null && <p className="detail-distance">{formatDistance(place.distanceKm)} away</p>}
+      <p className="detail-distance">{cityDistanceLine(place)}</p>
       <p className="detail-address">{place.address || [place.city, place.region, place.country].filter(Boolean).join(", ")}</p>
       {place.marketDays && (
         <p>
-          <strong>Days / hours:</strong> {place.marketDays}
+          <strong>Hours:</strong> {place.marketDays}
+        </p>
+      )}
+      {place.website && (
+        <p>
+          <strong>Website:</strong>{" "}
+          <a href={place.website} target="_blank" rel="noreferrer">
+            {place.website}
+          </a>
+        </p>
+      )}
+      {place.phone && (
+        <p>
+          <strong>Phone:</strong> <a href={`tel:${place.phone}`}>{place.phone}</a>
         </p>
       )}
       {isRestaurant(place) && (
@@ -181,8 +201,8 @@ export function PlaceDetail({
           </p>
           {place.seedOilFreeLevel && (
             <p>
-              <strong>{place.seedOilFreeLevel === "Unverified" ? "Seed oil status:" : "Seed oil classification:"}</strong>{" "}
-              {place.seedOilFreeLevel}
+              <strong>{verified ? "Seed oil classification:" : "Listed seed oil claim:"}</strong>{" "}
+              {verified ? place.seedOilFreeLevel : `${place.seedOilFreeLevel} · awaiting RFV verification`}
             </p>
           )}
           {place.organicStatus && place.organicStatus !== "Not Specified" && (
@@ -243,7 +263,16 @@ export function PlaceDetail({
       <section className="how-we-know">
         <p className="eyebrow">How We Know</p>
         <p>
-          <strong>Evidence level:</strong> {place.rfvVerified ? "RFV Verified" : evidence}
+          <strong>Verification level:</strong> {evidence}
+        </p>
+        <p>
+          <strong>Verification method:</strong> {verificationMethod(place)}
+        </p>
+        <p>
+          <strong>Last checked date:</strong> {lastCheckedDate(place)}
+        </p>
+        <p>
+          <strong>Confirmed claims:</strong> {verified ? (claims.length ? claims.join(" · ") : "No itemized claims recorded yet.") : "None yet. This listing is awaiting RFV verification."}
         </p>
         <p>
           <strong>Source:</strong>{" "}
@@ -255,14 +284,6 @@ export function PlaceDetail({
             source
           )}
         </p>
-        <p>
-          <strong>Last verified:</strong> {lastVerified || "Not recorded"}
-        </p>
-        {recorded && !lastVerified && (
-          <p>
-            <strong>Listing recorded:</strong> {recorded}
-          </p>
-        )}
         {place.verificationTags && place.verificationTags.length > 0 && (
           <div className="badge-row">
             {place.verificationTags.map((tag) => (
@@ -314,7 +335,7 @@ export function PlaceDetail({
       )}
 
       <div className="detail-actions">
-        <a className="btn btn-primary" href={links.google} target="_blank" rel="noreferrer">
+        <a className="btn btn-primary" href={directionsHref(place)} target="_blank" rel="noreferrer">
           Directions
         </a>
         {place.phone && (
@@ -351,11 +372,7 @@ export function PlaceDetail({
           <span className="btn btn-ghost" aria-label="Pending Review">
             Pending Review
           </span>
-        ) : (
-          <button type="button" className="btn btn-secondary" onClick={onRequestVerification} disabled={verificationBusy}>
-            Request Verification
-          </button>
-        )}
+        ) : null}
         <button
           type="button"
           className="btn btn-secondary"
@@ -407,8 +424,8 @@ export function PlaceDetail({
       )}
 
       <section className="comments">
-        <p className="eyebrow">Comments</p>
-        <h3>Tips and live updates</h3>
+        <p className="eyebrow">Reviews & comments</p>
+        <h3>Community reviews and comments</h3>
         {comments.length === 0 ? (
           <p className="fine-print">No comments yet. Share what to order, a recent oil check, or the best day for raw milk.</p>
         ) : (

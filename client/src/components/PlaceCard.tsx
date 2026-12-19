@@ -1,6 +1,8 @@
-import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
+import { Globe, Navigation, Phone } from "lucide-react";
+import { farmProductIcons, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
-import { formatDistance } from "../api";
+import { cityDistanceLine, directionsHref, foodStandardsSummary } from "../placeFormat";
+import { verificationPill } from "../evidence";
 import type { CategoryId, Place } from "../types";
 
 type Props = {
@@ -16,6 +18,7 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
   const productIcons = farmProductIcons(place);
   const leadIcon = placeIconKind(place, category);
   const extraIcons = productIcons.filter((kind) => kind !== leadIcon);
+  const pill = verificationPill(place);
   return (
     <article className="place-card">
       <button type="button" className="place-card-main" onClick={onOpen}>
@@ -24,10 +27,11 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
             <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 28 : 22} />
             {place.name}
           </h3>
-          {place.distanceKm != null && <span className="distance">{formatDistance(place.distanceKm)}</span>}
         </div>
-        <p className="place-meta">
-          {[place.city, place.region, place.country].filter(Boolean).join(", ") || place.address}
+        <p className="place-meta">{cityDistanceLine(place)}</p>
+        <span className={`verify-pill verify-${pill.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{pill}</span>
+        <p className="place-standards">
+          <strong>Food standards:</strong> {foodStandardsSummary(place)}
         </p>
         {extraIcons.length > 0 && (
           <div className="product-icon-row" aria-label="More farm products">
@@ -36,19 +40,24 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
             ))}
           </div>
         )}
-        <div className="badge-row">
-          {placeBadges(place).map((badge) => (
-            <span key={badge.key} className={`badge ${badge.className}`}>
-              {badge.label}
-            </span>
-          ))}
-        </div>
-        {place.highlights[0] && <p className="place-highlight">{place.highlights[0]}</p>}
-        {place.seedOilFreeLevel === "Maybe" && place.cookingOils && (
-          <p className="place-highlight">Cooking oils: {place.cookingOils}</p>
-        )}
       </button>
       <div className="place-card-actions">
+        <a className="btn btn-primary" href={directionsHref(place)} target="_blank" rel="noreferrer">
+          <Navigation size={16} aria-hidden="true" />
+          Directions
+        </a>
+        {place.website && (
+          <a className="btn btn-secondary" href={place.website} target="_blank" rel="noreferrer">
+            <Globe size={16} aria-hidden="true" />
+            Website
+          </a>
+        )}
+        {place.phone && (
+          <a className="btn btn-secondary" href={`tel:${place.phone}`}>
+            <Phone size={16} aria-hidden="true" />
+            Call
+          </a>
+        )}
         <button type="button" className="btn btn-ghost" onClick={onShowMap}>
           Show on Map
         </button>

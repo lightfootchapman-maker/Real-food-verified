@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import { fetchBillingConfig, type BillingPlan } from "../api";
 import { isOwnerAccount } from "../owner";
-import { PREF_OPTIONS, type FoodPreferences } from "../preferences";
+import { Ban, Beef, CandyOff, Egg, Leaf, Milk, WheatOff } from "lucide-react";
+import { PREF_OPTIONS, STANDARD_OPTIONS, type FoodPreferences } from "../preferences";
+
+const STANDARD_ICONS = {
+  avoidSeedOils: Ban,
+  organic: Leaf,
+  rawMilk: Milk,
+  grassFedBeef: Beef,
+  eggs: Egg,
+  cornSoyFree: WheatOff,
+  avoidSugar: CandyOff,
+} as const;
 import type { AccountUser } from "../types";
 import type { VerificationRequest } from "../verifiedStore";
 
@@ -130,17 +141,40 @@ export function ProfileScreen({
       )}
 
       <section className="profile-card">
-        <h2>Food preferences</h2>
+        <h2>Food standards</h2>
         <p className="fine-print">
-          {user ? "These preferences are saved to your account." : "These preferences stay on this device until you sign in."}
+          {user ? "These standards are saved to your account." : "These standards stay on this device until you sign in."}
         </p>
         {!user && (
           <button type="button" className="btn btn-secondary" onClick={onSignIn}>
             Sign in to sync preferences
           </button>
         )}
+        <div className="standard-grid">
+          {STANDARD_OPTIONS.map((option) => {
+            const Icon = STANDARD_ICONS[option.key as keyof typeof STANDARD_ICONS];
+            const selected = Boolean(prefs[option.key]);
+            return (
+              <button
+                key={option.key}
+                type="button"
+                className={`standard-card ${selected ? "is-selected" : ""}`}
+                aria-pressed={selected}
+                onClick={() => onChangePrefs({ ...prefs, [option.key]: !prefs[option.key], onboarded: true })}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span>{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {prefs.rawMilk && (
+          <p className="safety-note">
+            Raw milk notice: unpasteurized milk can contain harmful pathogens, even when it comes from a careful farm. Real Food Verified listing or testing information is not a guarantee of safety. Check local rules before buying or drinking raw milk.
+          </p>
+        )}
         <div className="pref-grid">
-          {PREF_OPTIONS.map((option) => (
+          {PREF_OPTIONS.slice(7).map((option) => (
             <label key={option.key} className="check">
               <input
                 type="checkbox"
