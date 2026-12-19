@@ -1,0 +1,828 @@
+[
+  {
+    "id": "seed-curated-001-1",
+    "placeId": "curated-001",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-001-2",
+    "placeId": "curated-001",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-002-1",
+    "placeId": "curated-002",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-002-2",
+    "placeId": "curated-002",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-003-1",
+    "placeId": "curated-003",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-003-2",
+    "placeId": "curated-003",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-004-1",
+    "placeId": "curated-004",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-004-2",
+    "placeId": "curated-004",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-012-1",
+    "placeId": "curated-012",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-012-2",
+    "placeId": "curated-012",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-013-1",
+    "placeId": "curated-013",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-013-2",
+    "placeId": "curated-013",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-016-1",
+    "placeId": "curated-016",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-016-2",
+    "placeId": "curated-016",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-018-1",
+    "placeId": "curated-018",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-018-2",
+    "placeId": "curated-018",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-022-1",
+    "placeId": "curated-022",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-022-2",
+    "placeId": "curated-022",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-024-1",
+    "placeId": "curated-024",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-024-2",
+    "placeId": "curated-024",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-026-1",
+    "placeId": "curated-026",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-026-2",
+    "placeId": "curated-026",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-027-1",
+    "placeId": "curated-027",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-027-2",
+    "placeId": "curated-027",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-028-1",
+    "placeId": "curated-028",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-028-2",
+    "placeId": "curated-028",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-030-1",
+    "placeId": "curated-030",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-030-2",
+    "placeId": "curated-030",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-032-1",
+    "placeId": "curated-032",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-032-2",
+    "placeId": "curated-032",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-033-1",
+    "placeId": "curated-033",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-033-2",
+    "placeId": "curated-033",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-034-1",
+    "placeId": "curated-034",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-034-2",
+    "placeId": "curated-034",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-037-1",
+    "placeId": "curated-037",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-037-2",
+    "placeId": "curated-037",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-041-1",
+    "placeId": "curated-041",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-041-2",
+    "placeId": "curated-041",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-045-1",
+    "placeId": "curated-045",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-045-2",
+    "placeId": "curated-045",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-047-1",
+    "placeId": "curated-047",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-047-2",
+    "placeId": "curated-047",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-049-1",
+    "placeId": "curated-049",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-049-2",
+    "placeId": "curated-049",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-050-1",
+    "placeId": "curated-050",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-050-2",
+    "placeId": "curated-050",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-052-1",
+    "placeId": "curated-052",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-052-2",
+    "placeId": "curated-052",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-054-1",
+    "placeId": "curated-054",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-054-2",
+    "placeId": "curated-054",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-056-1",
+    "placeId": "curated-056",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-056-2",
+    "placeId": "curated-056",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-057-1",
+    "placeId": "curated-057",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-057-2",
+    "placeId": "curated-057",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-061-1",
+    "placeId": "curated-061",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-061-2",
+    "placeId": "curated-061",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-065-1",
+    "placeId": "curated-065",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-065-2",
+    "placeId": "curated-065",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-069-1",
+    "placeId": "curated-069",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-069-2",
+    "placeId": "curated-069",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-071-1",
+    "placeId": "curated-071",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-071-2",
+    "placeId": "curated-071",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-075-1",
+    "placeId": "curated-075",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-075-2",
+    "placeId": "curated-075",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-083-1",
+    "placeId": "curated-083",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-083-2",
+    "placeId": "curated-083",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-100-1",
+    "placeId": "curated-100",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-100-2",
+    "placeId": "curated-100",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-101-1",
+    "placeId": "curated-101",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-101-2",
+    "placeId": "curated-101",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-104-1",
+    "placeId": "curated-104",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-104-2",
+    "placeId": "curated-104",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-105-1",
+    "placeId": "curated-105",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-105-2",
+    "placeId": "curated-105",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-108-1",
+    "placeId": "curated-108",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-108-2",
+    "placeId": "curated-108",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-109-1",
+    "placeId": "curated-109",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-109-2",
+    "placeId": "curated-109",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-110-1",
+    "placeId": "curated-110",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-110-2",
+    "placeId": "curated-110",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-112-1",
+    "placeId": "curated-112",
+    "author": "Nora V.",
+    "body": "Strong bulk and local dairy section. Check the chalkboard for this week\u2019s farm drop.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-112-2",
+    "placeId": "curated-112",
+    "author": "Eli W.",
+    "body": "Easy place to restock olive oil, butter, and pantry staples without a long hunt.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-116-1",
+    "placeId": "curated-116",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-116-2",
+    "placeId": "curated-116",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-117-1",
+    "placeId": "curated-117",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-117-2",
+    "placeId": "curated-117",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-121-1",
+    "placeId": "curated-121",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-121-2",
+    "placeId": "curated-121",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-123-1",
+    "placeId": "curated-123",
+    "author": "Hannah K.",
+    "body": "Call ahead for raw milk days. Bottling and pickup windows are easy to miss.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-123-2",
+    "placeId": "curated-123",
+    "author": "Owen T.",
+    "body": "Bring a cooler. The farm shop is the reliable stop; retail drops can sell out.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-127-1",
+    "placeId": "curated-127",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-127-2",
+    "placeId": "curated-127",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-130-1",
+    "placeId": "curated-130",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-130-2",
+    "placeId": "curated-130",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-131-1",
+    "placeId": "curated-131",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-131-2",
+    "placeId": "curated-131",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-132-1",
+    "placeId": "curated-132",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-132-2",
+    "placeId": "curated-132",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-137-1",
+    "placeId": "curated-137",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-137-2",
+    "placeId": "curated-137",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-139-1",
+    "placeId": "curated-139",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-139-2",
+    "placeId": "curated-139",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-140-1",
+    "placeId": "curated-140",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-140-2",
+    "placeId": "curated-140",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-141-1",
+    "placeId": "curated-141",
+    "author": "Maya R.",
+    "body": "Ask what the fryer is filled with before you order anything crisp. The grill can be butter while the fryer is not.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-141-2",
+    "placeId": "curated-141",
+    "author": "Jonah P.",
+    "body": "I ordered the simplest plate and asked them to cook it in butter. Staff knew exactly what I meant.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-147-1",
+    "placeId": "curated-147",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-147-2",
+    "placeId": "curated-147",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-152-1",
+    "placeId": "curated-152",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-152-2",
+    "placeId": "curated-152",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-155-1",
+    "placeId": "curated-155",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-155-2",
+    "placeId": "curated-155",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-157-1",
+    "placeId": "curated-157",
+    "author": "Priya S.",
+    "body": "Go early for the best produce and to talk with the farmers before the rush.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-157-2",
+    "placeId": "curated-157",
+    "author": "Ben L.",
+    "body": "Saturday is the fullest day. Bring cash for the smaller stalls.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-163-1",
+    "placeId": "curated-163",
+    "author": "Leah M.",
+    "body": "Good stop if you want a cleaner plate. I still asked about the dressing oil.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-163-2",
+    "placeId": "curated-163",
+    "author": "Chris D.",
+    "body": "Seasonal menu, and the staff were happy to talk through ingredients.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  },
+  {
+    "id": "seed-curated-172-1",
+    "placeId": "curated-172",
+    "author": "Leah M.",
+    "body": "Good stop if you want a cleaner plate. I still asked about the dressing oil.",
+    "createdAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": "seed-curated-172-2",
+    "placeId": "curated-172",
+    "author": "Chris D.",
+    "body": "Seasonal menu, and the staff were happy to talk through ingredients.",
+    "createdAt": "2026-11-11T15:01:00.000Z"
+  }
+]

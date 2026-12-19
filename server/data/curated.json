@@ -1,0 +1,4093 @@
+[
+  {
+    "id": "curated-001",
+    "name": "4 Charles Prime Rib",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "4 Charles St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Reported beef tallow basting",
+      "Dry-aged steaks"
+    ],
+    "website": "https://www.4charlesprimerib.com",
+    "featured": true,
+    "notes": "Community-reported seed-oil-free kitchen. Confirm current fats before you order.",
+    "lat": 40.7351585,
+    "lon": -74.0006431,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Reported beef tallow basting, Dry-aged steaks). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-002",
+    "name": "Hawksmoor NYC",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "109 E 22nd St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Beef dripping chips",
+      "Butter-finished sauces"
+    ],
+    "website": "https://thehawksmoor.com",
+    "featured": true,
+    "notes": "Publicly known for tallow fries. Confirm fryer oil on the day.",
+    "lat": 40.7393841,
+    "lon": -73.9862985,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef dripping chips, Butter-finished sauces). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-003",
+    "name": "Hearth",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "403 E 12th St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Tallow, lard, ghee, and butter reported",
+      "Farm-to-table cooking"
+    ],
+    "website": "https://www.restauranthearth.com",
+    "featured": true,
+    "lat": 40.7299792,
+    "lon": -73.9832142,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, lard, ghee, and butter reported, Farm-to-table cooking). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-004",
+    "name": "Springbone Kitchen",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "90 W 3rd St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Bone broth bowls",
+      "Butter and olive oil reported"
+    ],
+    "website": "https://springbone.com",
+    "featured": true,
+    "lat": 40.7298843,
+    "lon": -73.9992546,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Bone broth bowls, Butter and olive oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-005",
+    "name": "Springbone Kitchen Williamsburg",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "277 Bedford Ave, Brooklyn, NY",
+    "city": "Brooklyn",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Butter and olive oil reported",
+      "Bone broth"
+    ],
+    "website": "https://springbone.com",
+    "lat": 40.7142331,
+    "lon": -73.9613388,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Butter and olive oil reported, Bone broth). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-006",
+    "name": "Au Cheval New York",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "33 Cortlandt Alley, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Beef tallow fryer reported",
+      "Burgers and diner plates"
+    ],
+    "website": "https://auchevaldiner.com",
+    "lat": 40.7180421,
+    "lon": -74.0019638,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow fryer reported, Burgers and diner plates). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-007",
+    "name": "Supper",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "156 E 2nd St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Grass-fed butter and olive oil reported"
+    ],
+    "website": "https://supperrestaurant.com",
+    "lat": 40.7228995,
+    "lon": -73.9852816,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Grass-fed butter and olive oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-008",
+    "name": "COTE Korean Steakhouse",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "16 W 22nd St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Tallow on the grill reported",
+      "Ask about fried sides"
+    ],
+    "website": "https://www.cotekoreansteakhouse.com",
+    "lat": 40.7410462,
+    "lon": -73.9914203,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow on the grill reported, Ask about fried sides). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-009",
+    "name": "Pure Plate",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "218 Lafayette St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Tallow, ghee, butter, olive, and avocado oil reported"
+    ],
+    "website": "https://pureplate.com",
+    "lat": 40.7220047,
+    "lon": -73.9978126,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, ghee, butter, olive, and avocado oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-010",
+    "name": "Locanut",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "361 W 17th St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Ghee and butter reported"
+    ],
+    "lat": 40.7424,
+    "lon": -74.0018,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Ghee and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-011",
+    "name": "Pubkey",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "85 Washington Pl, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Beef tallow reported"
+    ],
+    "lat": 40.732185,
+    "lon": -74.0000205,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-012",
+    "name": "Union Square Greenmarket",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Union Square, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Producer-only market",
+      "Up to 140 regional farmers"
+    ],
+    "marketDays": "Mon, Wed, Fri, Sat",
+    "website": "https://www.grownyc.org/greenmarket",
+    "featured": true,
+    "lat": 40.7360717,
+    "lon": -73.9901888,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Mon, Wed, Fri, Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-013",
+    "name": "Park Slope Food Coop",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "782 Union St, Brooklyn, NY",
+    "city": "Brooklyn",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Member-owned co-op since 1973",
+      "Organic and local groceries"
+    ],
+    "website": "https://www.foodcoop.com",
+    "featured": true,
+    "lat": 40.6747295,
+    "lon": -73.976815,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Member-owned co-op since 1973, Organic and local groceries)."
+  },
+  {
+    "id": "curated-014",
+    "name": "Integral Yoga Natural Foods",
+    "categories": [
+      "organic_grocery",
+      "organic"
+    ],
+    "address": "229 W 13th St, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Vegetarian natural grocer",
+      "Juice bar"
+    ],
+    "website": "https://www.integralyoganaturalfoods.com",
+    "lat": 40.7383662,
+    "lon": -74.0011426,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Vegetarian natural grocer, Juice bar). Ask which oils the kitchen is using that day. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Vegetarian natural grocer, Juice bar)."
+  },
+  {
+    "id": "curated-015",
+    "name": "LifeThyme Natural Market",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "410 6th Ave, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Independent natural market",
+      "Organic produce and bulk"
+    ],
+    "lat": 40.7365,
+    "lon": -73.9967,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent natural market, Organic produce and bulk)."
+  },
+  {
+    "id": "curated-016",
+    "name": "R\u00e9publique",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "624 S La Brea Ave, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Beef tallow reported",
+      "Bakery and French bistro"
+    ],
+    "website": "https://republiquela.com",
+    "featured": true,
+    "lat": 34.0641583,
+    "lon": -118.343766,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow reported, Bakery and French bistro). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-017",
+    "name": "Petit Trois",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "718 N Highland Ave, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Butter-forward French cooking",
+      "Tallow reported"
+    ],
+    "website": "https://www.petittrois.com",
+    "lat": 34.0836,
+    "lon": -118.3388,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Butter-forward French cooking, Tallow reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-018",
+    "name": "The Oinkster",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "2005 Colorado Blvd, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Beef tallow fries reported"
+    ],
+    "website": "https://www.theoinkster.com",
+    "featured": true,
+    "lat": 34.1395457,
+    "lon": -118.2105236,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow fries reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-019",
+    "name": "Foxhall Steakhouse",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "8450 W 3rd St, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Tallow, butter, and olive oil reported"
+    ],
+    "website": "https://www.foxhallla.com",
+    "lat": 34.0732164,
+    "lon": -118.3757428,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, butter, and olive oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-020",
+    "name": "Talo Organic",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "Venice, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Beef tallow reported",
+      "Organic ingredients"
+    ],
+    "lat": 33.995044,
+    "lon": -118.4668875,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow reported, Organic ingredients). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-021",
+    "name": "Sage Regenerative Kitchen",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "Echo Park, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Tallow, butter, olive, and coconut oil reported"
+    ],
+    "lat": 34.0779819,
+    "lon": -118.2567824,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, butter, olive, and coconut oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-022",
+    "name": "Erewhon Beverly Boulevard",
+    "categories": [
+      "organic_grocery",
+      "organic"
+    ],
+    "address": "7660 Beverly Blvd, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Certified organic grocer",
+      "Tonic bar and cafe"
+    ],
+    "website": "https://erewhon.com",
+    "featured": true,
+    "lat": 34.0759295,
+    "lon": -118.3565176,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Certified organic grocer, Tonic bar and cafe). Ask which oils the kitchen is using that day. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Certified organic grocer, Tonic bar and cafe)."
+  },
+  {
+    "id": "curated-023",
+    "name": "Coopportunity",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1525 Broadway, Santa Monica, CA",
+    "city": "Santa Monica",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Community natural foods market"
+    ],
+    "website": "https://www.coopportunity.com",
+    "lat": 34.0243189,
+    "lon": -118.4827547,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community natural foods market)."
+  },
+  {
+    "id": "curated-024",
+    "name": "Santa Monica Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Arizona Ave & 2nd St, Santa Monica, CA",
+    "city": "Santa Monica",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Year-round certified market",
+      "Organic produce"
+    ],
+    "marketDays": "Wed and Sat",
+    "website": "https://www.smgov.net/portals/farmersmarket",
+    "featured": true,
+    "lat": 34.0168133,
+    "lon": -118.4979153,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Wed and Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-025",
+    "name": "Hollywood Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Ivar Ave & Selma Ave, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Sunday open-air market"
+    ],
+    "marketDays": "Sunday",
+    "website": "https://www.seela.org/farmers-markets",
+    "lat": 34.1016,
+    "lon": -118.3338,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Sunday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-026",
+    "name": "Rainbow Grocery Cooperative",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1745 Folsom St, San Francisco, CA",
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Worker-owned since 1975",
+      "Bulk organic and local goods"
+    ],
+    "website": "https://rainbow.coop",
+    "featured": true,
+    "lat": 37.7691367,
+    "lon": -122.4150751,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Worker-owned since 1975, Bulk organic and local goods)."
+  },
+  {
+    "id": "curated-027",
+    "name": "Bi-Rite Market",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "3639 18th St, San Francisco, CA",
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "California farm sourcing",
+      "Specialty grocer"
+    ],
+    "website": "https://biritemarket.com",
+    "featured": true,
+    "lat": 37.7614011,
+    "lon": -122.4247039,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (California farm sourcing, Specialty grocer)."
+  },
+  {
+    "id": "curated-028",
+    "name": "Ferry Plaza Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1 Ferry Building, San Francisco, CA",
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Waterfront producer market"
+    ],
+    "marketDays": "Tue, Thu, Sat",
+    "website": "https://foodwise.org/farmers-markets",
+    "featured": true,
+    "lat": 37.7955487,
+    "lon": -122.3934746,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue, Thu, Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-029",
+    "name": "Other Avenues Food Store",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "3930 Judah St, San Francisco, CA",
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Worker co-op",
+      "Organic bulk and produce"
+    ],
+    "website": "https://otheravenues.coop",
+    "lat": 37.7607052,
+    "lon": -122.5043548,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Worker co-op, Organic bulk and produce)."
+  },
+  {
+    "id": "curated-030",
+    "name": "Berkeley Bowl",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "2020 Oregon St, Berkeley, CA",
+    "city": "Berkeley",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Independent produce market",
+      "Deep organic selection"
+    ],
+    "website": "https://www.berkeleybowl.com",
+    "featured": true,
+    "lat": 37.8569564,
+    "lon": -122.2672508,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent produce market, Deep organic selection)."
+  },
+  {
+    "id": "curated-031",
+    "name": "Monterey Market",
+    "categories": [
+      "organic_grocery",
+      "farmers_market"
+    ],
+    "address": "1550 Hopkins St, Berkeley, CA",
+    "city": "Berkeley",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Family produce market",
+      "Organic and local fruit"
+    ],
+    "website": "https://www.montereymarket.com",
+    "lat": 37.8811339,
+    "lon": -122.2822434,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists the posted market days, with producers selling what they grow, raise, or bake. Stall mix changes by season. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Family produce market, Organic and local fruit)."
+  },
+  {
+    "id": "curated-032",
+    "name": "Raw Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Fresno, CA",
+    "city": "Fresno",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "RAWMI-listed raw dairy",
+      "Raw milk and raw cheese"
+    ],
+    "website": "https://rawfarmusa.com",
+    "featured": true,
+    "notes": "Confirm retail availability and California raw dairy rules before visiting.",
+    "lat": 36.7394421,
+    "lon": -119.78483,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (RAWMI-listed raw dairy, Raw milk and raw cheese). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-033",
+    "name": "Dai Due",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "2406 Manor Rd, Austin, TX",
+    "city": "Austin",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Owner-stated 100% seed-oil-free",
+      "Tallow frying, butter, and animal fats"
+    ],
+    "website": "https://www.daidue.com",
+    "featured": true,
+    "lat": 30.2848698,
+    "lon": -97.7167839,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Owner-stated 100% seed-oil-free, Tallow frying, butter, and animal fats). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-034",
+    "name": "SFC Farmers Market Downtown",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "422 Guadalupe St, Austin, TX",
+    "city": "Austin",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Republic Square market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://sfcfarmersmarket.org",
+    "featured": true,
+    "lat": 30.2681425,
+    "lon": -97.7475183,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-035",
+    "name": "Wheatsville Food Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "3101 Guadalupe St, Austin, TX",
+    "city": "Austin",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Community-owned grocer",
+      "Local and organic"
+    ],
+    "website": "https://wheatsville.coop",
+    "lat": 30.2976328,
+    "lon": -97.7410501,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community-owned grocer, Local and organic)."
+  },
+  {
+    "id": "curated-036",
+    "name": "Barton Creek Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "2901 S Capital of Texas Hwy, Austin, TX",
+    "city": "Austin",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Year-round Saturday market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://bartoncreekfarmersmarket.org",
+    "lat": 30.257812,
+    "lon": -97.8081502,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-037",
+    "name": "Pike Place Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "85 Pike St, Seattle, WA",
+    "city": "Seattle",
+    "region": "WA",
+    "country": "United States",
+    "highlights": [
+      "Public market since 1907",
+      "Farm tables and fish"
+    ],
+    "marketDays": "Daily",
+    "website": "https://www.pikeplacemarket.org",
+    "featured": true,
+    "lat": 47.6089417,
+    "lon": -122.3421848,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-038",
+    "name": "PCC Community Markets Ravenna",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "6504 20th Ave NE, Seattle, WA",
+    "city": "Seattle",
+    "region": "WA",
+    "country": "United States",
+    "highlights": [
+      "Consumer-owned co-op",
+      "Organic grocery"
+    ],
+    "website": "https://www.pccmarkets.com",
+    "lat": 47.6758864,
+    "lon": -122.3063181,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Consumer-owned co-op, Organic grocery)."
+  },
+  {
+    "id": "curated-039",
+    "name": "Central Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1600 E Madison St, Seattle, WA",
+    "city": "Seattle",
+    "region": "WA",
+    "country": "United States",
+    "highlights": [
+      "Neighborhood food co-op"
+    ],
+    "website": "https://centralcoop.coop",
+    "lat": 47.6153947,
+    "lon": -122.3112294,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Neighborhood food co-op)."
+  },
+  {
+    "id": "curated-040",
+    "name": "Ballard Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Ballard Ave NW, Seattle, WA",
+    "city": "Seattle",
+    "region": "WA",
+    "country": "United States",
+    "highlights": [
+      "Sunday neighborhood market"
+    ],
+    "marketDays": "Sunday",
+    "website": "https://www.seattlefarmersmarkets.org",
+    "lat": 47.6670468,
+    "lon": -122.3839793,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Sunday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-041",
+    "name": "Portland Farmers Market at PSU",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "SW Park Ave & Montgomery St, Portland, OR",
+    "city": "Portland",
+    "region": "OR",
+    "country": "United States",
+    "highlights": [
+      "Large Saturday market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.portlandfarmersmarket.org",
+    "featured": true,
+    "lat": 45.5202471,
+    "lon": -122.674194,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-042",
+    "name": "People's Food Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "3029 SE 21st Ave, Portland, OR",
+    "city": "Portland",
+    "region": "OR",
+    "country": "United States",
+    "highlights": [
+      "Community-owned grocer"
+    ],
+    "website": "https://www.peoples.coop",
+    "lat": 45.500851,
+    "lon": -122.6449169,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community-owned grocer)."
+  },
+  {
+    "id": "curated-043",
+    "name": "Cast Iron Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "McMinnville, OR",
+    "city": "McMinnville",
+    "region": "OR",
+    "country": "United States",
+    "highlights": [
+      "RAWMI-listed farm store",
+      "Raw dairy"
+    ],
+    "lat": 45.2100367,
+    "lon": -123.194463,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (RAWMI-listed farm store, Raw dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-044",
+    "name": "Westerlook Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Carlton, OR",
+    "city": "Carlton",
+    "region": "OR",
+    "country": "United States",
+    "highlights": [
+      "Farm store and herd share",
+      "Raw dairy"
+    ],
+    "lat": 45.2942822,
+    "lon": -123.176494,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Farm store and herd share, Raw dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-045",
+    "name": "Art's Drive In",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "1333 W North Ave, Chicago, IL",
+    "city": "Chicago",
+    "region": "IL",
+    "country": "United States",
+    "highlights": [
+      "Tallow, butter, ghee, and olive oil reported"
+    ],
+    "featured": true,
+    "lat": 41.9104984,
+    "lon": -87.6616849,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, butter, ghee, and olive oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-046",
+    "name": "True Food Kitchen Chicago",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "1 W Erie St, Chicago, IL",
+    "city": "Chicago",
+    "region": "IL",
+    "country": "United States",
+    "highlights": [
+      "Olive and avocado oil reported"
+    ],
+    "website": "https://www.truefoodkitchen.com",
+    "lat": 41.8939272,
+    "lon": -87.6285371,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Olive and avocado oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-047",
+    "name": "Green City Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1817 N Clark St, Chicago, IL",
+    "city": "Chicago",
+    "region": "IL",
+    "country": "United States",
+    "highlights": [
+      "Lincoln Park producer market"
+    ],
+    "marketDays": "Wed and Sat in season",
+    "website": "https://www.greencitymarket.org",
+    "featured": true,
+    "lat": 41.9146449,
+    "lon": -87.6336389,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Wed and Sat in season, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-048",
+    "name": "Dill Pickle Food Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "2746 N Milwaukee Ave, Chicago, IL",
+    "city": "Chicago",
+    "region": "IL",
+    "country": "United States",
+    "highlights": [
+      "Logan Square co-op"
+    ],
+    "website": "https://www.dillpickle.coop",
+    "lat": 41.9310621,
+    "lon": -87.7109522,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Logan Square co-op)."
+  },
+  {
+    "id": "curated-049",
+    "name": "Herban Market",
+    "categories": [
+      "seed_oil_free",
+      "organic",
+      "organic_grocery"
+    ],
+    "address": "Franklin, TN",
+    "city": "Franklin",
+    "region": "TN",
+    "country": "United States",
+    "highlights": [
+      "Publicly states seed-oil-free cooking",
+      "Pastured meats and market"
+    ],
+    "featured": true,
+    "lat": 35.9709583,
+    "lon": -86.8358902,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Publicly states seed-oil-free cooking, Pastured meats and market). Confirm the fryer, dressings, and sauces with staff, because suppliers change. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer."
+  },
+  {
+    "id": "curated-050",
+    "name": "Nashville Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "900 Rosa L Parks Blvd, Nashville, TN",
+    "city": "Nashville",
+    "region": "TN",
+    "country": "United States",
+    "highlights": [
+      "Year-round market house"
+    ],
+    "marketDays": "Daily",
+    "website": "https://www.nashvillefarmersmarket.org",
+    "featured": true,
+    "lat": 36.1702346,
+    "lon": -86.7886733,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-051",
+    "name": "Bells Bend Farms",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Nashville, TN",
+    "city": "Nashville",
+    "region": "TN",
+    "country": "United States",
+    "highlights": [
+      "RAWMI-listed herd share",
+      "Raw dairy"
+    ],
+    "lat": 36.1538121,
+    "lon": -86.928271,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (RAWMI-listed herd share, Raw dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-052",
+    "name": "Reading Terminal Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1136 Arch St, Philadelphia, PA",
+    "city": "Philadelphia",
+    "region": "PA",
+    "country": "United States",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Daily",
+    "website": "https://readingterminalmarket.org",
+    "featured": true,
+    "lat": 39.9537281,
+    "lon": -75.1592392,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-053",
+    "name": "Weavers Way Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "559 Carpenter Ln, Philadelphia, PA",
+    "city": "Philadelphia",
+    "region": "PA",
+    "country": "United States",
+    "highlights": [
+      "Mt. Airy food co-op"
+    ],
+    "website": "https://weaversway.coop",
+    "lat": 40.0465475,
+    "lon": -75.19601,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Mt. Airy food co-op)."
+  },
+  {
+    "id": "curated-054",
+    "name": "Klein Farms",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Easton, PA",
+    "city": "Easton",
+    "region": "PA",
+    "country": "United States",
+    "highlights": [
+      "On-farm dairy store",
+      "Raw milk, cheese, and yogurt"
+    ],
+    "website": "https://www.kleinfarms.com",
+    "featured": true,
+    "lat": 40.7414881,
+    "lon": -75.2429201,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (On-farm dairy store, Raw milk, cheese, and yogurt). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-055",
+    "name": "The Family Cow",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Chambersburg, PA",
+    "city": "Chambersburg",
+    "region": "PA",
+    "country": "United States",
+    "highlights": [
+      "RAWMI-listed farm store",
+      "Raw milk and dairy"
+    ],
+    "website": "https://www.thefamilycow.com",
+    "lat": 39.9272294,
+    "lon": -77.6537017,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (RAWMI-listed farm store, Raw milk and dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-056",
+    "name": "Lancaster Central Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "23 N Market St, Lancaster, PA",
+    "city": "Lancaster",
+    "region": "PA",
+    "country": "United States",
+    "highlights": [
+      "Oldest continuously operating farmers market in the US"
+    ],
+    "marketDays": "Tue, Fri, Sat",
+    "website": "https://www.centralmarketlancaster.com",
+    "featured": true,
+    "lat": 40.0382651,
+    "lon": -76.3064831,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue, Fri, Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-057",
+    "name": "Cook Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Hadley, MA",
+    "city": "Hadley",
+    "region": "MA",
+    "country": "United States",
+    "highlights": [
+      "Jersey raw milk bottled on farm",
+      "Farm store"
+    ],
+    "featured": true,
+    "lat": 42.3289964,
+    "lon": -72.549902,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Jersey raw milk bottled on farm, Farm store). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-058",
+    "name": "Boston Public Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "100 Hanover St, Boston, MA",
+    "city": "Boston",
+    "region": "MA",
+    "country": "United States",
+    "highlights": [
+      "Indoor market of New England producers"
+    ],
+    "marketDays": "Daily",
+    "website": "https://bostonpublicmarket.org",
+    "lat": 42.3621228,
+    "lon": -71.0575399,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-059",
+    "name": "Copley Square Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Copley Square, Boston, MA",
+    "city": "Boston",
+    "region": "MA",
+    "country": "United States",
+    "highlights": [
+      "Seasonal producer market"
+    ],
+    "marketDays": "Tue and Fri in season",
+    "lat": 42.3499845,
+    "lon": -71.0765438,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue and Fri in season, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-060",
+    "name": "Prigel Family Creamery",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Glen Arm, MD",
+    "city": "Glen Arm",
+    "region": "MD",
+    "country": "United States",
+    "highlights": [
+      "Grass-fed Jersey dairy",
+      "Farm store"
+    ],
+    "lat": 39.4718261,
+    "lon": -76.5077242,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Grass-fed Jersey dairy, Farm store). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-061",
+    "name": "Eastern Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "225 7th St SE, Washington, DC",
+    "city": "Washington",
+    "region": "DC",
+    "country": "United States",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Tue\u2013Sun",
+    "website": "https://www.easternmarket-dc.org",
+    "featured": true,
+    "lat": 38.8865874,
+    "lon": -76.9964703,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-062",
+    "name": "Yes! Organic Market Capitol Hill",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "410 8th St SE, Washington, DC",
+    "city": "Washington",
+    "region": "DC",
+    "country": "United States",
+    "highlights": [
+      "Neighborhood organic grocer"
+    ],
+    "website": "https://yesorganicmarket.com",
+    "lat": 38.8833774,
+    "lon": -76.9947514,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Neighborhood organic grocer)."
+  },
+  {
+    "id": "curated-063",
+    "name": "MOM's Organic Market Rockville",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "700 Hungerford Dr, Rockville, MD",
+    "city": "Rockville",
+    "region": "MD",
+    "country": "United States",
+    "highlights": [
+      "Organic grocery chain born in the Mid-Atlantic"
+    ],
+    "website": "https://www.momsorganicmarket.com",
+    "lat": 39.0930746,
+    "lon": -77.1536244,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic grocery chain born in the Mid-Atlantic)."
+  },
+  {
+    "id": "curated-064",
+    "name": "Churchtown Dairy",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Hudson, NY",
+    "city": "Hudson",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "RAWMI-listed farm store",
+      "Raw dairy"
+    ],
+    "lat": 42.2540699,
+    "lon": -73.7977798,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (RAWMI-listed farm store, Raw dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-065",
+    "name": "Consider Bardwell Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "West Pawlet, VT",
+    "city": "West Pawlet",
+    "region": "VT",
+    "country": "United States",
+    "highlights": [
+      "Farmstead raw-milk cheeses"
+    ],
+    "featured": true,
+    "lat": 43.356893,
+    "lon": -73.2496678,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Farmstead raw-milk cheeses). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-066",
+    "name": "Jasper Hill Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Greensboro, VT",
+    "city": "Greensboro",
+    "region": "VT",
+    "country": "United States",
+    "highlights": [
+      "Raw-milk farmstead cheese"
+    ],
+    "website": "https://www.jasperhillfarm.com",
+    "lat": 44.5766755,
+    "lon": -72.3030751,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw-milk farmstead cheese). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-067",
+    "name": "City Market Onion River Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "82 S Winooski Ave, Burlington, VT",
+    "city": "Burlington",
+    "region": "VT",
+    "country": "United States",
+    "highlights": [
+      "Community co-op"
+    ],
+    "website": "https://www.citymarket.coop",
+    "lat": 44.478147,
+    "lon": -73.2107792,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community co-op)."
+  },
+  {
+    "id": "curated-068",
+    "name": "Hunger Mountain Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "623 Stone Cutters Way, Montpelier, VT",
+    "city": "Montpelier",
+    "region": "VT",
+    "country": "United States",
+    "highlights": [
+      "Community-owned grocer"
+    ],
+    "website": "https://www.hungermountain.coop",
+    "lat": 44.2530666,
+    "lon": -72.571607,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community-owned grocer)."
+  },
+  {
+    "id": "curated-069",
+    "name": "Wedge Community Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "2105 Lyndale Ave S, Minneapolis, MN",
+    "city": "Minneapolis",
+    "region": "MN",
+    "country": "United States",
+    "highlights": [
+      "One of the largest US food co-ops"
+    ],
+    "website": "https://www.wedge.coop",
+    "featured": true,
+    "lat": 44.9613539,
+    "lon": -93.2875983,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (One of the largest US food co-ops)."
+  },
+  {
+    "id": "curated-070",
+    "name": "Minneapolis Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "312 E Lyndale Ave N, Minneapolis, MN",
+    "city": "Minneapolis",
+    "region": "MN",
+    "country": "United States",
+    "highlights": [
+      "Open-air municipal market"
+    ],
+    "marketDays": "Daily in season",
+    "website": "https://www.mplsfarmersmarket.com",
+    "lat": 44.9814114,
+    "lon": -93.2860629,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily in season, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-071",
+    "name": "Dane County Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Capitol Square, Madison, WI",
+    "city": "Madison",
+    "region": "WI",
+    "country": "United States",
+    "highlights": [
+      "Capitol square market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://dcfm.org",
+    "featured": true,
+    "lat": 43.0746977,
+    "lon": -89.3841767,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-072",
+    "name": "Willy Street Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1221 Williamson St, Madison, WI",
+    "city": "Madison",
+    "region": "WI",
+    "country": "United States",
+    "highlights": [
+      "Neighborhood co-op"
+    ],
+    "website": "https://www.willystreet.coop",
+    "lat": 43.0835363,
+    "lon": -89.3627529,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Neighborhood co-op)."
+  },
+  {
+    "id": "curated-073",
+    "name": "Findlay Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1801 Race St, Cincinnati, OH",
+    "city": "Cincinnati",
+    "region": "OH",
+    "country": "United States",
+    "highlights": [
+      "Ohio's oldest continuously operated public market"
+    ],
+    "marketDays": "Tue\u2013Sun",
+    "website": "https://www.findlaymarket.org",
+    "lat": 39.1153664,
+    "lon": -84.5189811,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-074",
+    "name": "West Side Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1979 W 25th St, Cleveland, OH",
+    "city": "Cleveland",
+    "region": "OH",
+    "country": "United States",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Mon, Wed, Fri, Sat",
+    "website": "https://westsidemarket.org",
+    "lat": 41.4846588,
+    "lon": -81.7029998,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Mon, Wed, Fri, Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-075",
+    "name": "Eastern Market Detroit",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "2934 Russell St, Detroit, MI",
+    "city": "Detroit",
+    "region": "MI",
+    "country": "United States",
+    "highlights": [
+      "Historic wholesale and Saturday market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.easternmarket.org",
+    "featured": true,
+    "lat": 42.3490443,
+    "lon": -83.0418753,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-076",
+    "name": "Outpost Natural Foods",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "100 E Capitol Dr, Milwaukee, WI",
+    "city": "Milwaukee",
+    "region": "WI",
+    "country": "United States",
+    "highlights": [
+      "Consumer co-op"
+    ],
+    "website": "https://www.outpost.coop",
+    "lat": 43.0897699,
+    "lon": -87.9098995,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Consumer co-op)."
+  },
+  {
+    "id": "curated-077",
+    "name": "Dallas Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "920 S Harwood St, Dallas, TX",
+    "city": "Dallas",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Shed market and growers"
+    ],
+    "marketDays": "Daily",
+    "website": "https://dallasfarmersmarket.org",
+    "lat": 32.7776622,
+    "lon": -96.7896426,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-078",
+    "name": "Urban Harvest Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "2752 Buffalo Speedway, Houston, TX",
+    "city": "Houston",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Saturday producer market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.urbanharvest.org",
+    "lat": 29.7411865,
+    "lon": -95.4303696,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-079",
+    "name": "Truth BBQ",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "110 S Heights Blvd, Houston, TX",
+    "city": "Houston",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Community-reported traditional fats",
+      "Confirm fryer and sides"
+    ],
+    "website": "https://www.truthbbq.com",
+    "lat": 29.7690291,
+    "lon": -95.3976625,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Community-reported traditional fats, Confirm fryer and sides). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-080",
+    "name": "Pura Vida Miami Beach",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "110 Washington Ave, Miami Beach, FL",
+    "city": "Miami Beach",
+    "region": "FL",
+    "country": "United States",
+    "highlights": [
+      "Butter and coconut oil reported"
+    ],
+    "website": "https://www.puravidamiami.com",
+    "lat": 25.7702284,
+    "lon": -80.1353078,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Butter and coconut oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-081",
+    "name": "Niu Kitchen",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "134 NE 2nd Ave, Miami, FL",
+    "city": "Miami",
+    "region": "FL",
+    "country": "United States",
+    "highlights": [
+      "Olive oil and butter reported"
+    ],
+    "website": "https://www.niukitchen.com",
+    "lat": 25.7755876,
+    "lon": -80.1904151,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Olive oil and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-082",
+    "name": "Coconut Grove Organic Farmers Market",
+    "categories": [
+      "farmers_market",
+      "organic"
+    ],
+    "address": "Grand Ave, Miami, FL",
+    "city": "Miami",
+    "region": "FL",
+    "country": "United States",
+    "highlights": [
+      "Organic Saturday market"
+    ],
+    "marketDays": "Saturday",
+    "lat": 25.7277906,
+    "lon": -80.2493231,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic Saturday market). Ask which oils the kitchen is using that day. How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-083",
+    "name": "Boulder Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "13th St, Boulder, CO",
+    "city": "Boulder",
+    "region": "CO",
+    "country": "United States",
+    "highlights": [
+      "Civic park market"
+    ],
+    "marketDays": "Wed and Sat in season",
+    "website": "https://www.boulderfarmers.org",
+    "featured": true,
+    "lat": 40.0151491,
+    "lon": -105.2776903,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Wed and Sat in season, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-084",
+    "name": "Alfalfa's Market",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1651 Broadway, Boulder, CO",
+    "city": "Boulder",
+    "region": "CO",
+    "country": "United States",
+    "highlights": [
+      "Independent natural grocer"
+    ],
+    "website": "https://alfalfas.com",
+    "lat": 40.0136933,
+    "lon": -105.2792894,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent natural grocer)."
+  },
+  {
+    "id": "curated-085",
+    "name": "Western Daughters Butcher Shoppe",
+    "categories": [
+      "seed_oil_free",
+      "organic_grocery"
+    ],
+    "address": "4476 W 29th Ave, Denver, CO",
+    "city": "Denver",
+    "region": "CO",
+    "country": "United States",
+    "highlights": [
+      "Regenerative meats",
+      "Kitchen uses traditional fats \u2014 confirm"
+    ],
+    "lat": 39.7637544,
+    "lon": -105.0110818,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Regenerative meats, Kitchen uses traditional fats \u2014 confirm). Confirm the fryer, dressings, and sauces with staff, because suppliers change. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer."
+  },
+  {
+    "id": "curated-086",
+    "name": "Santa Fe Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1607 Paseo de Peralta, Santa Fe, NM",
+    "city": "Santa Fe",
+    "region": "NM",
+    "country": "United States",
+    "highlights": [
+      "Railyard market"
+    ],
+    "marketDays": "Tue and Sat",
+    "website": "https://santafefarmersmarket.com",
+    "lat": 35.6821198,
+    "lon": -105.9491611,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue and Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-087",
+    "name": "Little Italy Mercato",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Date St & India St, San Diego, CA",
+    "city": "San Diego",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Saturday neighborhood market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.littleitalymercato.com",
+    "lat": 32.7157062,
+    "lon": -117.1638284,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-088",
+    "name": "Jimbo's Naturally",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "12853 El Camino Real, San Diego, CA",
+    "city": "San Diego",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Family organic grocer"
+    ],
+    "website": "https://jimbos.com",
+    "lat": 32.950921,
+    "lon": -117.2329399,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Family organic grocer)."
+  },
+  {
+    "id": "curated-089",
+    "name": "Sacramento Natural Foods Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "1900 Alhambra Blvd, Sacramento, CA",
+    "city": "Sacramento",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Community co-op"
+    ],
+    "website": "https://www.sacfoodcoop.com",
+    "lat": 38.5628302,
+    "lon": -121.4701068,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community co-op)."
+  },
+  {
+    "id": "curated-090",
+    "name": "Davis Food Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "620 G St, Davis, CA",
+    "city": "Davis",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Community-owned grocer"
+    ],
+    "website": "https://www.davisfood.coop",
+    "lat": 38.5495574,
+    "lon": -121.739849,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community-owned grocer)."
+  },
+  {
+    "id": "curated-091",
+    "name": "French Broad Food Co-op",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "90 Biltmore Ave, Asheville, NC",
+    "city": "Asheville",
+    "region": "NC",
+    "country": "United States",
+    "highlights": [
+      "Downtown co-op"
+    ],
+    "website": "https://frenchbroadfood.coop",
+    "lat": 35.5917352,
+    "lon": -82.5504946,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Downtown co-op)."
+  },
+  {
+    "id": "curated-092",
+    "name": "North Asheville Tailgate Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "3300 University Heights, Asheville, NC",
+    "city": "Asheville",
+    "region": "NC",
+    "country": "United States",
+    "highlights": [
+      "Saturday tailgate"
+    ],
+    "marketDays": "Saturday",
+    "lat": 35.6163607,
+    "lon": -82.5647321,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-093",
+    "name": "Weaver Street Market",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "101 E Weaver St, Carrboro, NC",
+    "city": "Carrboro",
+    "region": "NC",
+    "country": "United States",
+    "highlights": [
+      "Community-owned market"
+    ],
+    "website": "https://www.weaverstreetmarket.coop",
+    "lat": 35.9111483,
+    "lon": -79.0713645,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community-owned market)."
+  },
+  {
+    "id": "curated-094",
+    "name": "Durham Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "501 Foster St, Durham, NC",
+    "city": "Durham",
+    "region": "NC",
+    "country": "United States",
+    "highlights": [
+      "Saturday producer market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://durhamfarmersmarket.com",
+    "lat": 36.000744,
+    "lon": -78.9018663,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-095",
+    "name": "Sevananda Natural Foods Market",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "467 Moreland Ave NE, Atlanta, GA",
+    "city": "Atlanta",
+    "region": "GA",
+    "country": "United States",
+    "highlights": [
+      "Community natural foods market"
+    ],
+    "website": "https://sevananda.coop",
+    "lat": 33.7670328,
+    "lon": -84.3485013,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community natural foods market)."
+  },
+  {
+    "id": "curated-096",
+    "name": "Freedom Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Morningside Dr, Atlanta, GA",
+    "city": "Atlanta",
+    "region": "GA",
+    "country": "United States",
+    "highlights": [
+      "Saturday producer market"
+    ],
+    "marketDays": "Saturday",
+    "lat": 33.7938041,
+    "lon": -84.3578817,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-097",
+    "name": "Crescent City Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "700 Magazine St, New Orleans, LA",
+    "city": "New Orleans",
+    "region": "LA",
+    "country": "United States",
+    "highlights": [
+      "Saturday market at the riverfront area"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.crescentcityfarmersmarket.org",
+    "lat": 29.9466053,
+    "lon": -90.0686345,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-098",
+    "name": "Charleston Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Marion Square, Charleston, SC",
+    "city": "Charleston",
+    "region": "SC",
+    "country": "United States",
+    "highlights": [
+      "Seasonal Saturday market"
+    ],
+    "marketDays": "Saturday in season",
+    "lat": 32.7868337,
+    "lon": -79.9356727,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday in season, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-099",
+    "name": "Savannah Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Forsyth Park, Savannah, GA",
+    "city": "Savannah",
+    "region": "GA",
+    "country": "United States",
+    "highlights": [
+      "Saturday park market"
+    ],
+    "marketDays": "Saturday",
+    "lat": 32.0666571,
+    "lon": -81.0965569,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-100",
+    "name": "St. Lawrence Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "93 Front St E, Toronto, ON",
+    "city": "Toronto",
+    "region": "ON",
+    "country": "Canada",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Tue\u2013Sun",
+    "website": "https://www.stlawrencemarket.com",
+    "featured": true,
+    "lat": 43.6487389,
+    "lon": -79.3715745,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-101",
+    "name": "The Big Carrot",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "348 Danforth Ave, Toronto, ON",
+    "city": "Toronto",
+    "region": "ON",
+    "country": "Canada",
+    "highlights": [
+      "Worker co-op natural market"
+    ],
+    "website": "https://thebigcarrot.ca",
+    "featured": true,
+    "lat": 43.6778693,
+    "lon": -79.3529663,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Worker co-op natural market)."
+  },
+  {
+    "id": "curated-102",
+    "name": "Karma Food Co-operative",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "739 Palmerston Ave, Toronto, ON",
+    "city": "Toronto",
+    "region": "ON",
+    "country": "Canada",
+    "highlights": [
+      "Member co-op"
+    ],
+    "website": "https://karmacoop.org",
+    "lat": 43.6681059,
+    "lon": -79.4144806,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Member co-op)."
+  },
+  {
+    "id": "curated-103",
+    "name": "Noah's Natural Foods",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "322 Bloor St W, Toronto, ON",
+    "city": "Toronto",
+    "region": "ON",
+    "country": "Canada",
+    "highlights": [
+      "Independent natural grocer"
+    ],
+    "website": "https://noahsnaturalfoods.ca",
+    "lat": 43.6670264,
+    "lon": -79.4033512,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent natural grocer)."
+  },
+  {
+    "id": "curated-104",
+    "name": "Jean-Talon Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "7070 Henri Julien Ave, Montreal, QC",
+    "city": "Montreal",
+    "region": "QC",
+    "country": "Canada",
+    "highlights": [
+      "Open-air public market"
+    ],
+    "marketDays": "Daily",
+    "website": "https://www.marchespublics-mtl.com",
+    "featured": true,
+    "lat": 45.5359145,
+    "lon": -73.6150625,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-105",
+    "name": "Granville Island Public Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "1689 Johnston St, Vancouver, BC",
+    "city": "Vancouver",
+    "region": "BC",
+    "country": "Canada",
+    "highlights": [
+      "Public market hall"
+    ],
+    "marketDays": "Daily",
+    "website": "https://granvilleisland.com",
+    "featured": true,
+    "lat": 49.2727362,
+    "lon": -123.1352818,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-106",
+    "name": "Choices Markets Kitsilano",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "2627 W 16th Ave, Vancouver, BC",
+    "city": "Vancouver",
+    "region": "BC",
+    "country": "Canada",
+    "highlights": [
+      "Organic and natural grocer"
+    ],
+    "website": "https://www.choicesmarkets.com",
+    "lat": 49.25791,
+    "lon": -123.1656706,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic and natural grocer)."
+  },
+  {
+    "id": "curated-107",
+    "name": "ByWard Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "55 ByWard Market Square, Ottawa, ON",
+    "city": "Ottawa",
+    "region": "ON",
+    "country": "Canada",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Daily",
+    "website": "https://www.byward-market.com",
+    "lat": 45.427615,
+    "lon": -75.6923526,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-108",
+    "name": "Borough Market",
+    "categories": [
+      "farmers_market",
+      "raw_dairy"
+    ],
+    "address": "8 Southwark St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Wholesale and retail food market",
+      "Neal's Yard Dairy raw-milk cheeses"
+    ],
+    "marketDays": "Tue\u2013Sat",
+    "website": "https://boroughmarket.org.uk",
+    "featured": true,
+    "lat": 51.5060858,
+    "lon": -0.0907587,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Wholesale and retail food market, Neal's Yard Dairy raw-milk cheeses). Confirm current stock and local sale rules before you visit. How we know: this market\u2019s public schedule lists Tue\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-109",
+    "name": "Neal's Yard Dairy",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "6 Park St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Raw-milk farmhouse cheeses",
+      "Butter and cream"
+    ],
+    "website": "https://www.nealsyarddairy.co.uk",
+    "featured": true,
+    "lat": 51.5054,
+    "lon": -0.0908,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw-milk farmhouse cheeses, Butter and cream). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-110",
+    "name": "Hawksmoor Seven Dials",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "11 Langley St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Beef tallow chips",
+      "Butter cooking"
+    ],
+    "website": "https://thehawksmoor.com",
+    "featured": true,
+    "lat": 51.5134572,
+    "lon": -0.1257487,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow chips, Butter cooking). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-111",
+    "name": "Flat Iron Covent Garden",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "17-18 Henrietta St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Beef dripping and butter reported"
+    ],
+    "website": "https://flatironsteak.co.uk",
+    "lat": 51.5108067,
+    "lon": -0.1239891,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef dripping and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-112",
+    "name": "Planet Organic Tottenham Court Road",
+    "categories": [
+      "organic_grocery",
+      "organic"
+    ],
+    "address": "42 Tottenham Court Rd, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Certified organic supermarket"
+    ],
+    "website": "https://www.planetorganic.com",
+    "featured": true,
+    "lat": 51.5227818,
+    "lon": -0.136439,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Certified organic supermarket). Ask which oils the kitchen is using that day. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Certified organic supermarket)."
+  },
+  {
+    "id": "curated-113",
+    "name": "Daylesford Organic Pimlico",
+    "categories": [
+      "organic",
+      "organic_grocery"
+    ],
+    "address": "44B Pimlico Rd, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Organic farm shop and cafe"
+    ],
+    "website": "https://www.daylesford.com",
+    "lat": 51.4898414,
+    "lon": -0.1554932,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic farm shop and cafe). Ask which oils the kitchen is using that day. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic farm shop and cafe)."
+  },
+  {
+    "id": "curated-114",
+    "name": "Broadway Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Broadway Market, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Saturday street market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://broadwaymarket.co.uk",
+    "lat": 51.5357902,
+    "lon": -0.0621418,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-115",
+    "name": "Marylebone Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Cramer St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Sunday producer market"
+    ],
+    "marketDays": "Sunday",
+    "website": "https://www.lfm.org.uk",
+    "lat": 51.5193216,
+    "lon": -0.1523908,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Sunday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-116",
+    "name": "Low Sizergh Barn",
+    "categories": [
+      "raw_dairy",
+      "organic"
+    ],
+    "address": "Sizergh, Kendal",
+    "city": "Kendal",
+    "region": "Cumbria",
+    "country": "United Kingdom",
+    "highlights": [
+      "Organic raw milk",
+      "Farm shop and cafe"
+    ],
+    "website": "https://www.lowsizerghbarn.co.uk",
+    "featured": true,
+    "lat": 54.2835385,
+    "lon": -2.7732812,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic raw milk, Farm shop and cafe). Ask which oils the kitchen is using that day. How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Organic raw milk, Farm shop and cafe). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-117",
+    "name": "Tagg Lane Dairy",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Monyash, Bakewell",
+    "city": "Bakewell",
+    "region": "Derbyshire",
+    "country": "United Kingdom",
+    "highlights": [
+      "Raw Jersey milk",
+      "Farm dairy shop"
+    ],
+    "featured": true,
+    "lat": 53.1905459,
+    "lon": -1.8001829,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw Jersey milk, Farm dairy shop). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-118",
+    "name": "Hook and Son",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Hailsham, East Sussex",
+    "city": "Hailsham",
+    "region": "East Sussex",
+    "country": "United Kingdom",
+    "highlights": [
+      "Raw milk vending and farm dairy"
+    ],
+    "lat": 50.8628229,
+    "lon": 0.2730609,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw milk vending and farm dairy). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-119",
+    "name": "Fen Farm Dairy",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Bungay, Suffolk",
+    "city": "Bungay",
+    "region": "Suffolk",
+    "country": "United Kingdom",
+    "highlights": [
+      "Raw-milk cheeses"
+    ],
+    "lat": 52.4431391,
+    "lon": 1.4294341,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw-milk cheeses). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-120",
+    "name": "Old Hall Farm",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "Woodton, Norfolk",
+    "city": "Woodton",
+    "region": "Norfolk",
+    "country": "United Kingdom",
+    "highlights": [
+      "Raw milk from the farm"
+    ],
+    "lat": 52.5079831,
+    "lon": 1.3755774,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw milk from the farm). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-121",
+    "name": "March\u00e9 Bastille",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Boulevard Richard-Lenoir, Paris",
+    "city": "Paris",
+    "region": "\u00cele-de-France",
+    "country": "France",
+    "highlights": [
+      "Large open-air market"
+    ],
+    "marketDays": "Thu and Sun",
+    "featured": true,
+    "lat": 48.8619478,
+    "lon": 2.3721289,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Thu and Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-122",
+    "name": "March\u00e9 d'Aligre",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Place d'Aligre, Paris",
+    "city": "Paris",
+    "region": "\u00cele-de-France",
+    "country": "France",
+    "highlights": [
+      "Covered and open-air market"
+    ],
+    "marketDays": "Tue\u2013Sun",
+    "lat": 48.8488627,
+    "lon": 2.3784356,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-123",
+    "name": "Fromagerie Quatrehomme",
+    "categories": [
+      "raw_dairy"
+    ],
+    "address": "62 Rue de S\u00e8vres, Paris",
+    "city": "Paris",
+    "region": "\u00cele-de-France",
+    "country": "France",
+    "highlights": [
+      "Raw-milk cheeses",
+      "Affineur shop"
+    ],
+    "website": "https://www.quatrehomme.fr",
+    "featured": true,
+    "lat": 48.8480334,
+    "lon": 2.3196161,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market",
+      "confirmed_owner"
+    ],
+    "verificationNote": "How we know: the farm, creamery, or shop publicly offers raw milk, raw cheese, or other raw dairy (Raw-milk cheeses, Affineur shop). Confirm current stock and local sale rules before you visit."
+  },
+  {
+    "id": "curated-124",
+    "name": "Biocoop Paris",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Paris",
+    "city": "Paris",
+    "region": "\u00cele-de-France",
+    "country": "France",
+    "highlights": [
+      "Cooperative organic grocer network"
+    ],
+    "website": "https://www.biocoop.fr",
+    "lat": 48.8588897,
+    "lon": 2.320041,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Cooperative organic grocer network)."
+  },
+  {
+    "id": "curated-125",
+    "name": "Yellow Frites",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "12 Rue d'Isly, Rennes",
+    "city": "Rennes",
+    "region": "Brittany",
+    "country": "France",
+    "highlights": [
+      "Beef tallow frying reported"
+    ],
+    "lat": 48.1065138,
+    "lon": -1.6779765,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow frying reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-126",
+    "name": "MEAT Cannes",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "16 Rue Saint-Antoine, Cannes",
+    "city": "Cannes",
+    "region": "Provence-Alpes-C\u00f4te d'Azur",
+    "country": "France",
+    "highlights": [
+      "Beef tallow reported"
+    ],
+    "lat": 43.5515101,
+    "lon": 7.0108539,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-127",
+    "name": "Markthalle Neun",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Eisenbahnstra\u00dfe 42/43, Berlin",
+    "city": "Berlin",
+    "region": "Berlin",
+    "country": "Germany",
+    "highlights": [
+      "Historic market hall",
+      "Thursday street food and producers"
+    ],
+    "marketDays": "Thu\u2013Sat",
+    "website": "https://markthalleneun.de",
+    "featured": true,
+    "lat": 52.5021661,
+    "lon": 13.4314886,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Thu\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-128",
+    "name": "Alnatura Berlin Mitte",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Chausseestra\u00dfe 1, Berlin",
+    "city": "Berlin",
+    "region": "Berlin",
+    "country": "Germany",
+    "highlights": [
+      "Organic supermarket"
+    ],
+    "website": "https://www.alnatura.de",
+    "lat": 52.5101946,
+    "lon": 13.408035,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic supermarket)."
+  },
+  {
+    "id": "curated-129",
+    "name": "LPG Biomarkt",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Berlin",
+    "city": "Berlin",
+    "region": "Berlin",
+    "country": "Germany",
+    "highlights": [
+      "Independent organic market"
+    ],
+    "lat": 52.5327995,
+    "lon": 13.4137041,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent organic market)."
+  },
+  {
+    "id": "curated-130",
+    "name": "Viktualienmarkt",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Viktualienmarkt, Munich",
+    "city": "Munich",
+    "region": "Bavaria",
+    "country": "Germany",
+    "highlights": [
+      "Daily food market"
+    ],
+    "marketDays": "Mon\u2013Sat",
+    "website": "https://www.viktualienmarkt-muenchen.de",
+    "featured": true,
+    "lat": 48.135518,
+    "lon": 11.5761813,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Mon\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-131",
+    "name": "Naschmarkt",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Naschmarkt, Vienna",
+    "city": "Vienna",
+    "region": "Vienna",
+    "country": "Austria",
+    "highlights": [
+      "Historic food market"
+    ],
+    "marketDays": "Mon\u2013Sat",
+    "featured": true,
+    "lat": 48.1994275,
+    "lon": 16.3647755,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Mon\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-132",
+    "name": "Noordermarkt",
+    "categories": [
+      "farmers_market",
+      "organic"
+    ],
+    "address": "Noordermarkt, Amsterdam",
+    "city": "Amsterdam",
+    "region": "North Holland",
+    "country": "Netherlands",
+    "highlights": [
+      "Saturday organic farmers market",
+      "Monday general market"
+    ],
+    "marketDays": "Sat organic; Mon general",
+    "featured": true,
+    "lat": 52.3797826,
+    "lon": 4.8870268,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Saturday organic farmers market, Monday general market). Ask which oils the kitchen is using that day. How we know: this market\u2019s public schedule lists Sat organic; Mon general, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-133",
+    "name": "Ekoplaza Foodmarqt Haarlemmerstraat",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Haarlemmerstraat 165, Amsterdam",
+    "city": "Amsterdam",
+    "region": "North Holland",
+    "country": "Netherlands",
+    "highlights": [
+      "Organic supermarket with deli kitchen"
+    ],
+    "website": "https://www.ekoplaza.nl",
+    "lat": 52.3811954,
+    "lon": 4.8896101,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic supermarket with deli kitchen)."
+  },
+  {
+    "id": "curated-134",
+    "name": "Odin Foodcoop",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Amsterdam",
+    "city": "Amsterdam",
+    "region": "North Holland",
+    "country": "Netherlands",
+    "highlights": [
+      "Biodynamic cooperative grocer"
+    ],
+    "website": "https://www.odin.nl",
+    "lat": 52.3730796,
+    "lon": 4.8924534,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Biodynamic cooperative grocer)."
+  },
+  {
+    "id": "curated-135",
+    "name": "COSMAN KITCHEN",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "Oude Kijk in Het Jatstraat 59, Groningen",
+    "city": "Groningen",
+    "region": "Groningen",
+    "country": "Netherlands",
+    "highlights": [
+      "Tallow, ghee, butter, and olive oil reported"
+    ],
+    "lat": 53.2190652,
+    "lon": 6.5680077,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow, ghee, butter, and olive oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-136",
+    "name": "VRIEND'S Diner",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "Grote Houtstraat 91, Haarlem",
+    "city": "Haarlem",
+    "region": "North Holland",
+    "country": "Netherlands",
+    "highlights": [
+      "Beef tallow reported"
+    ],
+    "lat": 52.3788656,
+    "lon": 4.6331302,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-137",
+    "name": "La Boqueria",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "La Rambla 91, Barcelona",
+    "city": "Barcelona",
+    "region": "Catalonia",
+    "country": "Spain",
+    "highlights": [
+      "Historic public market"
+    ],
+    "marketDays": "Mon\u2013Sat",
+    "website": "https://www.boqueria.barcelona",
+    "featured": true,
+    "lat": 41.381736,
+    "lon": 2.1715515,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Mon\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-138",
+    "name": "Mercado de San Miguel",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Plaza de San Miguel, Madrid",
+    "city": "Madrid",
+    "region": "Madrid",
+    "country": "Spain",
+    "highlights": [
+      "Covered gourmet market"
+    ],
+    "marketDays": "Daily",
+    "website": "https://www.mercadodesanmiguel.es",
+    "lat": 40.4153741,
+    "lon": -3.7090151,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-139",
+    "name": "Carriageworks Farmers Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "245 Wilson St, Eveleigh, Sydney",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Saturday producer market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://carriageworksfarmersmarket.com.au",
+    "featured": true,
+    "lat": -33.8936291,
+    "lon": 151.1912395,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-140",
+    "name": "Bones and Smoke",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "82 Bronte Rd, Bondi Junction, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Publicly states no seed oils",
+      "Butter, ghee, and beef tallow"
+    ],
+    "website": "https://bonesandsmoke.com.au",
+    "featured": true,
+    "lat": -33.8929566,
+    "lon": 151.2496432,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Publicly states no seed oils, Butter, ghee, and beef tallow). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-141",
+    "name": "Broth Bar and Larder",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "49 Belgrave St, Bronte, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Tallow and butter reported"
+    ],
+    "featured": true,
+    "lat": -33.8988079,
+    "lon": 151.2633493,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-142",
+    "name": "Bare Wholefoods Mona Vale",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "1 Bungan Lane, Mona Vale, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Lard and butter reported"
+    ],
+    "lat": -33.6769675,
+    "lon": 151.3032626,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Lard and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-143",
+    "name": "Cafe Patina",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "64 Coonanbarra Rd, Wahroonga, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Tallow and butter reported"
+    ],
+    "lat": -33.7157355,
+    "lon": 151.1164811,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow and butter reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-144",
+    "name": "Macelleria Newtown",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "73-75 Enmore Rd, Newtown, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Tallow and olive oil reported",
+      "Ask about the fryer"
+    ],
+    "lat": -33.8985633,
+    "lon": 151.1752186,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Tallow and olive oil reported, Ask about the fryer). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-145",
+    "name": "Honest to Goodness",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Mascot, Sydney",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Organic wholefoods grocer"
+    ],
+    "website": "https://www.goodness.com.au",
+    "lat": -33.9289562,
+    "lon": 151.1951782,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic wholefoods grocer)."
+  },
+  {
+    "id": "curated-146",
+    "name": "Alfalfa House",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "18 George St, Enmore, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Community food co-op"
+    ],
+    "website": "https://www.alfalfahouse.org.au",
+    "lat": -33.8698439,
+    "lon": 151.2082848,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Community food co-op)."
+  },
+  {
+    "id": "curated-147",
+    "name": "Queen Victoria Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Queen St, Melbourne, VIC",
+    "city": "Melbourne",
+    "region": "VIC",
+    "country": "Australia",
+    "highlights": [
+      "Historic open-air market"
+    ],
+    "marketDays": "Tue, Thu\u2013Sun",
+    "website": "https://qvm.com.au",
+    "featured": true,
+    "lat": -37.8073881,
+    "lon": 144.9573918,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue, Thu\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-148",
+    "name": "Glory Fryed",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "Fitzroy, Melbourne, VIC",
+    "city": "Melbourne",
+    "region": "VIC",
+    "country": "Australia",
+    "highlights": [
+      "Beef dripping fish and chips reported"
+    ],
+    "lat": -37.7986,
+    "lon": 144.9784,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef dripping fish and chips reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-149",
+    "name": "Icaro Wholefoods",
+    "categories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "address": "Fitzroy, Melbourne, VIC",
+    "city": "Melbourne",
+    "region": "VIC",
+    "country": "Australia",
+    "highlights": [
+      "Olive and coconut oil reported"
+    ],
+    "lat": -37.7998,
+    "lon": 144.9789,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Olive and coconut oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-150",
+    "name": "Hambuger",
+    "categories": [
+      "seed_oil_free"
+    ],
+    "address": "Melbourne CBD, VIC",
+    "city": "Melbourne",
+    "region": "VIC",
+    "country": "Australia",
+    "highlights": [
+      "Beef tallow smash burgers reported"
+    ],
+    "lat": -37.8141705,
+    "lon": 144.9655616,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Beef tallow smash burgers reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-151",
+    "name": "Prahran Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "163 Commercial Rd, South Yarra, VIC",
+    "city": "Melbourne",
+    "region": "VIC",
+    "country": "Australia",
+    "highlights": [
+      "Historic fresh food market"
+    ],
+    "marketDays": "Tue, Thu\u2013Sun",
+    "website": "https://www.prahranmarket.com.au",
+    "lat": -37.8460192,
+    "lon": 144.9925896,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue, Thu\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-152",
+    "name": "Salamanca Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Salamanca Place, Hobart, TAS",
+    "city": "Hobart",
+    "region": "TAS",
+    "country": "Australia",
+    "highlights": [
+      "Saturday outdoor market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.salamanca.com.au",
+    "featured": true,
+    "lat": -42.8857511,
+    "lon": 147.3296453,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-153",
+    "name": "Adelaide Central Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Gouger St, Adelaide, SA",
+    "city": "Adelaide",
+    "region": "SA",
+    "country": "Australia",
+    "highlights": [
+      "Undercover fresh food market"
+    ],
+    "marketDays": "Tue\u2013Sat",
+    "website": "https://www.adelaidecentralmarket.com.au",
+    "lat": -34.9305671,
+    "lon": 138.5912769,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Tue\u2013Sat, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-154",
+    "name": "Fremantle Markets",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "South Terrace, Fremantle, WA",
+    "city": "Fremantle",
+    "region": "WA",
+    "country": "Australia",
+    "highlights": [
+      "Weekend public market"
+    ],
+    "marketDays": "Fri\u2013Sun",
+    "website": "https://www.fremantlemarkets.com.au",
+    "lat": -32.0559654,
+    "lon": 115.7495795,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Fri\u2013Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-155",
+    "name": "Oranjezicht City Farm Market",
+    "categories": [
+      "farmers_market",
+      "organic"
+    ],
+    "address": "Granger Bay, Cape Town",
+    "city": "Cape Town",
+    "region": "Western Cape",
+    "country": "South Africa",
+    "highlights": [
+      "Weekend farm market"
+    ],
+    "marketDays": "Sat and Sun",
+    "website": "https://www.ozcf.co.za",
+    "featured": true,
+    "lat": -33.9016667,
+    "lon": 18.4191667,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Weekend farm market). Ask which oils the kitchen is using that day. How we know: this market\u2019s public schedule lists Sat and Sun, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-156",
+    "name": "Neighbourgoods Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "373 Albert Rd, Woodstock, Cape Town",
+    "city": "Cape Town",
+    "region": "Western Cape",
+    "country": "South Africa",
+    "highlights": [
+      "Saturday food market"
+    ],
+    "marketDays": "Saturday",
+    "website": "https://www.neighbourgoodsmarket.co.za",
+    "lat": -33.9273056,
+    "lon": 18.4573803,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Saturday, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-157",
+    "name": "Tsukiji Outer Market",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Tsukiji, Chuo City, Tokyo",
+    "city": "Tokyo",
+    "region": "Tokyo",
+    "country": "Japan",
+    "highlights": [
+      "Food market streets"
+    ],
+    "marketDays": "Daily, quieter Sundays",
+    "featured": true,
+    "lat": 35.6812546,
+    "lon": 139.766706,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, quieter Sundays, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-158",
+    "name": "Commonsense Organics",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Wellington",
+    "city": "Wellington",
+    "region": "Wellington",
+    "country": "New Zealand",
+    "highlights": [
+      "Independent organic grocer"
+    ],
+    "website": "https://commonsenseorganics.co.nz",
+    "lat": -41.317808,
+    "lon": 174.7953011,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Independent organic grocer)."
+  },
+  {
+    "id": "curated-159",
+    "name": "Huckleberry Farms",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Auckland",
+    "city": "Auckland",
+    "region": "Auckland",
+    "country": "New Zealand",
+    "highlights": [
+      "Organic grocery"
+    ],
+    "website": "https://www.huckleberryfarms.co.nz",
+    "lat": -36.9111936,
+    "lon": 174.7768046,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic grocery)."
+  },
+  {
+    "id": "curated-160",
+    "name": "La Vega Central",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "D\u00e1vila Baeza, Recoleta, Santiago",
+    "city": "Santiago",
+    "region": "Santiago",
+    "country": "Chile",
+    "highlights": [
+      "Central produce market"
+    ],
+    "marketDays": "Daily",
+    "lat": -33.4278849,
+    "lon": -70.6490819,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-161",
+    "name": "Mercado de San Juan",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Ernesto Pugibet 21, Mexico City",
+    "city": "Mexico City",
+    "region": "CDMX",
+    "country": "Mexico",
+    "highlights": [
+      "Gourmet and specialty market"
+    ],
+    "marketDays": "Daily",
+    "lat": 19.4298741,
+    "lon": -99.1452394,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Daily, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-162",
+    "name": "Greenmarket Square",
+    "categories": [
+      "farmers_market"
+    ],
+    "address": "Greenmarket Square, Cape Town",
+    "city": "Cape Town",
+    "region": "Western Cape",
+    "country": "South Africa",
+    "highlights": [
+      "Historic market square"
+    ],
+    "marketDays": "Weekdays",
+    "lat": -33.922191,
+    "lon": 18.4200949,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: this market\u2019s public schedule lists Weekdays, with producers selling what they grow, raise, or bake. Stall mix changes by season."
+  },
+  {
+    "id": "curated-163",
+    "name": "Cafe Gratitude Venice",
+    "categories": [
+      "organic"
+    ],
+    "address": "512 Rose Ave, Venice, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Plant-based organic cafe"
+    ],
+    "website": "https://cafegratitude.com",
+    "featured": true,
+    "lat": 33.9980134,
+    "lon": -118.4737828,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Plant-based organic cafe). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-164",
+    "name": "Cafe Gratitude Larchmont",
+    "categories": [
+      "organic"
+    ],
+    "address": "639 N Larchmont Blvd, Los Angeles, CA",
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Organic plant-based kitchen"
+    ],
+    "website": "https://cafegratitude.com",
+    "lat": 34.0826957,
+    "lon": -118.3240362,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic plant-based kitchen). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-165",
+    "name": "True Food Kitchen Santa Monica",
+    "categories": [
+      "organic",
+      "seed_oil_free"
+    ],
+    "address": "395 Santa Monica Place, Santa Monica, CA",
+    "city": "Santa Monica",
+    "region": "CA",
+    "country": "United States",
+    "highlights": [
+      "Seasonal organic menu",
+      "Olive and avocado oil reported"
+    ],
+    "website": "https://www.truefoodkitchen.com",
+    "lat": 34.0371319,
+    "lon": -118.4705886,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Seasonal organic menu, Olive and avocado oil reported). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-166",
+    "name": "Flower Child",
+    "categories": [
+      "organic"
+    ],
+    "address": "4803 Belt Line Rd, Dallas, TX",
+    "city": "Dallas",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Organic and wholesome plates"
+    ],
+    "website": "https://www.iamaflowerchild.com",
+    "lat": 32.8960872,
+    "lon": -96.8056029,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic and wholesome plates). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-167",
+    "name": "True Food Kitchen Austin",
+    "categories": [
+      "organic",
+      "seed_oil_free"
+    ],
+    "address": "222 West Ave, Austin, TX",
+    "city": "Austin",
+    "region": "TX",
+    "country": "United States",
+    "highlights": [
+      "Organic seasonal cooking"
+    ],
+    "website": "https://www.truefoodkitchen.com",
+    "lat": 30.2669927,
+    "lon": -97.7523453,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: public menus, kitchen notes, and diner reports list this spot for traditional cooking fats (Organic seasonal cooking). Confirm the fryer, dressings, and sauces with staff, because suppliers change."
+  },
+  {
+    "id": "curated-168",
+    "name": "Hu Kitchen",
+    "categories": [
+      "organic"
+    ],
+    "address": "78 5th Ave, New York, NY",
+    "city": "New York",
+    "region": "NY",
+    "country": "United States",
+    "highlights": [
+      "Organic bowls and plates"
+    ],
+    "lat": 40.7358074,
+    "lon": -73.9941837,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic bowls and plates). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-169",
+    "name": "Mildreds Soho",
+    "categories": [
+      "organic"
+    ],
+    "address": "45 Lexington St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Vegetarian restaurant with organic produce"
+    ],
+    "website": "https://www.mildreds.co.uk",
+    "lat": 51.5130286,
+    "lon": -0.1363909,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Vegetarian restaurant with organic produce). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-170",
+    "name": "Tibits Covent Garden",
+    "categories": [
+      "organic"
+    ],
+    "address": "12-14 Heddon St, London",
+    "city": "London",
+    "region": "England",
+    "country": "United Kingdom",
+    "highlights": [
+      "Vegetarian buffet, organic ingredients"
+    ],
+    "website": "https://www.tibits.co.uk",
+    "lat": 51.5112601,
+    "lon": -0.1396154,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Vegetarian buffet, organic ingredients). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-171",
+    "name": "Kopps",
+    "categories": [
+      "organic"
+    ],
+    "address": "Linienstra\u00dfe 94, Berlin",
+    "city": "Berlin",
+    "region": "Berlin",
+    "country": "Germany",
+    "highlights": [
+      "Organic vegetarian restaurant"
+    ],
+    "lat": 52.5288115,
+    "lon": 13.3972527,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic vegetarian restaurant). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-172",
+    "name": "De Kas",
+    "categories": [
+      "organic"
+    ],
+    "address": "Kamerlingh Onneslaan 3, Amsterdam",
+    "city": "Amsterdam",
+    "region": "North Holland",
+    "country": "Netherlands",
+    "highlights": [
+      "Restaurant in a greenhouse",
+      "Organic garden produce"
+    ],
+    "website": "https://restaurantdekas.com",
+    "featured": true,
+    "lat": 52.3523055,
+    "lon": 4.9305638,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Restaurant in a greenhouse, Organic garden produce). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-173",
+    "name": "Yellow Wellington",
+    "categories": [
+      "organic"
+    ],
+    "address": "Wellington",
+    "city": "Wellington",
+    "region": "Wellington",
+    "country": "New Zealand",
+    "highlights": [
+      "Vegetarian cafe with organic produce"
+    ],
+    "lat": -41.2887953,
+    "lon": 174.7772114,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Vegetarian cafe with organic produce). Ask which oils the kitchen is using that day."
+  },
+  {
+    "id": "curated-174",
+    "name": "AboutLife",
+    "categories": [
+      "organic",
+      "organic_grocery"
+    ],
+    "address": "Bondi Junction, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Organic grocer and cafe"
+    ],
+    "website": "https://aboutlife.com.au",
+    "lat": -33.8918,
+    "lon": 151.2488,
+    "source": "curated",
+    "verificationTags": [
+      "checked_menu",
+      "asked_staff",
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the restaurant or cafe publicly presents an organic or ingredient-led menu (Organic grocer and cafe). Ask which oils the kitchen is using that day. How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic grocer and cafe)."
+  },
+  {
+    "id": "curated-175",
+    "name": "Flannerys Organic",
+    "categories": [
+      "organic_grocery"
+    ],
+    "address": "Bondi Junction, NSW",
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "Australia",
+    "highlights": [
+      "Organic supermarket"
+    ],
+    "website": "https://www.flannerys.com.au",
+    "lat": -33.8926,
+    "lon": 151.2479,
+    "source": "curated",
+    "verificationTags": [
+      "visited_farm_market"
+    ],
+    "verificationNote": "How we know: the shop is publicly known as a co-op, natural market, or specialty organic grocer (Organic supermarket)."
+  }
+]

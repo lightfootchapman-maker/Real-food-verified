@@ -1,0 +1,170 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { categoryLabel } from "../categories";
+import { fetchComments, formatDistance, mapsLinks, postComment } from "../api";
+import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
+
+type Props = {
+  place: Place;
+  saved: boolean;
+  onClose: () => void;
+  onToggleSave: () => void;
+  onShowMap: () => void;
+};
+
+function tagLabel(id: string) {
+  return VERIFY_OPTIONS.find((option) => option.id === id)?.label ?? id;
+}
+
+export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: Props) {
+  const links = mapsLinks(place);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [author, setAuthor] = useState("");
+  const [body, setBody] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchComments(place.id)
+      .then((rows) => {
+        if (!cancelled) setComments(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setComments([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [place.id]);
+
+  async function onComment(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSaving(true);
+    try {
+      const next = await postComment(place.id, author, body);
+      setComments(next);
+      setBody("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save that comment.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const howWeKnow =
+    place.verificationNote ||
+    "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go.";
+
+  return (
+    <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
+      <div className="detail-head">
+        <div>
+          <p className="eyebrow">
+            {place.source === "osm"
+              ? "Live nearby find"
+              : place.source === "community"
+                ? "Verified Contributor"
+                : "Real food spot"}
+          </p>
+          <h2 id="place-title">{place.name}</h2>
+        </div>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close details">
+          ×
+        </button>
+      </div>
+      <div className="badge-row">
+        {place.categories.map((cat) => (
+          <span key={cat} className={`badge badge-${cat}`}>
+            {categoryLabel(cat)}
+          </span>
+        ))}
+      </div>
+      {place.distanceKm != null && <p className="detail-distance">{formatDistance(place.distanceKm)} away</p>}
+
+      <section className="how-we-know">
+        <p className="eyebrow">How We Know</p>
+        {place.verificationTags && place.verificationTags.length > 0 && (
+          <div className="badge-row">
+            {place.verificationTags.map((tag) => (
+              <span key={tag} className="badge badge-verify">
+                {tagLabel(tag)}
+              </span>
+            ))}
+          </div>
+        )}
+        <p>{howWeKnow}</p>
+      </section>
+
+      {place.highlights.length > 0 && (
+        <ul className="highlight-list">
+          {place.highlights.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+      {place.marketDays && (
+        <p>
+          <strong>Days / hours:</strong> {place.marketDays}
+        </p>
+      )}
+      <p className="detail-address">{place.address || [place.city, place.country].filter(Boolean).join(", ")}</p>
+      {place.notes && <p className="detail-notes">{place.notes}</p>}
+      <div className="detail-actions">
+        <a className="btn btn-primary" href={links.google} target="_blank" rel="noreferrer">
+          Google Maps
+        </a>
+        <a className="btn btn-secondary" href={links.apple} target="_blank" rel="noreferrer">
+          Apple Maps
+        </a>
+        {place.website && (
+          <a className="btn btn-ghost" href={place.website} target="_blank" rel="noreferrer">
+            Website
+          </a>
+        )}
+        <button type="button" className="btn btn-ghost" onClick={onShowMap}>
+          Show on Map
+        </button>
+        <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
+          {saved ? "Saved" : "Save"}
+        </button>
+      </div>
+
+      <section className="comments">
+        <p className="eyebrow">Comments</p>
+        <h3>Tips and live updates</h3>
+        {comments.length === 0 ? (
+          <p className="fine-print">No comments yet. Share what to order, a recent oil check, or the best day for raw milk.</p>
+        ) : (
+          <ul className="comment-list">
+            {comments.map((comment) => (
+              <li key={comment.id}>
+                <strong>{comment.author}</strong>
+                <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
+                <p>{comment.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form className="comment-form" onSubmit={onComment}>
+          <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Your name" />
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={3}
+            required
+            placeholder="What to order, a recent oil check, or a market tip"
+          />
+          {error && <p className="form-error">{error}</p>}
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? "Posting…" : "Post comment"}
+          </button>
+        </form>
+      </section>
+
+      <p className="fine-print">
+        Cooking fats, raw dairy rules, and market days change. Call ahead before you rely on a listing.
+      </p>
+    </aside>
+  );
+}

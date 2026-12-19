@@ -1,0 +1,146 @@
+import type { Comment, GeoHit, Place, PlaceCategory } from "./types";
+
+async function parse<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error((data as { error?: string }).error || "Request failed");
+  }
+  return data as T;
+}
+
+export async function fetchPlaces() {
+  const data = await parse<{ places: Place[] }>(await fetch("/api/places"));
+  return data.places;
+}
+
+export async function searchPlaces(q: string) {
+  const data = await parse<{ results: GeoHit[] }>(
+    await fetch(`/api/geocode?q=${encodeURIComponent(q)}`),
+  );
+  return data.results;
+}
+
+export async function discoverNearby(lat: number, lon: number, radius = 18000) {
+  return parse<{
+    places: Place[];
+    live: boolean;
+    fallback: boolean;
+    message: string;
+  }>(await fetch(`/api/discover?lat=${lat}&lon=${lon}&radius=${radius}`));
+}
+
+export async function submitPlace(
+  input: {
+    name: string;
+    categories: PlaceCategory[];
+    address: string;
+    city: string;
+    country: string;
+    lat?: number;
+    lon?: number;
+    notes: string;
+    website: string;
+    marketDays: string;
+    verificationTags: string[];
+    verificationNote: string;
+  },
+  token: string,
+) {
+  const data = await parse<{ place: Place }>(
+    await fetch("/api/places", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    }),
+  );
+  return data.place;
+}
+
+export type BillingPlan = {
+  id: "monthly" | "annual";
+  label: string;
+  priceLabel: string;
+  detail: string;
+};
+
+export async function fetchBillingConfig() {
+  return parse<{
+    mode: "demo" | "stripe";
+    stripeReady: boolean;
+    plans: BillingPlan[];
+    note: string;
+  }>(await fetch("/api/billing/config"));
+}
+
+export async function fetchBillingStatus(token: string | null) {
+  return parse<{ active: boolean; plan: string | null; provider: string | null; mode: string }>(
+    await fetch("/api/billing/status", {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }),
+  );
+}
+
+export async function startDemoSubscription(plan: "monthly" | "annual") {
+  return parse<{ token: string; plan: string; status: string; provider: string; mode: string }>(
+    await fetch("/api/billing/demo-subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan }),
+    }),
+  );
+}
+
+export async function cancelDemoSubscription(token: string) {
+  return parse<{ active: boolean; status: string }>(
+    await fetch("/api/billing/demo-cancel", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  );
+}
+
+export async function fetchComments(placeId: string) {
+  const data = await parse<{ comments: Comment[] }>(
+    await fetch(`/api/places/${encodeURIComponent(placeId)}/comments`),
+  );
+  return data.comments;
+}
+
+export async function postComment(placeId: string, author: string, body: string) {
+  const data = await parse<{ comments: Comment[] }>(
+    await fetch(`/api/places/${encodeURIComponent(placeId)}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ author, body }),
+    }),
+  );
+  return data.comments;
+}
+
+export function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number) {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLon = toRad(bLon - aLon);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
+export function formatDistance(km?: number) {
+  if (km == null || Number.isNaN(km)) return "";
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${Math.round(km)} km`;
+}
+
+export function mapsLinks(place: Place) {
+  const q = encodeURIComponent(`${place.name} ${place.address || `${place.lat},${place.lon}`}`);
+  return {
+    google: `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&destination_place_id=&travelmode=driving&query=${q}`,
+    apple: `https://maps.apple.com/?daddr=${place.lat},${place.lon}&q=${q}`,
+  };
+}

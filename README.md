@@ -1,3 +1,41 @@
-# New repo
+# Real Food Verified
 
-This repo was created by a Cursor cloud agent.
+Real Food Verified is a worldwide map and scroll-through guide for seed-oil-free kitchens, organic restaurants, raw dairies, farmers markets, and organic grocery stores.
+
+## Run locally
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+The app serves on [http://127.0.0.1:8787](http://127.0.0.1:8787).
+
+For development with hot reload:
+
+```bash
+npm run dev
+```
+
+Then open the Vite URL (usually `http://127.0.0.1:5173`). The API stays on port 8787.
+
+## Logo
+
+The official Real Food Verified mark lives at `client/public/real-food-verified-logo.png`. The header, favicon, and Apple touch icon all use that file.
+
+## Data
+
+- Curated places live in `server/data/curated.json`
+- Community submissions and the Overpass cache are stored in `data/real-food-verified.db`
+- **Near Me** and city search query OpenStreetMap Overpass for nearby markets, farm shops, and organic spots, then fall back to the curated map if live discovery is slow
+
+Cooking fats and raw dairy availability change. Treat listings as a starting point and confirm before you visit.
+
+## Membership
+
+Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires an active Real Food Verified subscription.
+
+Preview mode uses demo membership (`POST /api/billing/demo-subscribe`) so the paywall and unlocked submission flow can be tested without payment keys. The API rejects unauthenticated `POST /api/places` requests. Stripe checkout is scaffolded at `POST /api/billing/checkout` and stays inactive until `STRIPE_SECRET_KEY` is set.
+
+Subscriber submissions must include a **How do you know?** verification: at least one source tag and a note about what was checked. Every spot detail view shows a **How We Know** note and a persisted comments thread.

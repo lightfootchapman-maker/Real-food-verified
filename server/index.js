@@ -1,0 +1,260 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  addComment,
+  addPlace,
+  getPlace,
+  getSubscriber,
+  listComments,
+  listPlaces,
+  readCache,
+  seedComments,
+  seedCurated,
+  writeCache,
+} from "./db.js";
+import {
+  billingConfig,
+  cancelDemoSubscription,
+  createStripeCheckout,
+  readToken,
+  requireSubscriber,
+  startDemoSubscription,
+} from "./billing.js";
+import { discoverNearby, geocode, haversineKm } from "./geo.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dist = path.join(root, "dist");
+const PORT = Number(process.env.PORT || 8787);
+
+const ALLOWED = new Set(["seed_oil_free", "organic", "farmers_market", "raw_dairy", "organic_grocery"]);
+const VERIFY_TAGS = new Set([
+  "asked_staff",
+  "confirmed_owner",
+  "checked_menu",
+  "saw_kitchen",
+  "visited_farm_market",
+]);
+
+seedCurated();
+seedComments();
+
+const app = express();
+app.use(express.json({ limit: "200kb" }));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, name: "Real Food Verified" });
+});
+
+app.get("/api/places", (_req, res) => {
+  res.json({ places: listPlaces() });
+});
+
+app.get("/api/billing/config", (_req, res) => {
+  res.json(billingConfig());
+});
+
+app.get("/api/billing/status", (req, res) => {
+  const token = readToken(req);
+  const subscriber = getSubscriber(token);
+  res.json({
+    active: Boolean(subscriber && subscriber.status === "active"),
+    plan: subscriber?.plan || null,
+    provider: subscriber?.provider || null,
+    mode: billingConfig().mode,
+  });
+});
+
+app.post("/api/billing/demo-subscribe", (req, res) => {
+  try {
+    const plan = String(req.body?.plan || "monthly");
+    const subscriber = startDemoSubscription(plan);
+    res.status(201).json({
+      token: subscriber.token,
+      plan: subscriber.plan,
+      status: subscriber.status,
+      provider: subscriber.provider,
+      mode: "demo",
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+app.post("/api/billing/demo-cancel", (req, res) => {
+  try {
+    const subscriber = cancelDemoSubscription(readToken(req));
+    res.json({ active: false, status: subscriber.status });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+app.post("/api/billing/checkout", async (req, res) => {
+  try {
+    const session = await createStripeCheckout(String(req.body?.plan || "monthly"));
+    res.json(session);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, mode: billingConfig().mode });
+  }
+});
+
+app.post("/api/places", requireSubscriber, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const name = String(body.name || "").trim();
+    const categories = Array.isArray(body.categories)
+      ? body.categories.filter((c) => ALLOWED.has(c))
+      : [];
+    if (!name) return res.status(400).json({ error: "Name is required." });
+    if (!categories.length) return res.status(400).json({ error: "Pick at least one category." });
+
+    let lat = Number(body.lat);
+    let lon = Number(body.lon);
+    let address = String(body.address || "").trim();
+    let city = String(body.city || "").trim();
+    let region = String(body.region || "").trim();
+    let country = String(body.country || "").trim();
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      const query = [address, city, region, country].filter(Boolean).join(", ");
+      if (!query) return res.status(400).json({ error: "Add an address or coordinates." });
+      const hits = await geocode(query);
+      if (!hits.length) return res.status(400).json({ error: "Could not find that address. Try a city or a fuller street address." });
+      lat = hits[0].lat;
+      lon = hits[0].lon;
+      city = city || hits[0].city;
+      region = region || hits[0].region;
+      country = country || hits[0].country;
+      address = address || hits[0].label;
+    }
+
+    const notes = String(body.notes || "").trim();
+    const website = String(body.website || "").trim();
+    const marketDays = String(body.marketDays || "").trim();
+    const verificationTags = Array.isArray(body.verificationTags)
+      ? body.verificationTags.filter((tag) => VERIFY_TAGS.has(tag))
+      : [];
+    const verificationNote = String(body.verificationNote || "").trim();
+    if (!verificationTags.length) {
+      return res.status(400).json({ error: "Pick at least one way you verified this spot." });
+    }
+    if (verificationNote.length < 20) {
+      return res.status(400).json({ error: "Explain what you verified, such as the oils used or where the raw dairy comes from." });
+    }
+    const highlights = notes ? [notes] : ["Verified Contributor submission"];
+
+    const place = addPlace({
+      name,
+      categories,
+      lat,
+      lon,
+      address,
+      city,
+      region,
+      country,
+      highlights,
+      website,
+      notes,
+      marketDays,
+      verificationTags,
+      verificationNote,
+    });
+    res.status(201).json({ place });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not save that spot." });
+  }
+});
+
+app.get("/api/places/:id/comments", (req, res) => {
+  const place = getPlace(req.params.id);
+  if (!place && !String(req.params.id).startsWith("osm-")) {
+    return res.status(404).json({ error: "Spot not found." });
+  }
+  res.json({ comments: listComments(req.params.id) });
+});
+
+app.post("/api/places/:id/comments", (req, res) => {
+  const placeId = req.params.id;
+  const place = getPlace(placeId);
+  if (!place && !placeId.startsWith("osm-")) {
+    return res.status(404).json({ error: "Spot not found." });
+  }
+  const author = String(req.body?.author || "").trim() || "Guest";
+  const body = String(req.body?.body || "").trim();
+  if (body.length < 4) return res.status(400).json({ error: "Write a short comment or tip." });
+  if (author.length > 60 || body.length > 800) {
+    return res.status(400).json({ error: "That comment is too long." });
+  }
+  const comment = addComment({ placeId, author, body });
+  res.status(201).json({ comment, comments: listComments(placeId) });
+});
+
+app.get("/api/geocode", async (req, res) => {
+  const q = String(req.query.q || "").trim();
+  if (!q) return res.status(400).json({ error: "Search text is required." });
+  const cacheKey = `geo:${q.toLowerCase()}`;
+  const cached = readCache(cacheKey);
+  if (cached) return res.json(cached);
+  try {
+    const results = await geocode(q);
+    const payload = { results };
+    writeCache(cacheKey, payload, 1000 * 60 * 60 * 24);
+    res.json(payload);
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: "Place search is unavailable right now." });
+  }
+});
+
+app.get("/api/discover", async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  const radius = Math.min(Math.max(Number(req.query.radius) || 18000, 3000), 40000);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return res.status(400).json({ error: "lat and lon are required." });
+  }
+
+  const cacheKey = `discover:${lat.toFixed(2)}:${lon.toFixed(2)}:${radius}`;
+  const cached = readCache(cacheKey);
+  if (cached) return res.json({ ...cached, cached: true });
+
+  try {
+    const live = await discoverNearby(lat, lon, radius);
+    const payload = {
+      places: live.places,
+      live: true,
+      fallback: false,
+      message: live.places.length
+        ? `Found ${live.places.length} nearby markets, farm shops, and organic spots from OpenStreetMap.`
+        : "OpenStreetMap returned no extra nearby matches. Showing the curated map.",
+    };
+    writeCache(cacheKey, payload, 1000 * 60 * 60 * 6);
+    res.json(payload);
+  } catch (err) {
+    console.warn("Discover fallback:", err.message);
+    const nearbyCurated = listPlaces()
+      .filter((p) => haversineKm(lat, lon, p.lat, p.lon) <= radius / 1000)
+      .slice(0, 40);
+    res.json({
+      places: [],
+      live: false,
+      fallback: true,
+      nearbyCuratedCount: nearbyCurated.length,
+      message: "Live discovery is slow or rate-limited. Showing the curated Real Food Verified map.",
+    });
+  }
+});
+
+app.use(express.static(dist));
+app.get(/.*/, (req, res, next) => {
+  if (req.path.startsWith("/api")) return next();
+  res.sendFile(path.join(dist, "index.html"), (err) => {
+    if (err) next();
+  });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Real Food Verified running on http://127.0.0.1:${PORT}`);
+});
