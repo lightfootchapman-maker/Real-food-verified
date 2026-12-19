@@ -1,4 +1,4 @@
-import { categoryLabel } from "../categories";
+import { placeBadges } from "../categories";
 import { formatDistance } from "../api";
 import type { Place } from "../types";
 
@@ -22,16 +22,16 @@ export function PlaceCard({ place, saved, onOpen, onShowMap, onToggleSave }: Pro
           {[place.city, place.region, place.country].filter(Boolean).join(", ") || place.address}
         </p>
         <div className="badge-row">
-          {place.categories.map((cat) => (
-            <span key={cat} className={`badge badge-${cat}`}>
-              {categoryLabel(cat)}
+          {placeBadges(place).map((badge) => (
+            <span key={badge.key} className={`badge ${badge.className}`}>
+              {badge.label}
             </span>
           ))}
-          {place.featured && <span className="badge badge-featured">Featured</span>}
-          {place.source === "osm" && <span className="badge badge-live">Live nearby</span>}
-          {place.source === "community" && <span className="badge badge-community">Verified Contributor</span>}
         </div>
         {place.highlights[0] && <p className="place-highlight">{place.highlights[0]}</p>}
+        {place.seedOilFreeLevel === "Maybe" && place.cookingOils && (
+          <p className="place-highlight">Cooking oils: {place.cookingOils}</p>
+        )}
       </button>
       <div className="place-card-actions">
         <button type="button" className="btn btn-ghost" onClick={onShowMap}>

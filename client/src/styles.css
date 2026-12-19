@@ -32,8 +32,10 @@ a { color: var(--cinnamon-deep); }
 
 .app {
   min-height: 100dvh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .topbar {
@@ -145,8 +147,8 @@ a { color: var(--cinnamon-deep); }
 .category-switcher h2 { font-size: 1.25rem; margin-top: 2px; }
 .category-switcher-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
   padding: 12px 2px 4px;
 }
 
@@ -242,16 +244,18 @@ a { color: var(--cinnamon-deep); }
 
 .map-pane {
   position: relative;
-  min-height: 62vh;
+  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
-.map-canvas { height: 100%; min-height: 62vh; }
-.view-map .map-pane, .view-map .map-canvas { min-height: calc(100dvh - 280px); }
+.map-canvas { height: 100%; min-height: 0; }
+.view-map .map-pane, .view-map .map-canvas { min-height: 0; height: 100%; }
 
 .feed-pane {
   overflow: auto;
-  max-height: calc(100dvh - 280px);
+  max-height: none;
+  height: 100%;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -300,10 +304,26 @@ a { color: var(--cinnamon-deep); }
   border: 1px solid var(--tan);
 }
 .badge-seed_oil_free { background: #f3ddd0; }
+.badge-maybe { background: #f6e2c4; color: #7a4b12; }
 .badge-organic { background: #e4ead3; }
 .badge-raw_dairy { background: #f3e6cf; }
 .badge-organic_grocery { background: #ead9c8; }
 .badge-farmers_market { background: #f6e2c4; }
+.badge-bakery { background: #f3ddd0; }
+.badge-refined_sugar_free { background: #efe4cf; }
+.maybe-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--espresso);
+}
+.feed-sentinel {
+  text-align: center;
+  color: var(--cinnamon-deep);
+  font-weight: 700;
+  padding: 12px 0 20px;
+}
 .badge-featured { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
 .badge-live, .badge-community { background: #fff; }
 
@@ -476,12 +496,13 @@ a { color: var(--cinnamon-deep); }
 .verified-cluster {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: var(--cinnamon);
   color: var(--cream);
   font-weight: 800;
+  font-size: 0.78rem;
   border: 3px solid var(--tan);
 }
 
@@ -540,12 +561,32 @@ a { color: var(--cinnamon-deep); }
   .brand h1 { font-size: 1.35rem; }
   .top-actions, .city-search { width: 100%; }
   .city-search input { flex: 1; }
-  .category-switcher { margin: 0 10px 8px; padding: 12px; }
+  .category-switcher { margin: 0 10px 8px; padding: 10px; }
   .category-switcher h2 { font-size: 1.05rem; }
+  .category-switcher-row { flex-wrap: nowrap; overflow-x: auto; }
   .toolbar, .status-line { padding-left: 10px; padding-right: 10px; }
   .stage { grid-template-columns: 1fr; padding: 0 10px 12px; }
-  .map-pane, .map-canvas { min-height: calc(100dvh - 340px); }
-  .feed-pane { max-height: none; }
+  .map-pane, .map-canvas { min-height: 0; height: 100%; }
+  .feed-pane { height: auto; max-height: none; flex: 1; }
+  .view-feed .stage { overflow: hidden; }
+  .view-map.is-mobile {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .view-map.is-mobile .category-switcher h2,
+  .view-map.is-mobile .brand-kicker,
+  .view-map.is-mobile .status-line,
+  .view-map.is-mobile .feed-search,
+  .view-map.is-mobile .sort,
+  .view-map.is-mobile .result-count { display: none; }
+  .view-map.is-mobile .logo-slot { width: 44px; height: 44px; }
+  .view-map.is-mobile .topbar { padding: 8px 10px 4px; gap: 8px; }
+  .view-map.is-mobile .category-switcher { margin-bottom: 4px; padding: 8px; }
+  .view-map.is-mobile .toolbar { padding-bottom: 4px; }
+  .view-map.is-mobile .stage { flex: 1; min-height: 0; padding-bottom: 8px; }
+  .view-map.is-mobile .map-pane,
+  .view-map.is-mobile .map-canvas { min-height: 0; height: 100%; }
+  .feed-pane { max-height: calc(100dvh - 240px); }
   .detail-drawer {
     left: 8px;
     right: 8px;

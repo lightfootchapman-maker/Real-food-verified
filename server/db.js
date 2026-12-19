@@ -7,6 +7,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = path.join(root, "data");
 const dbPath = path.join(dataDir, "real-food-verified.db");
 const curatedPath = path.join(root, "server/data/curated.json");
+const usVerifiedPath = path.join(root, "server/data/us-verified.json");
+const enrichmentPath = path.join(root, "server/data/curated-us-enrichment.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 
@@ -62,6 +64,22 @@ db.exec(`
 
 ensureColumn("places", "verification_tags", "TEXT");
 ensureColumn("places", "verification_note", "TEXT");
+ensureColumn("places", "brand", "TEXT");
+ensureColumn("places", "venue_type", "TEXT");
+ensureColumn("places", "zip", "TEXT");
+ensureColumn("places", "cooking_oils", "TEXT");
+ensureColumn("places", "organic_status", "TEXT");
+ensureColumn("places", "organic_details", "TEXT");
+ensureColumn("places", "seed_oil_free_level", "TEXT");
+ensureColumn("places", "refined_sugar_free", "TEXT");
+ensureColumn("places", "source_url", "TEXT");
+
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
+  CREATE INDEX IF NOT EXISTS idx_places_source ON places(source);
+`);
+
+let placeCache = null;
 
 function rowToPlace(row) {
   return {
@@ -83,16 +101,63 @@ function rowToPlace(row) {
     createdAt: row.created_at,
     verificationTags: row.verification_tags ? JSON.parse(row.verification_tags) : [],
     verificationNote: row.verification_note || "",
+    brand: row.brand || "",
+    venueType: row.venue_type || "",
+    zip: row.zip || "",
+    cookingOils: row.cooking_oils || "",
+    organicStatus: row.organic_status || "",
+    organicDetails: row.organic_details || "",
+    seedOilFreeLevel: row.seed_oil_free_level || "",
+    refinedSugarFree: row.refined_sugar_free || "",
+    sourceUrl: row.source_url || "",
   };
+}
+
+function refreshPlaceCache() {
+  placeCache = db.prepare("SELECT * FROM places").all().map(rowToPlace);
+  return placeCache;
 }
 
 const insertPlace = db.prepare(`
   INSERT OR REPLACE INTO places (
     id, name, categories, lat, lon, address, city, region, country,
     highlights, website, notes, market_days, featured, source, created_at,
-    verification_tags, verification_note
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
+    organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
+
+function writePlace(place, source, createdAt) {
+  insertPlace.run(
+    place.id,
+    place.name,
+    JSON.stringify(place.categories || []),
+    place.lat,
+    place.lon,
+    place.address || "",
+    place.city || "",
+    place.region || "",
+    place.country || "",
+    JSON.stringify(place.highlights || []),
+    place.website || "",
+    place.notes || "",
+    place.marketDays || "",
+    place.featured ? 1 : 0,
+    source,
+    createdAt,
+    JSON.stringify(place.verificationTags || []),
+    place.verificationNote || "",
+    place.brand || "",
+    place.venueType || "",
+    place.zip || "",
+    place.cookingOils || "",
+    place.organicStatus || "",
+    place.organicDetails || "",
+    place.seedOilFreeLevel || "",
+    place.refinedSugarFree || "",
+    place.sourceUrl || "",
+  );
+}
 
 export function seedCurated() {
   if (!fs.existsSync(curatedPath)) {
@@ -103,26 +168,59 @@ export function seedCurated() {
   const now = new Date().toISOString();
   db.exec("BEGIN");
   try {
-    for (const place of curated) {
-      insertPlace.run(
-        place.id,
-        place.name,
-        JSON.stringify(place.categories || []),
-        place.lat,
-        place.lon,
-        place.address || "",
-        place.city || "",
-        place.region || "",
-        place.country || "",
-        JSON.stringify(place.highlights || []),
-        place.website || "",
-        place.notes || "",
-        place.marketDays || "",
-        place.featured ? 1 : 0,
-        "curated",
-        now,
-        JSON.stringify(place.verificationTags || []),
-        place.verificationNote || "",
+    for (const place of curated) writePlace(place, "curated", now);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  applyCuratedEnrichment();
+  refreshPlaceCache();
+  return curated.length;
+}
+
+function applyCuratedEnrichment() {
+  if (!fs.existsSync(enrichmentPath)) return 0;
+  const enrichments = JSON.parse(fs.readFileSync(enrichmentPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    for (const extra of enrichments) {
+      const current = getPlace(extra.id);
+      if (!current) continue;
+      const categories = [...new Set([...(current.categories || []), ...(extra.extraCategories || [])])].filter((cat) => {
+        if (extra.seedOilFreeLevel === "Maybe") return cat !== "seed_oil_free";
+        if (extra.seedOilFreeLevel === "Certified 100% Seed Oil Free" || extra.seedOilFreeLevel === "100% Seed Oil Free") {
+          return cat !== "maybe";
+        }
+        return true;
+      });
+      if (
+        (extra.seedOilFreeLevel === "Certified 100% Seed Oil Free" || extra.seedOilFreeLevel === "100% Seed Oil Free") &&
+        !categories.includes("seed_oil_free")
+      ) {
+        categories.push("seed_oil_free");
+      }
+      if (extra.seedOilFreeLevel === "Maybe" && !categories.includes("maybe")) categories.push("maybe");
+      writePlace(
+        {
+          ...current,
+          categories,
+          brand: extra.brand || current.brand,
+          venueType: extra.venueType || current.venueType,
+          zip: extra.zip || current.zip,
+          cookingOils: extra.cookingOils || current.cookingOils,
+          organicStatus: extra.organicStatus || current.organicStatus,
+          organicDetails: extra.organicDetails || current.organicDetails,
+          seedOilFreeLevel: extra.seedOilFreeLevel || current.seedOilFreeLevel,
+          refinedSugarFree: extra.refinedSugarFree || current.refinedSugarFree,
+          sourceUrl: extra.sourceUrl || current.sourceUrl,
+          website: extra.website || current.website,
+          notes: extra.notes || current.notes,
+          verificationNote: extra.verificationNote || current.verificationNote,
+        },
+        current.source,
+        current.createdAt || now,
       );
     }
     db.exec("COMMIT");
@@ -130,11 +228,175 @@ export function seedCurated() {
     db.exec("ROLLBACK");
     throw err;
   }
-  return curated.length;
+  return enrichments.length;
+}
+
+export function seedUsVerified() {
+  if (!fs.existsSync(usVerifiedPath)) {
+    console.warn("US verified dataset missing at", usVerifiedPath);
+    return 0;
+  }
+  const places = JSON.parse(fs.readFileSync(usVerifiedPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM places WHERE source = 'us-verified'").run();
+    for (const place of places) writePlace(place, "us-verified", now);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  refreshPlaceCache();
+  return places.length;
 }
 
 export function listPlaces() {
-  return db.prepare("SELECT * FROM places ORDER BY featured DESC, name ASC").all().map(rowToPlace);
+  if (!placeCache) refreshPlaceCache();
+  return placeCache;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function placeMatchesQuery(place, q) {
+  if (!q) return true;
+  const haystack = [
+    place.name,
+    place.brand,
+    place.city,
+    place.region,
+    place.country,
+    place.address,
+    place.notes,
+    place.cookingOils,
+    place.organicDetails,
+    place.organicStatus,
+    place.seedOilFreeLevel,
+    place.venueType,
+    ...(place.highlights || []),
+  ]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+function inBounds(place, bounds) {
+  if (!bounds) return true;
+  if (place.lat < bounds.south || place.lat > bounds.north) return false;
+  if (bounds.north - bounds.south > 120 || Math.abs(bounds.east - bounds.west) > 300) return true;
+  if (bounds.west <= bounds.east) return place.lon >= bounds.west && place.lon <= bounds.east;
+  return place.lon >= bounds.west || place.lon <= bounds.east;
+}
+
+export function queryPlaces(options = {}) {
+  const q = String(options.q || "").trim().toLowerCase();
+  const category = options.category && options.category !== "all" ? options.category : "";
+  const includeMaybe = options.includeMaybe !== false;
+  const originLat = Number(options.lat);
+  const originLon = Number(options.lon);
+  const hasOrigin = Number.isFinite(originLat) && Number.isFinite(originLon);
+  const bounds = options.bounds || null;
+
+  const searched = listPlaces().filter((place) => placeMatchesQuery(place, q));
+  const counts = {
+    all: 0,
+    organic: 0,
+    seed_oil_free: 0,
+    maybe: 0,
+    raw_dairy: 0,
+    organic_grocery: 0,
+    farmers_market: 0,
+    bakery: 0,
+    refined_sugar_free: 0,
+  };
+  for (const place of searched) {
+    const isMaybe = place.categories.includes("maybe");
+    if (isMaybe) counts.maybe += 1;
+    if (!includeMaybe && isMaybe) continue;
+    counts.all += 1;
+    for (const cat of place.categories) {
+      if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
+    }
+  }
+
+  let matched = searched.filter((place) => {
+    if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
+    if (category && !place.categories.includes(category)) return false;
+    if (!inBounds(place, bounds)) return false;
+    return true;
+  });
+
+  if (hasOrigin) {
+    matched = matched.map((place) => ({
+      ...place,
+      distanceKm: haversineKm(originLat, originLon, place.lat, place.lon),
+    }));
+  }
+
+  const sort = options.sort || "featured";
+  matched.sort((a, b) => {
+    if (sort === "az") return a.name.localeCompare(b.name);
+    if (sort === "nearest" && hasOrigin) return (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9);
+    return Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name);
+  });
+
+  return { places: matched, counts, total: matched.length };
+}
+
+export function clusterMapPlaces(places, zoom) {
+  const cell = zoom <= 3 ? 14 : zoom <= 4 ? 8 : zoom <= 5 ? 3.6 : zoom <= 6 ? 1.6 : 0.6;
+  const groups = new Map();
+  for (const place of places) {
+    const key = `${Math.round(place.lat / cell)}:${Math.round(place.lon / cell)}`;
+    const group = groups.get(key);
+    if (group) group.push(place);
+    else groups.set(key, [place]);
+  }
+  const clusters = [];
+  const singles = [];
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      singles.push(compactPlace(group[0]));
+      continue;
+    }
+    const lat = group.reduce((sum, place) => sum + place.lat, 0) / group.length;
+    const lon = group.reduce((sum, place) => sum + place.lon, 0) / group.length;
+    clusters.push({
+      id: `cluster-${lat.toFixed(3)}-${lon.toFixed(3)}-${group.length}`,
+      lat,
+      lon,
+      count: group.length,
+    });
+  }
+  return { clusters, places: singles };
+}
+
+export function compactPlace(place) {
+  return {
+    id: place.id,
+    name: place.name,
+    categories: place.categories,
+    lat: place.lat,
+    lon: place.lon,
+    city: place.city,
+    region: place.region,
+    country: place.country,
+    featured: place.featured,
+    source: place.source,
+    seedOilFreeLevel: place.seedOilFreeLevel || "",
+    organicStatus: place.organicStatus || "",
+    venueType: place.venueType || "",
+    refinedSugarFree: place.refinedSugarFree || "",
+    distanceKm: place.distanceKm,
+  };
 }
 
 export function getPlace(id) {
@@ -145,26 +407,29 @@ export function getPlace(id) {
 export function addPlace(input) {
   const id = `community-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const createdAt = new Date().toISOString();
-  insertPlace.run(
-    id,
-    input.name,
-    JSON.stringify(input.categories),
-    input.lat,
-    input.lon,
-    input.address || "",
-    input.city || "",
-    input.region || "",
-    input.country || "",
-    JSON.stringify(input.highlights || []),
-    input.website || "",
-    input.notes || "",
-    input.marketDays || "",
-    0,
+  writePlace(
+    {
+      id,
+      name: input.name,
+      categories: input.categories,
+      lat: input.lat,
+      lon: input.lon,
+      address: input.address || "",
+      city: input.city || "",
+      region: input.region || "",
+      country: input.country || "",
+      highlights: input.highlights || [],
+      website: input.website || "",
+      notes: input.notes || "",
+      marketDays: input.marketDays || "",
+      featured: false,
+      verificationTags: input.verificationTags || [],
+      verificationNote: input.verificationNote || "",
+    },
     "community",
     createdAt,
-    JSON.stringify(input.verificationTags || []),
-    input.verificationNote || "",
   );
+  refreshPlaceCache();
   return getPlace(id);
 }
 

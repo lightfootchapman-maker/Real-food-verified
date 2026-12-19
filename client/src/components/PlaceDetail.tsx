@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { categoryLabel } from "../categories";
+import { placeBadges } from "../categories";
 import { fetchComments, formatDistance, mapsLinks, postComment } from "../api";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
@@ -52,9 +52,10 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
     }
   }
 
-  const howWeKnow =
+  const howWeKnow = (
     place.verificationNote ||
-    "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go.";
+    "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go."
+  ).replace(/\s*Source:\s*https?:\/\/\S+/gi, "");
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
@@ -74,9 +75,9 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         </button>
       </div>
       <div className="badge-row">
-        {place.categories.map((cat) => (
-          <span key={cat} className={`badge badge-${cat}`}>
-            {categoryLabel(cat)}
+        {placeBadges(place).map((badge) => (
+          <span key={badge.key} className={`badge ${badge.className}`}>
+            {badge.label}
           </span>
         ))}
       </div>
@@ -94,7 +95,23 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
           </div>
         )}
         <p>{howWeKnow}</p>
+        {place.cookingOils && !howWeKnow.includes(place.cookingOils) && (
+          <p>
+            <strong>Cooking oils:</strong> {place.cookingOils}
+          </p>
+        )}
+        {place.notes && !howWeKnow.includes(place.notes) && (
+          <p>
+            <strong>Notes:</strong> {place.notes}
+          </p>
+        )}
       </section>
+
+      {place.organicDetails && (
+        <p>
+          <strong>Organic details:</strong> {place.organicDetails}
+        </p>
+      )}
 
       {place.highlights.length > 0 && (
         <ul className="highlight-list">
@@ -109,7 +126,6 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         </p>
       )}
       <p className="detail-address">{place.address || [place.city, place.country].filter(Boolean).join(", ")}</p>
-      {place.notes && <p className="detail-notes">{place.notes}</p>}
       <div className="detail-actions">
         <a className="btn btn-primary" href={links.google} target="_blank" rel="noreferrer">
           Google Maps
@@ -120,6 +136,11 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         {place.website && (
           <a className="btn btn-ghost" href={place.website} target="_blank" rel="noreferrer">
             Website
+          </a>
+        )}
+        {place.sourceUrl && (
+          <a className="btn btn-ghost" href={place.sourceUrl} target="_blank" rel="noreferrer">
+            Source
           </a>
         )}
         <button type="button" className="btn btn-ghost" onClick={onShowMap}>

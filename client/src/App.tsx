@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   cancelDemoSubscription,
   discoverNearby,
   fetchBillingStatus,
-  fetchPlaces,
+  fetchFeed,
+  fetchMapPlaces,
+  fetchPlace,
   haversineKm,
   searchPlaces,
 } from "./api";
@@ -15,10 +17,21 @@ import { MapView } from "./components/MapView";
 import { PlaceCard } from "./components/PlaceCard";
 import { PlaceDetail } from "./components/PlaceDetail";
 import { SubscriptionModal } from "./components/SubscriptionModal";
-import type { CategoryId, Place, SortMode, ViewMode } from "./types";
+import type { CategoryId, MapBounds, MapPlace, Place, PlaceCounts, SortMode, ViewMode } from "./types";
 
 const SAVE_KEY = "real-food-verified-saved";
 const TOKEN_KEY = "real-food-verified-token";
+const EMPTY_COUNTS: PlaceCounts = {
+  all: 0,
+  organic: 0,
+  seed_oil_free: 0,
+  maybe: 0,
+  raw_dairy: 0,
+  organic_grocery: 0,
+  farmers_market: 0,
+  bakery: 0,
+  refined_sugar_free: 0,
+};
 
 function loadSaved() {
   try {
@@ -39,12 +52,32 @@ function useIsMobile() {
   return mobile;
 }
 
+function liveMatches(place: Place, category: CategoryId, query: string, includeMaybe: boolean) {
+  if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
+  if (category !== "all" && !place.categories.includes(category)) return false;
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [place.name, place.city, place.region, place.country, place.address, place.notes, ...(place.highlights || [])]
+    .join(" ")
+    .toLowerCase()
+    .includes(q);
+}
+
 export default function App() {
   const mobile = useIsMobile();
-  const [places, setPlaces] = useState<Place[]>([]);
+  const [feedPlaces, setFeedPlaces] = useState<Place[]>([]);
+  const [mapPlaces, setMapPlaces] = useState<MapPlace[]>([]);
+  const [mapClusters, setMapClusters] = useState<{ id: string; lat: number; lon: number; count: number }[]>([]);
+  const [mapZoom, setMapZoom] = useState(2.4);
   const [livePlaces, setLivePlaces] = useState<Place[]>([]);
+  const [counts, setCounts] = useState<PlaceCounts>(EMPTY_COUNTS);
+  const [feedTotal, setFeedTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [category, setCategory] = useState<CategoryId>("all");
+  const [includeMaybe, setIncludeMaybe] = useState(true);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [placeSearch, setPlaceSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("featured");
   const [view, setView] = useState<ViewMode>("split");
@@ -52,6 +85,7 @@ export default function App() {
   const [saved, setSaved] = useState<Set<string>>(loadSaved);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [origin, setOrigin] = useState<{ lat: number; lon: number; label: string } | null>(null);
+  const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [status, setStatus] = useState("Loading the world map…");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -59,17 +93,17 @@ export default function App() {
   const [memberToken, setMemberToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [memberPlan, setMemberPlan] = useState<string | null>(null);
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom?: number; token: number } | null>(null);
-  const [carouselOpen, setCarouselOpen] = useState(true);
+  const [carouselOpen, setCarouselOpen] = useState(false);
+  const feedRef = useRef<HTMLElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const loadingMore = useRef(false);
   const isMember = Boolean(memberToken && memberPlan);
+  const originPoint = origin || userLocation;
 
   useEffect(() => {
-    fetchPlaces()
-      .then((rows) => {
-        setPlaces(rows);
-        setStatus(`${rows.length} curated and community spots on the map`);
-      })
-      .catch(() => setStatus("Could not load places. Refresh to try again."));
-  }, []);
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 220);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   useEffect(() => {
     if (!memberToken) {
@@ -97,69 +131,157 @@ export default function App() {
     if (!mobile && view !== "split" && view !== "map" && view !== "feed") setView("split");
   }, [mobile, view]);
 
-  const merged = useMemo(() => {
-    const byId = new Map<string, Place>();
-    for (const place of [...places, ...livePlaces]) byId.set(place.id, place);
-    const originPoint = origin || userLocation;
-    return [...byId.values()].map((place) => ({
-      ...place,
-      distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
-    }));
-  }, [places, livePlaces, origin, userLocation]);
+  const queryBase = useMemo(
+    () => ({
+      q: debouncedQuery,
+      category,
+      includeMaybe,
+      sort,
+      lat: originPoint?.lat,
+      lon: originPoint?.lon,
+    }),
+    [debouncedQuery, category, includeMaybe, sort, originPoint],
+  );
 
-  const searched = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return merged;
-    return merged.filter((place) =>
-      [place.name, place.city, place.region, place.country, place.address, place.notes, ...(place.highlights || [])]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+  useEffect(() => {
+    let cancelled = false;
+    setPage(1);
+    fetchFeed({ ...queryBase, page: 1, pageSize: 24 })
+      .then((result) => {
+        if (cancelled) return;
+        setFeedPlaces(result.places);
+        setFeedTotal(result.total);
+        setHasMore(result.hasMore);
+        setCounts(result.counts);
+        setStatus(`${result.counts.all.toLocaleString()} spots on the Real Food Verified map`);
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("Could not load places. Refresh to try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [queryBase]);
+
+  useEffect(() => {
+    if (page === 1) return;
+    let cancelled = false;
+    loadingMore.current = true;
+    fetchFeed({ ...queryBase, page, pageSize: 24 })
+      .then((result) => {
+        if (cancelled) return;
+        setFeedPlaces((prev) => {
+          const seen = new Set(prev.map((place) => place.id));
+          return [...prev, ...result.places.filter((place) => !seen.has(place.id))];
+        });
+        setHasMore(result.hasMore);
+        setFeedTotal(result.total);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        loadingMore.current = false;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, queryBase]);
+
+  useEffect(() => {
+    if (!bounds) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      fetchMapPlaces({ ...queryBase, bounds, zoom: mapZoom })
+        .then((result) => {
+          if (cancelled) return;
+          setMapPlaces(result.places);
+          setMapClusters(result.clusters || []);
+        })
+        .catch(() => undefined);
+    }, 160);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [bounds, mapZoom, queryBase]);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    const root = feedRef.current;
+    if (!node || !root || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !loadingMore.current) {
+          setPage((current) => current + 1);
+        }
+      },
+      { root, rootMargin: "240px" },
     );
-  }, [merged, query]);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, feedPlaces.length, view]);
 
-  const counts = useMemo(() => {
-    const next = {
-      all: searched.length,
-      organic: 0,
-      seed_oil_free: 0,
-      raw_dairy: 0,
-      organic_grocery: 0,
-      farmers_market: 0,
-    } as Record<CategoryId, number>;
-    for (const place of searched) {
-      for (const cat of place.categories) next[cat] += 1;
-    }
-    return next;
-  }, [searched]);
+  const visibleLive = useMemo(() => {
+    return livePlaces
+      .filter((place) => liveMatches(place, category, debouncedQuery, includeMaybe))
+      .map((place) => ({
+        ...place,
+        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
+      }));
+  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint]);
 
-  const visible = useMemo(() => {
-    const filtered = category === "all" ? searched : searched.filter((p) => p.categories.includes(category));
-    const sorted = [...filtered];
-    if (sort === "az") sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else if (sort === "nearest" && (origin || userLocation)) {
-      sorted.sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
-    } else {
-      sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
+  const visibleFeed = useMemo(() => {
+    const byId = new Map<string, Place>();
+    for (const place of [...visibleLive, ...feedPlaces]) byId.set(place.id, place);
+    return [...byId.values()];
+  }, [visibleLive, feedPlaces]);
+
+  const visibleMap = useMemo(() => {
+    const byId = new Map<string, MapPlace>();
+    for (const place of mapPlaces) byId.set(place.id, place);
+    for (const place of visibleLive) {
+      if (!bounds) {
+        byId.set(place.id, place);
+        continue;
+      }
+      if (place.lat <= bounds.north && place.lat >= bounds.south && place.lon <= bounds.east && place.lon >= bounds.west) {
+        byId.set(place.id, place);
+      }
     }
-    return sorted;
-  }, [searched, category, sort, origin, userLocation]);
+    return [...byId.values()];
+  }, [mapPlaces, visibleLive, bounds]);
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
-  async function runDiscover(lat: number, lon: number, label: string) {
+  async function openPlace(place: MapPlace | Place) {
+    if ("address" in place && place.address != null && "highlights" in place) {
+      setSelected(place as Place);
+      return;
+    }
+    try {
+      const full = await fetchPlace(place.id);
+      setSelected({
+        ...full,
+        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm,
+      });
+    } catch {
+      setStatus("Could not open that spot.");
+    }
+  }
+
+  async function runDiscover(lat: number, lon: number, label: string, zoom = 11, nearest = true) {
     setBusy(true);
-    setOrigin({ lat, lon, label });
-    setFlyTo({ lat, lon, zoom: 11, token: Date.now() });
-    setSort("nearest");
+    if (nearest) setOrigin({ lat, lon, label });
+    else setOrigin(null);
+    setFlyTo({ lat, lon, zoom, token: Date.now() });
+    if (nearest) setSort("nearest");
+    setStatus(`Showing spots near ${label}.`);
+    setBusy(false);
     try {
       const result = await discoverNearby(lat, lon);
       setLivePlaces(result.places);
       setStatus(result.message);
     } catch {
-      setStatus("Live discovery is unavailable. Showing the curated Real Food Verified map.");
-    } finally {
-      setBusy(false);
+      setStatus("Live discovery is unavailable. Showing the Real Food Verified map.");
     }
   }
 
@@ -198,7 +320,8 @@ export default function App() {
         return;
       }
       const hit = results[0];
-      await runDiscover(hit.lat, hit.lon, hit.label);
+      const countrySearch = !hit.city || hit.label.toLowerCase() === hit.country.toLowerCase();
+      await runDiscover(hit.lat, hit.lon, hit.label, countrySearch ? 4 : 11, !countrySearch);
     } catch {
       setStatus("City search is unavailable right now.");
     } finally {
@@ -243,6 +366,7 @@ export default function App() {
   const showMap = view === "map" || view === "split";
   const showFeed = view === "feed" || view === "split";
   const mapOnlyMobile = mobile && view === "map";
+  const resultCount = category === "all" ? counts.all : counts[category];
 
   return (
     <div className={`app view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
@@ -304,6 +428,10 @@ export default function App() {
             <option value="az">A–Z</option>
           </select>
         </label>
+        <label className="maybe-toggle">
+          <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
+          Show Maybe spots
+        </label>
         <div className="view-toggle" role="group" aria-label="View mode">
           {mobile ? (
             <>
@@ -329,8 +457,9 @@ export default function App() {
           )}
         </div>
         <p className="result-count">
-          {visible.length} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
+          {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
           {origin ? ` · ${origin.label}` : ""}
+          {feedTotal !== resultCount ? ` · ${feedTotal.toLocaleString()} in this list` : ""}
         </p>
       </div>
 
@@ -342,26 +471,31 @@ export default function App() {
         {showMap && (
           <section className="map-pane">
             <MapView
-              places={visible}
+              places={visibleMap}
+              clusters={mapClusters}
               selectedId={selected?.id ?? null}
               category={category}
               userLocation={userLocation}
               flyTo={flyTo}
-              onSelect={setSelected}
+              onSelect={(place) => void openPlace(place)}
+              onBoundsChange={(nextBounds, zoom) => {
+                setBounds(nextBounds);
+                setMapZoom(zoom);
+              }}
             />
-            {mapOnlyMobile && carouselOpen && visible.length > 0 && (
+            {mapOnlyMobile && carouselOpen && visibleMap.length > 0 && (
               <div className="map-carousel">
                 <div className="map-carousel-head">
                   <strong>
-                    {visible.length} {activeLabel}
+                    {(visibleMap.length + mapClusters.reduce((sum, cluster) => sum + cluster.count, 0)).toLocaleString()} {activeLabel}
                   </strong>
                   <button type="button" className="text-btn" onClick={() => setCarouselOpen(false)}>
                     Hide
                   </button>
                 </div>
                 <div className="map-carousel-track">
-                  {visible.slice(0, 16).map((place) => (
-                    <button key={place.id} type="button" className="carousel-card" onClick={() => setSelected(place)}>
+                  {visibleMap.slice(0, 16).map((place) => (
+                    <button key={place.id} type="button" className="carousel-card" onClick={() => void openPlace(place)}>
                       <span>{place.name}</span>
                       <small>{place.city || place.country}</small>
                     </button>
@@ -378,23 +512,26 @@ export default function App() {
         )}
 
         {showFeed && (
-          <section className="feed-pane" aria-label="Scroll-through places">
-            {visible.length === 0 ? (
+          <section className="feed-pane" aria-label="Scroll-through places" ref={feedRef}>
+            {visibleFeed.length === 0 ? (
               <div className="empty-feed">
                 <h2>No spots in this view</h2>
                 <p>Try All, another category, or a wider city search.</p>
               </div>
             ) : (
-              visible.map((place) => (
-                <PlaceCard
-                  key={place.id}
-                  place={place}
-                  saved={saved.has(place.id)}
-                  onOpen={() => setSelected(place)}
-                  onShowMap={() => showOnMap(place)}
-                  onToggleSave={() => toggleSave(place.id)}
-                />
-              ))
+              <>
+                {visibleFeed.map((place) => (
+                  <PlaceCard
+                    key={place.id}
+                    place={place}
+                    saved={saved.has(place.id)}
+                    onOpen={() => void openPlace(place)}
+                    onShowMap={() => showOnMap(place)}
+                    onToggleSave={() => toggleSave(place.id)}
+                  />
+                ))}
+                {hasMore && <div ref={sentinelRef} className="feed-sentinel">Loading more spots…</div>}
+              </>
             )}
           </section>
         )}
@@ -402,7 +539,7 @@ export default function App() {
 
       {selected && (
         <PlaceDetail
-          place={visible.find((p) => p.id === selected.id) || selected}
+          place={selected}
           saved={saved.has(selected.id)}
           onClose={() => setSelected(null)}
           onToggleSave={() => toggleSave(selected.id)}
@@ -429,7 +566,7 @@ export default function App() {
           token={memberToken}
           onClose={() => setAdding(false)}
           onCreated={(place) => {
-            setPlaces((prev) => [place, ...prev]);
+            setFeedPlaces((prev) => [place, ...prev]);
             setAdding(false);
             setSelected(place);
             setFlyTo({ lat: place.lat, lon: place.lon, zoom: 13, token: Date.now() });

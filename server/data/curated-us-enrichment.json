@@ -1,0 +1,385 @@
+[
+  {
+    "id": "curated-017",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "90038",
+    "cookingOils": "Beef Tallow, Butter",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/petit-trois-los-angeles",
+    "website": "https://petittrois.com",
+    "notes": "Maybe: Uses Beef Tallow, Butter for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries are fried in beef tallow)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow, Butter. Maybe: Uses Beef Tallow, Butter for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries are fried in beef tallow) Source: https://localfats.com/map/petit-trois-los-angeles"
+  },
+  {
+    "id": "curated-016",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "90036",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/republique-los-angeles",
+    "website": "https://republiquela.com",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Uses tallow in some dishes; Café, restaurant, and bakery; Modern French cuisine)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Uses tallow in some dishes; Café, restaurant, and bakery; Modern French cuisine) Source: https://localfats.com/map/republique-los-angeles"
+  },
+  {
+    "id": "curated-021",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "90026",
+    "cookingOils": "Beef Tallow, Butter, Olive Oil, Coconut Oil",
+    "organicStatus": "Organic Ingredients",
+    "organicDetails": "We are LA's first Regenerative Kitchen & Brewery supporting local regenerative and organic farmers who make it their life's mission to partner with nature to regenerate the...",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/sage-regenerative-kitchen-brewery-echo-park-los-angeles-ca",
+    "website": "https://sageregenkitchen.com",
+    "notes": "Maybe: Uses Beef Tallow, Butter, Olive Oil, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed.",
+    "extraCategories": [
+      "maybe",
+      "organic"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow, Butter, Olive Oil, Coconut Oil. We are LA's first Regenerative Kitchen & Brewery supporting local regenerative and organic farmers who make it their life's mission to partner with nature to regenerate the... Maybe: Uses Beef Tallow, Butter, Olive Oil, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. Source: https://localfats.com/map/sage-regenerative-kitchen-brewery-echo-park-los-angeles-ca"
+  },
+  {
+    "id": "curated-020",
+    "brand": "Talo Organic",
+    "venueType": "Restaurant",
+    "zip": "",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Organic Ingredients",
+    "organicDetails": "Name/listing indicates organic kitchen.",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://seedoiltracker.com/v/talo-organic",
+    "website": "",
+    "notes": "Verified by Seed Oil Tracker as cooking in beef tallow.",
+    "extraCategories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Beef Tallow. Name/listing indicates organic kitchen. Verified by Seed Oil Tracker as cooking in beef tallow. Source: https://seedoiltracker.com/v/talo-organic"
+  },
+  {
+    "id": "curated-018",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "90041",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/the-oinkster-los-angeles",
+    "website": "https://theoinkster.com",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries their Belgian-style frites in beef fat; Second fry is in rice bran oil)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries their Belgian-style frites in beef fat; Second fry is in rice bran oil) Source: https://localfats.com/map/the-oinkster-los-angeles"
+  },
+  {
+    "id": "curated-080",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "33139",
+    "cookingOils": "Butter, Coconut Oil",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/pura-vida-south-of-fifth-miami-beach-fl",
+    "website": "https://puravidamiami.com",
+    "notes": "Maybe: Uses Butter, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed.",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Butter, Coconut Oil. Maybe: Uses Butter, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. Source: https://localfats.com/map/pura-vida-south-of-fifth-miami-beach-fl"
+  },
+  {
+    "id": "curated-045",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "60642",
+    "cookingOils": "Beef Tallow, Butter, Ghee, Olive Oil",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/arts-drive-in-chicago-il",
+    "website": "https://artschi.com",
+    "notes": "",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Beef Tallow, Butter, Ghee, Olive Oil. Source: https://localfats.com/map/arts-drive-in-chicago-il"
+  },
+  {
+    "id": "curated-046",
+    "brand": "True Food Kitchen",
+    "venueType": "Restaurant",
+    "zip": "60654",
+    "cookingOils": "Olive Oil, Avocado Oil",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/true-food-kitchen-w-erie-st-chicago-il",
+    "website": "https://www.truefoodkitchen.com/locations/chicago/",
+    "notes": "Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil. Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil Source: https://localfats.com/map/true-food-kitchen-w-erie-st-chicago-il"
+  },
+  {
+    "id": "curated-005",
+    "brand": "Springbone Kitchen",
+    "venueType": "Restaurant",
+    "zip": "11211",
+    "cookingOils": "Olive Oil, Avocado Oil, Grass-Fed Ghee",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Yes",
+    "sourceUrl": "https://springbone.com/pages/locations",
+    "website": "https://springbone.com",
+    "notes": "100% gluten-free, refined sugar-free, seed-oil-free menu with 100% grass-fed beef and housemade bone broth.",
+    "extraCategories": [
+      "seed_oil_free",
+      "refined_sugar_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil, Grass-Fed Ghee. 100% gluten-free, refined sugar-free, seed-oil-free menu with 100% grass-fed beef and housemade bone broth. Source: https://springbone.com/pages/locations"
+  },
+  {
+    "id": "curated-001",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10014",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/4-charles-prime-rib-new-york",
+    "website": "https://www.4charlesprimerib.com",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries are prepared in beef tallow)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Fries are prepared in beef tallow) Source: https://localfats.com/map/4-charles-prime-rib-new-york"
+  },
+  {
+    "id": "curated-008",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10010",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/cote-korean-steakhouse-new-york",
+    "website": "https://cotenyc.com",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options) Source: https://localfats.com/map/cote-korean-steakhouse-new-york"
+  },
+  {
+    "id": "curated-002",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10010",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/hawksmoor-nyc-new-york",
+    "website": "https://hawksmoornyc.com",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options; Fries are cooked in beef tallow)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options; Fries are cooked in beef tallow) Source: https://localfats.com/map/hawksmoor-nyc-new-york"
+  },
+  {
+    "id": "curated-003",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10009",
+    "cookingOils": "Beef Tallow, Butter, Ghee, Pork Lard",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/hearth-new-york",
+    "website": "https://restauranthearth.com",
+    "notes": "Gluten Free Options; Fries prepared in beef tallow",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Beef Tallow, Butter, Ghee, Pork Lard. Gluten Free Options; Fries prepared in beef tallow Source: https://localfats.com/map/hearth-new-york"
+  },
+  {
+    "id": "curated-010",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10011",
+    "cookingOils": "Butter, Ghee",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/locanut-17th-st-new-york",
+    "website": "https://locanut.com",
+    "notes": "Gluten Free Options; Serves grass-fed beef; Serves wild caught salmon; Pasture raised chicken and eggs",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Butter, Ghee. Gluten Free Options; Serves grass-fed beef; Serves wild caught salmon; Pasture raised chicken and eggs Source: https://localfats.com/map/locanut-17th-st-new-york"
+  },
+  {
+    "id": "curated-011",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10011",
+    "cookingOils": "Beef Tallow",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/pubkey-new-york-ny",
+    "website": "https://pubkey.bar",
+    "notes": "Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed.",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow. Maybe: Uses Beef Tallow for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. Source: https://localfats.com/map/pubkey-new-york-ny"
+  },
+  {
+    "id": "curated-009",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "10012",
+    "cookingOils": "Beef Tallow, Butter, Ghee, Olive Oil, Avocado Oil",
+    "organicStatus": "Organic Ingredients",
+    "organicDetails": "Completely seed oil free meal delivery prep for NYC that does all organic high quality meals, bone broth and breakfast.",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/pure-plate-ny",
+    "website": "https://eatpureplate.com",
+    "notes": "Gluten Free Options",
+    "extraCategories": [
+      "seed_oil_free",
+      "organic"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Beef Tallow, Butter, Ghee, Olive Oil, Avocado Oil. Completely seed oil free meal delivery prep for NYC that does all organic high quality meals, bone broth and breakfast. Gluten Free Options Source: https://localfats.com/map/pure-plate-ny"
+  },
+  {
+    "id": "curated-004",
+    "brand": "Springbone Kitchen",
+    "venueType": "Restaurant",
+    "zip": "10012",
+    "cookingOils": "Butter, Olive Oil",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "Maybe",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/springbone-kitchen-greenwich-village",
+    "website": "https://order.springbone.com",
+    "notes": "Maybe: Uses Butter, Olive Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options; Cooks with butter or olive oil; Grass fed beef options)",
+    "extraCategories": [
+      "maybe"
+    ],
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Butter, Olive Oil. Maybe: Uses Butter, Olive Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. (Gluten Free Options; Cooks with butter or olive oil; Grass fed beef options) Source: https://localfats.com/map/springbone-kitchen-greenwich-village"
+  },
+  {
+    "id": "curated-004",
+    "brand": "Springbone Kitchen",
+    "venueType": "Restaurant",
+    "zip": "10012",
+    "cookingOils": "Olive Oil, Avocado Oil, Grass-Fed Ghee",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Yes",
+    "sourceUrl": "https://springbone.com/pages/locations",
+    "website": "https://springbone.com",
+    "notes": "100% gluten-free, refined sugar-free, seed-oil-free menu with 100% grass-fed beef and housemade bone broth.",
+    "extraCategories": [
+      "seed_oil_free",
+      "refined_sugar_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil, Grass-Fed Ghee. 100% gluten-free, refined sugar-free, seed-oil-free menu with 100% grass-fed beef and housemade bone broth. Source: https://springbone.com/pages/locations"
+  },
+  {
+    "id": "curated-049",
+    "brand": "Independent",
+    "venueType": "Restaurant",
+    "zip": "37069",
+    "cookingOils": "Not Specified (100% Seed Oil Free)",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/herban-market-franklin",
+    "website": "https://herbanmarket.co",
+    "notes": "100% grass-fed pastured meats; Wild caught seafood",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Not Specified (100% Seed Oil Free). 100% grass-fed pastured meats; Wild caught seafood Source: https://localfats.com/map/herban-market-franklin"
+  },
+  {
+    "id": "curated-033",
+    "brand": "Dai Due",
+    "venueType": "Restaurant",
+    "zip": "78722",
+    "cookingOils": "Beef Tallow, Butter, Olive Oil, Pork Lard, Duck Fat",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/dai-due-austin",
+    "website": "https://daidue.com",
+    "notes": "Gluten Free Options",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Beef Tallow, Butter, Olive Oil, Pork Lard, Duck Fat. Gluten Free Options Source: https://localfats.com/map/dai-due-austin"
+  },
+  {
+    "id": "curated-167",
+    "brand": "True Food Kitchen",
+    "venueType": "Restaurant",
+    "zip": "78701",
+    "cookingOils": "Olive Oil, Avocado Oil",
+    "organicStatus": "Not Specified",
+    "organicDetails": "",
+    "seedOilFreeLevel": "100% Seed Oil Free",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://localfats.com/map/true-food-kitchen-seaholm-residences-austin-tx",
+    "website": "https://www.truefoodkitchen.com/locations/austin/",
+    "notes": "Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil",
+    "extraCategories": [
+      "seed_oil_free"
+    ],
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil. Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil Source: https://localfats.com/map/true-food-kitchen-seaholm-residences-austin-tx"
+  }
+]

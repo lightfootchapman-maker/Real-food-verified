@@ -1,4 +1,42 @@
-import type { Comment, GeoHit, Place, PlaceCategory } from "./types";
+import type { CategoryId, Comment, GeoHit, MapBounds, MapPlace, Place, PlaceCategory, PlaceCounts, SortMode } from "./types";
+
+export type PlaceQuery = {
+  q?: string;
+  category?: CategoryId;
+  includeMaybe?: boolean;
+  sort?: SortMode;
+  lat?: number;
+  lon?: number;
+  bounds?: MapBounds | null;
+  zoom?: number;
+  page?: number;
+  pageSize?: number;
+};
+
+function placeParams(query: PlaceQuery, mode: "feed" | "map") {
+  const params = new URLSearchParams();
+  params.set("mode", mode);
+  if (query.q) params.set("q", query.q);
+  if (query.category) params.set("category", query.category);
+  params.set("includeMaybe", query.includeMaybe === false ? "0" : "1");
+  if (query.sort) params.set("sort", query.sort);
+  if (query.lat != null && query.lon != null) {
+    params.set("lat", String(query.lat));
+    params.set("lon", String(query.lon));
+  }
+  if (query.zoom != null) params.set("zoom", String(query.zoom));
+  if (query.bounds) {
+    params.set("north", String(query.bounds.north));
+    params.set("south", String(query.bounds.south));
+    params.set("east", String(query.bounds.east));
+    params.set("west", String(query.bounds.west));
+  }
+  if (mode === "feed") {
+    params.set("page", String(query.page || 1));
+    params.set("pageSize", String(query.pageSize || 24));
+  }
+  return params;
+}
 
 async function parse<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
@@ -8,9 +46,28 @@ async function parse<T>(res: Response): Promise<T> {
   return data as T;
 }
 
-export async function fetchPlaces() {
-  const data = await parse<{ places: Place[] }>(await fetch("/api/places"));
-  return data.places;
+export async function fetchFeed(query: PlaceQuery) {
+  return parse<{
+    places: Place[];
+    total: number;
+    page: number;
+    pageSize: number;
+    hasMore: boolean;
+    counts: PlaceCounts;
+  }>(await fetch(`/api/places?${placeParams(query, "feed")}`));
+}
+
+export type MapCluster = { id: string; lat: number; lon: number; count: number };
+
+export async function fetchMapPlaces(query: PlaceQuery) {
+  return parse<{ places: MapPlace[]; clusters: MapCluster[]; total: number; counts: PlaceCounts }>(
+    await fetch(`/api/places?${placeParams(query, "map")}`),
+  );
+}
+
+export async function fetchPlace(id: string) {
+  const data = await parse<{ place: Place }>(await fetch(`/api/places/${encodeURIComponent(id)}`));
+  return data.place;
 }
 
 export async function searchPlaces(q: string) {

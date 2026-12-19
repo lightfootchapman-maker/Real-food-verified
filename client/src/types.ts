@@ -2,9 +2,12 @@ export type CategoryId =
   | "all"
   | "organic"
   | "seed_oil_free"
+  | "maybe"
   | "raw_dairy"
   | "organic_grocery"
-  | "farmers_market";
+  | "farmers_market"
+  | "bakery"
+  | "refined_sugar_free";
 
 export type PlaceCategory = Exclude<CategoryId, "all">;
 
@@ -23,11 +26,48 @@ export type Place = {
   notes: string;
   marketDays: string;
   featured: boolean;
-  source: "curated" | "community" | "osm" | string;
+  source: "curated" | "community" | "osm" | "us-verified" | string;
   createdAt?: string;
   distanceKm?: number;
   verificationTags?: string[];
   verificationNote?: string;
+  brand?: string;
+  venueType?: string;
+  zip?: string;
+  cookingOils?: string;
+  organicStatus?: string;
+  organicDetails?: string;
+  seedOilFreeLevel?: string;
+  refinedSugarFree?: string;
+  sourceUrl?: string;
+};
+
+export type MapPlace = Pick<
+  Place,
+  | "id"
+  | "name"
+  | "categories"
+  | "lat"
+  | "lon"
+  | "city"
+  | "region"
+  | "country"
+  | "featured"
+  | "source"
+  | "seedOilFreeLevel"
+  | "organicStatus"
+  | "venueType"
+  | "refinedSugarFree"
+  | "distanceKm"
+>;
+
+export type PlaceCounts = Record<CategoryId, number>;
+
+export type MapBounds = {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
 };
 
 export type Comment = {

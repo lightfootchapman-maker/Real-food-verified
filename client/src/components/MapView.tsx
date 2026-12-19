@@ -2,23 +2,26 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { MarkerClusterGroup, type MarkerCluster } from "leaflet.markercluster";
 import { categoryColor } from "../categories";
-import type { CategoryId, Place, PlaceCategory } from "../types";
+import type { MapCluster } from "../api";
+import type { CategoryId, MapBounds, MapPlace, PlaceCategory } from "../types";
 
 type Props = {
-  places: Place[];
+  places: MapPlace[];
+  clusters: MapCluster[];
   selectedId: string | null;
   category: CategoryId;
   userLocation: { lat: number; lon: number } | null;
   flyTo: { lat: number; lon: number; zoom?: number; token: number } | null;
-  onSelect: (place: Place) => void;
+  onSelect: (place: MapPlace) => void;
+  onBoundsChange: (bounds: MapBounds, zoom: number) => void;
 };
 
-function pinCategory(place: Place, filter: CategoryId): PlaceCategory {
+function pinCategory(place: MapPlace, filter: CategoryId): PlaceCategory {
   if (filter !== "all" && place.categories.includes(filter)) return filter;
   return place.categories[0] || "seed_oil_free";
 }
 
-function markerIcon(place: Place, filter: CategoryId, selected: boolean) {
+function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
   const cat = pinCategory(place, filter);
   const color = categoryColor(cat);
   return L.divIcon({
@@ -29,13 +32,16 @@ function markerIcon(place: Place, filter: CategoryId, selected: boolean) {
   });
 }
 
-export function MapView({ places, selectedId, category, userLocation, flyTo, onSelect }: Props) {
+export function MapView({ places, clusters, selectedId, category, userLocation, flyTo, onSelect, onBoundsChange }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<L.FeatureGroup | null>(null);
+  const summaryRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
   const onSelectRef = useRef(onSelect);
+  const onBoundsRef = useRef(onBoundsChange);
   onSelectRef.current = onSelect;
+  onBoundsRef.current = onBoundsChange;
 
   useEffect(() => {
     if (!rootRef.current || mapRef.current) return;
@@ -43,7 +49,13 @@ export function MapView({ places, selectedId, category, userLocation, flyTo, onS
       zoomControl: false,
       worldCopyJump: true,
       minZoom: 2,
-    }).setView([20, 10], 2.4);
+    }).fitBounds(
+      [
+        [24.2, -125.2],
+        [49.6, -66.4],
+      ],
+      { padding: [18, 18] },
+    );
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
       attribution: "Tiles &copy; Esri &mdash; Esri, USGS, NOAA",
@@ -67,35 +79,83 @@ export function MapView({ places, selectedId, category, userLocation, flyTo, onS
     });
     const clusterLayer = cluster as unknown as L.FeatureGroup;
     clusterLayer.addTo(map);
+    const summaryLayer = L.layerGroup().addTo(map);
     mapRef.current = map;
     clusterRef.current = clusterLayer;
+    summaryRef.current = summaryLayer;
+
+    const emitBounds = () => {
+      const bounds = map.getBounds().pad(0.18);
+      onBoundsRef.current(
+        {
+          north: bounds.getNorth(),
+          south: bounds.getSouth(),
+          east: bounds.getEast(),
+          west: bounds.getWest(),
+        },
+        map.getZoom(),
+      );
+    };
+    map.on("moveend", emitBounds);
+    map.on("zoomend", emitBounds);
 
     const resize = () => map.invalidateSize();
     const observer = new ResizeObserver(resize);
     observer.observe(rootRef.current);
-    setTimeout(resize, 80);
+    setTimeout(() => {
+      resize();
+      emitBounds();
+    }, 80);
 
     return () => {
       observer.disconnect();
+      map.off("moveend", emitBounds);
+      map.off("zoomend", emitBounds);
       map.remove();
       mapRef.current = null;
       clusterRef.current = null;
+      summaryRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    const cluster = clusterRef.current;
-    if (!cluster) return;
+    const cluster = clusterRef.current as unknown as {
+      clearLayers: () => void;
+      addLayers: (layers: L.Marker[]) => void;
+    } | null;
+    const summary = summaryRef.current;
+    if (!cluster || !summary) return;
     cluster.clearLayers();
-    for (const place of places) {
+    summary.clearLayers();
+    const markers = places.map((place) => {
       const marker = L.marker([place.lat, place.lon], {
         icon: markerIcon(place, category, place.id === selectedId),
         title: place.name,
       });
       marker.on("click", () => onSelectRef.current(place));
-      cluster.addLayer(marker);
+      return marker;
+    });
+    cluster.addLayers(markers);
+    for (const clusterPoint of clusters) {
+      const compact = window.innerWidth < 860;
+      const base = clusterPoint.count >= 500 ? 62 : clusterPoint.count >= 100 ? 54 : clusterPoint.count >= 20 ? 46 : 38;
+      const size = compact ? Math.round(base * 0.68) : base;
+      const marker = L.marker([clusterPoint.lat, clusterPoint.lon], {
+        icon: L.divIcon({
+          className: "verified-cluster-wrap",
+          html: `<span class="verified-cluster" style="width:${size}px;height:${size}px">${clusterPoint.count.toLocaleString()}</span>`,
+          iconSize: [size, size],
+        }),
+        title: `${clusterPoint.count.toLocaleString()} spots`,
+      });
+      marker.on("click", () => {
+        mapRef.current?.flyTo([clusterPoint.lat, clusterPoint.lon], Math.min((mapRef.current?.getZoom() || 3) + 2, 12), {
+          duration: 0.7,
+        });
+      });
+      summary.addLayer(marker);
     }
-  }, [places, selectedId, category]);
+  }, [places, clusters, selectedId, category]);
 
   useEffect(() => {
     const map = mapRef.current;

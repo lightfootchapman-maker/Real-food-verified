@@ -7,10 +7,14 @@ import {
   getPlace,
   getSubscriber,
   listComments,
+  clusterMapPlaces,
+  compactPlace,
   listPlaces,
+  queryPlaces,
   readCache,
   seedComments,
   seedCurated,
+  seedUsVerified,
   writeCache,
 } from "./db.js";
 import {
@@ -37,7 +41,9 @@ const VERIFY_TAGS = new Set([
 ]);
 
 seedCurated();
+const usCount = seedUsVerified();
 seedComments();
+console.log(`Seeded ${listPlaces().length} places, including ${usCount} US verified locations`);
 
 const app = express();
 app.use(express.json({ limit: "200kb" }));
@@ -46,8 +52,63 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, name: "Real Food Verified" });
 });
 
-app.get("/api/places", (_req, res) => {
-  res.json({ places: listPlaces() });
+function readPlaceQuery(req) {
+  const north = Number(req.query.north);
+  const south = Number(req.query.south);
+  const east = Number(req.query.east);
+  const west = Number(req.query.west);
+  const hasBounds = [north, south, east, west].every(Number.isFinite);
+  return {
+    q: String(req.query.q || ""),
+    category: String(req.query.category || "all"),
+    includeMaybe: String(req.query.includeMaybe ?? "1") !== "0",
+    sort: String(req.query.sort || "featured"),
+    lat: req.query.lat,
+    lon: req.query.lon,
+    bounds: hasBounds ? { north, south, east, west } : null,
+  };
+}
+
+app.get("/api/places", (req, res) => {
+  const query = readPlaceQuery(req);
+  const mode = String(req.query.mode || "feed");
+  const result = queryPlaces(query);
+  if (mode === "map") {
+    const zoom = Number(req.query.zoom) || 3;
+    if (result.places.length > 280 && zoom < 8) {
+      const clustered = clusterMapPlaces(result.places, zoom);
+      res.json({
+        places: clustered.places,
+        clusters: clustered.clusters,
+        total: result.total,
+        counts: result.counts,
+      });
+      return;
+    }
+    res.json({
+      places: result.places.map(compactPlace),
+      clusters: [],
+      total: result.total,
+      counts: result.counts,
+    });
+    return;
+  }
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = Math.min(60, Math.max(1, Number(req.query.pageSize) || 24));
+  const start = (page - 1) * pageSize;
+  res.json({
+    places: result.places.slice(start, start + pageSize),
+    total: result.total,
+    page,
+    pageSize,
+    hasMore: start + pageSize < result.total,
+    counts: result.counts,
+  });
+});
+
+app.get("/api/places/summary", (req, res) => {
+  const result = queryPlaces(readPlaceQuery(req));
+  res.json({ total: result.total, counts: result.counts });
 });
 
 app.get("/api/billing/config", (_req, res) => {
@@ -165,6 +226,12 @@ app.post("/api/places", requireSubscriber, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Could not save that spot." });
   }
+});
+
+app.get("/api/places/:id", (req, res) => {
+  const place = getPlace(req.params.id);
+  if (!place) return res.status(404).json({ error: "Spot not found." });
+  res.json({ place });
 });
 
 app.get("/api/places/:id/comments", (req, res) => {

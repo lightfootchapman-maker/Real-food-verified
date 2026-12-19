@@ -27,6 +27,8 @@ The official Real Food Verified mark lives at `client/public/real-food-verified-
 ## Data
 
 - Curated places live in `server/data/curated.json`
+- Verified US restaurants and bakeries live in `server/data/us-verified.json`, with coordinates from an offline ZIP and city lookup
+- The map asks for pins in the current view, and the scroll feed loads 24 spots at a time
 - Community submissions and the Overpass cache are stored in `data/real-food-verified.db`
 - **Near Me** and city search query OpenStreetMap Overpass for nearby markets, farm shops, and organic spots, then fall back to the curated map if live discovery is slow
 
