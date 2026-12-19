@@ -1,4 +1,5 @@
 import type { Comment, Place } from "../types";
+import { isGoogleAccount } from "../owner";
 import { loadVerifiedIds, pendingPlaceIds } from "../verifiedStore";
 
 export type OfflineProduct = {
@@ -40,6 +41,7 @@ export type OfflineUser = {
   avatarUrl: string;
   provider: string;
   preview: boolean;
+  sub: string;
 };
 
 export type OfflineSubscription = {
@@ -96,11 +98,17 @@ export async function loadSnapshot(): Promise<Snapshot> {
 }
 
 export function readUser() {
-  return readJson<OfflineUser | null>(USER_KEY, null);
+  const user = readJson<OfflineUser | null>(USER_KEY, null);
+  if (!user) return null;
+  if (!isGoogleAccount(user)) {
+    localStorage.removeItem(USER_KEY);
+    return null;
+  }
+  return user;
 }
 
 export function writeUser(user: OfflineUser | null) {
-  if (!user) localStorage.removeItem(USER_KEY);
+  if (!user || !isGoogleAccount(user)) localStorage.removeItem(USER_KEY);
   else writeJson(USER_KEY, user);
 }
 

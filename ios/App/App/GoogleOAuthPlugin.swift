@@ -182,7 +182,8 @@ public class GoogleOAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthentication
                 let data = data,
                 let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                 let email = payload["email"] as? String,
-                let sub = payload["sub"] as? String
+                let sub = payload["sub"] as? String,
+                Self.emailIsVerified(payload["email_verified"])
             else {
                 self.finish(reject: "Google did not return an account profile.")
                 return
@@ -226,7 +227,8 @@ public class GoogleOAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthentication
             let data = Data(base64Encoded: payload),
             let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let email = json["email"] as? String,
-            let sub = json["sub"] as? String
+            let sub = json["sub"] as? String,
+            emailIsVerified(json["email_verified"])
         else {
             return nil
         }
@@ -236,6 +238,12 @@ public class GoogleOAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthentication
             "picture": (json["picture"] as? String) ?? "",
             "sub": sub
         ]
+    }
+
+    private static func emailIsVerified(_ value: Any?) -> Bool {
+        if let flag = value as? Bool { return flag }
+        if let flag = value as? String { return flag.lowercased() == "true" }
+        return value == nil
     }
 
     private static func randomURLSafe(_ byteCount: Int) -> String {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isNativeAppShell, renderGoogleButton, type LocalAccountUser } from "../accountAuth";
 
 type Props = {
@@ -8,14 +8,9 @@ type Props = {
   onClose: () => void;
   onContinue: () => void;
   onGoogleUser: (user: LocalAccountUser) => Promise<void>;
-  onEmailSignIn: (email: string, name: string) => Promise<void>;
 };
 
-export function SignInModal({ googleReady, error, busy, onClose, onContinue, onGoogleUser, onEmailSignIn }: Props) {
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [emailBusy, setEmailBusy] = useState(false);
-  const [emailError, setEmailError] = useState("");
+export function SignInModal({ googleReady, error, busy, onClose, onContinue, onGoogleUser }: Props) {
   const [googleError, setGoogleError] = useState("");
   const [googleButtonReady, setGoogleButtonReady] = useState(false);
   const googleButtonRef = useRef<HTMLDivElement | null>(null);
@@ -66,7 +61,7 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onG
           </button>
         </div>
         <p>
-          Browsing, search, and the map stay open without an account. Sign in to save collections, sync food preferences, comment, leave reviews, and manage Real Food Verified Plus.
+          Browsing, search, and the map stay open without an account. Sign in with Google to save collections, sync food preferences, comment, leave reviews, and manage Real Food Verified Plus.
         </p>
         {(error || googleError) && <p className="form-error">{error || googleError}</p>}
         {!nativeApp && (
@@ -82,44 +77,6 @@ export function SignInModal({ googleReady, error, busy, onClose, onContinue, onG
             {busy ? "Signing in…" : "Sign in with Google"}
           </button>
         )}
-        <form
-          className="email-signin"
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault();
-            setEmailBusy(true);
-            setEmailError("");
-            void onEmailSignIn(email, name)
-              .catch((err) => setEmailError(err instanceof Error ? err.message : "Could not sign in."))
-              .finally(() => setEmailBusy(false));
-          }}
-        >
-          <p className="fine-print">Or continue with the email on your Google account.</p>
-          <label>
-            Display name
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Your name"
-              autoComplete="name"
-            />
-          </label>
-          <label>
-            Google account email
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@gmail.com"
-              autoComplete="email"
-              required
-            />
-          </label>
-          {emailError && <p className="form-error">{emailError}</p>}
-          <button type="submit" className="btn btn-secondary" disabled={emailBusy || busy}>
-            {emailBusy ? "Signing in…" : "Continue with Email"}
-          </button>
-        </form>
       </div>
     </div>
   );

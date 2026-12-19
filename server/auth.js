@@ -5,6 +5,7 @@ import {
   getSessionUser,
   upsertUser,
 } from "./db.js";
+import { isGoogleUser } from "./owner.js";
 
 const SESSION_COOKIE = "rfv_session";
 const STATE_COOKIE = "rfv_oauth_state";
@@ -18,7 +19,7 @@ export function authConfig(req) {
   const origin = requestOrigin(req);
   return {
     googleReady: googleConfigured(),
-    demoFallback: !googleConfigured(),
+    demoFallback: false,
     callbackUrl: `${origin}/api/auth/google/callback`,
     env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   };
@@ -80,7 +81,12 @@ export function readSessionUser(req) {
   const bearer = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
   const token = cookies[SESSION_COOKIE] || bearer;
   if (!token || token.startsWith("rfv_")) return null;
-  return getSessionUser(hashToken(token));
+  const user = getSessionUser(hashToken(token));
+  if (!isGoogleUser(user)) {
+    if (user) deleteSession(hashToken(token));
+    return null;
+  }
+  return user;
 }
 
 export function issueSession(res, req, user) {
@@ -99,7 +105,7 @@ export function clearSession(req, res) {
 
 export function startGoogleAuth(req, res) {
   if (!googleConfigured()) {
-    res.redirect("/?auth=preview");
+    res.redirect("/?authError=" + encodeURIComponent("Google sign-in is not configured yet."));
     return;
   }
   const origin = requestOrigin(req);
@@ -152,7 +158,7 @@ export async function finishGoogleAuth(req, res) {
       headers: { Authorization: `Bearer ${tokenPayload.access_token}` },
     });
     const profile = await profileRes.json();
-    if (!profileRes.ok || !profile.sub || !profile.email) {
+    if (!profileRes.ok || !profile.sub || !profile.email || profile.email_verified === false) {
       return fail("Google did not return an account profile.");
     }
     const user = upsertUser({
@@ -170,49 +176,15 @@ export async function finishGoogleAuth(req, res) {
   }
 }
 
-export function startDemoAuth(req, res) {
-  if (googleConfigured()) {
-    res.status(409).json({ error: "Google sign-in is configured. Use Continue with Google." });
-    return;
-  }
-  const demoKey = String(req.body?.demoKey || "").trim() || crypto.randomBytes(8).toString("hex");
-  const user = upsertUser({
-    googleSub: `demo:${demoKey}`,
-    email: `preview-${demoKey.slice(0, 8)}@realfoodverified.local`,
-    name: "Preview Google User",
-    avatarUrl: "",
-    provider: "demo",
-  });
-  issueSession(res, req, user);
-  res.json({ user: publicUser(user), demoKey, preview: true });
-}
-
-export function startEmailAuth(req, res) {
-  const email = String(req.body?.email || "").trim().toLowerCase();
-  if (!email || !email.includes("@") || email.length > 120) {
-    res.status(400).json({ error: "Enter a valid email address." });
-    return;
-  }
-  const name = String(req.body?.name || "").trim() || email.split("@")[0];
-  const user = upsertUser({
-    googleSub: `email:${email}`,
-    email,
-    name,
-    avatarUrl: "",
-    provider: "email",
-  });
-  issueSession(res, req, user);
-  res.json({ user: publicUser(user) });
-}
-
 export function publicUser(user) {
-  if (!user) return null;
+  if (!isGoogleUser(user)) return null;
   return {
     id: user.id,
     email: user.email,
     name: user.name,
     avatarUrl: user.avatarUrl,
-    provider: user.provider,
-    preview: user.provider === "demo",
+    provider: "google",
+    preview: false,
+    sub: user.googleSub,
   };
 }

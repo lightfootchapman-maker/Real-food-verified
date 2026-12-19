@@ -20,11 +20,10 @@ import {
   requestPlaceVerification,
   resolveVerificationRequest,
   setPlaceVerified,
-  startEmailSignIn,
   startLocalGoogleSignIn,
   type AuthConfig,
 } from "./api";
-import { canUseGoogleSignIn, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
+import { canUseGoogleSignIn, clearLegacyAccount, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
 import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
 import { evidenceLevel } from "./evidence";
 import { PlaceIcon } from "./icons";
@@ -46,7 +45,7 @@ import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
-import { isOwnerEmail } from "./owner";
+import { isOwnerAccount } from "./owner";
 import {
   loadVerificationRequests,
   loadVerifiedIds,
@@ -185,7 +184,7 @@ export default function App() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingMore = useRef(false);
   const isMember = Boolean(memberPlan);
-  const isOwner = isOwnerEmail(user?.email);
+  const isOwner = isOwnerAccount(user);
   const googleReady = canUseGoogleSignIn() || (Boolean(authConfig?.googleReady) && Boolean(window.__RFV_HAS_API__) && !isNativeAppShell());
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
@@ -200,13 +199,13 @@ export default function App() {
   useEffect(() => {
     fetchAuthConfig()
       .then(setAuthConfig)
-      .catch(() => setAuthConfig({ googleReady: false, demoFallback: true, callbackUrl: "", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] }));
+      .catch(() => setAuthConfig({ googleReady: false, demoFallback: false, callbackUrl: "", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] }));
     const params = new URLSearchParams(window.location.search);
-    if (params.get("auth") === "preview") setSignInOpen(true);
     if (params.get("authError")) setSignInError(params.get("authError") || "Google sign-in failed.");
     if (params.get("signedIn") || params.get("auth") || params.get("authError")) {
       window.history.replaceState({}, "", window.location.pathname);
     }
+    clearLegacyAccount();
     void hydrateAccount();
     void refreshVerifications();
     if (!isNativeAppShell()) void loadGoogleScript().catch(() => undefined);
@@ -522,8 +521,8 @@ export default function App() {
   async function refreshVerifications() {
     try {
       const remote = await fetchVerifications();
-      const requests = isOwnerEmail(user?.email) ? remote.requests || [] : loadVerificationRequests();
-      if (isOwnerEmail(user?.email)) mergeVerificationState({ requests });
+      const requests = isOwnerAccount(user) ? remote.requests || [] : loadVerificationRequests();
+      if (isOwnerAccount(user)) mergeVerificationState({ requests });
       applyVerificationState(remote.verifiedIds || [], requests);
     } catch {
       applyVerificationState(loadVerifiedIds(), loadVerificationRequests());
@@ -617,15 +616,6 @@ export default function App() {
     }
   }
 
-  async function signInWithEmail(email: string, name: string) {
-    const trimmed = email.trim();
-    if (!trimmed.includes("@")) throw new Error("Enter a valid email address.");
-    await startEmailSignIn(trimmed, name.trim());
-    setSignInOpen(false);
-    await hydrateAccount();
-    await refreshVerifications();
-  }
-
   function assignCollection(placeId: string, collection: string) {
     setSavedState((prev) => {
       const collections = { ...prev.collections };
@@ -712,9 +702,9 @@ export default function App() {
         window.location.href = apiUrl("/api/auth/google");
         return;
       }
-      setSignInError("Google sign-in could not start. Continue with the email on your Google account.");
+      setSignInError("Google sign-in could not start. Try again.");
     } catch (err) {
-      setSignInError(err instanceof Error ? err.message : "Could not sign in. Continue with email instead.");
+      setSignInError(err instanceof Error ? err.message : "Google sign-in failed. Try again.");
     } finally {
       setSignInBusy(false);
     }
@@ -1011,7 +1001,6 @@ export default function App() {
           onSubscribe={() => (user ? setPaywall(true) : openSignIn())}
           onEndMembership={() => void endMembership()}
           onAddSpot={requestAddSpot}
-          onEmailSignIn={signInWithEmail}
           pendingRequests={isOwner ? pendingRequests : []}
           onApproveRequest={(request) => void approveRequest(request)}
           onRejectRequest={(request) => void rejectRequest(request)}
@@ -1069,7 +1058,6 @@ export default function App() {
           }}
           onContinue={() => void continueWithGoogle()}
           onGoogleUser={finishGoogleSignIn}
-          onEmailSignIn={signInWithEmail}
         />
       )}
 

@@ -403,26 +403,6 @@ a { color: var(--cinnamon-deep); }
   font-size: 0.78rem;
   font-weight: 800;
 }
-.email-signin {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
-.email-signin label {
-  display: grid;
-  gap: 6px;
-  font-weight: 700;
-}
-.email-signin input {
-  width: 100%;
-  min-height: 46px;
-  border: 1px solid var(--tan);
-  border-radius: 12px;
-  background: #fffdf9;
-  color: #30221c;
-  font-size: 16px;
-  padding: 10px 12px;
-}
 .verification-queue { display: grid; gap: 10px; }
 .verification-queue-card {
   display: grid;

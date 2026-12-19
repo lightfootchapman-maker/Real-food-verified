@@ -108,6 +108,7 @@ export type AccountUser = {
   avatarUrl: string;
   provider: string;
   preview: boolean;
+  sub: string;
 };
 
 export const VERIFY_OPTIONS = [

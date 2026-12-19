@@ -31,7 +31,7 @@ import {
   summarizeAllLocalReviews,
   summarizeLocalReviews,
 } from "../productReviews";
-import { isOwnerEmail } from "../owner";
+import { isOwnerAccount } from "../owner";
 import {
   addLocalVerificationRequest,
   loadVerificationRequests,
@@ -317,7 +317,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
   }
 
   if (route === "/api/auth/config") {
-    return json({ googleReady: false, demoFallback: true, callbackUrl: "", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] });
+    return json({ googleReady: true, demoFallback: false, callbackUrl: "", env: ["GOOGLE_CLIENT_ID"] });
   }
 
   if (route === "/api/auth/me") {
@@ -331,26 +331,13 @@ export async function handleOffline(path: string, init?: RequestInit) {
     });
   }
 
-  if (route === "/api/auth/email" && method === "POST") {
-    const body = await bodyOf(init);
-    const email = String(body.email || "").trim().toLowerCase();
-    if (!email || !email.includes("@")) return error("Enter a valid email address.", 400);
-    const name = String(body.name || "").trim() || email.split("@")[0];
-    const user = {
-      id: `email-${email}`,
-      email,
-      name,
-      avatarUrl: "",
-      provider: "email",
-      preview: false,
-    };
-    writeUser(user);
-    return json({ user });
+  if ((route === "/api/auth/email" || route === "/api/auth/demo") && method === "POST") {
+    return error("Sign in with Google.", 403, "google_required");
   }
 
   if (route === "/api/verifications" && method === "GET") {
     const user = readUser();
-    const owner = Boolean(user && isOwnerEmail(user.email));
+    const owner = isOwnerAccount(user);
     const snapshot = await loadSnapshot();
     return json({
       verifiedIds: [...new Set([...snapshot.verifiedIds, ...loadVerifiedIds()])],
@@ -383,7 +370,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
   if (verifyMatch && method === "POST") {
     const user = readUser();
     if (!user) return error("Sign in with the owner account to verify places.", 401, "auth_required");
-    if (!isOwnerEmail(user.email)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
+    if (!isOwnerAccount(user)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
     const placeId = decodeURIComponent(verifyMatch[1]);
     const place = (await allPlaces()).find((item) => item.id === placeId);
     if (!place) return error("Spot not found.", 404);
@@ -400,7 +387,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
   if (approveMatch && method === "POST") {
     const user = readUser();
     if (!user) return error("Sign in with the owner account to verify places.", 401, "auth_required");
-    if (!isOwnerEmail(user.email)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
+    if (!isOwnerAccount(user)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
     const status = approveMatch[2] === "approve" ? "approved" : "rejected";
     const request = resolveLocalVerificationRequest(decodeURIComponent(approveMatch[1]), status);
     if (!request) return error("Verification request not found.", 404);
@@ -411,21 +398,6 @@ export async function handleOffline(path: string, init?: RequestInit) {
       verifiedIds: loadVerifiedIds(),
       requests: loadVerificationRequests().filter((item) => item.status === "pending"),
     });
-  }
-
-  if (route === "/api/auth/demo" && method === "POST") {
-    const body = await bodyOf(init);
-    const demoKey = String(body.demoKey || "").trim() || crypto.randomUUID();
-    const user = {
-      id: `demo-${demoKey.slice(0, 12)}`,
-      email: `preview-${demoKey.slice(0, 8)}@realfoodverified.local`,
-      name: "Preview Google User",
-      avatarUrl: "",
-      provider: "demo",
-      preview: true,
-    };
-    writeUser(user);
-    return json({ user, demoKey, preview: true });
   }
 
   if (route === "/api/auth/logout" && method === "POST") {

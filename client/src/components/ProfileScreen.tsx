@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { fetchBillingConfig, type BillingPlan } from "../api";
-import { isOwnerEmail } from "../owner";
+import { isOwnerAccount } from "../owner";
 import { PREF_OPTIONS, type FoodPreferences } from "../preferences";
 import type { AccountUser } from "../types";
 import type { VerificationRequest } from "../verifiedStore";
@@ -18,7 +18,6 @@ type Props = {
   onSubscribe: () => void;
   onEndMembership: () => void;
   onAddSpot: () => void;
-  onEmailSignIn: (email: string, name: string) => Promise<void>;
   pendingRequests: VerificationRequest[];
   onApproveRequest: (request: VerificationRequest) => void;
   onRejectRequest: (request: VerificationRequest) => void;
@@ -38,17 +37,12 @@ export function ProfileScreen({
   onSubscribe,
   onEndMembership,
   onAddSpot,
-  onEmailSignIn,
   pendingRequests,
   onApproveRequest,
   onRejectRequest,
   onOpenRequestPlace,
 }: Props) {
-  const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [emailBusy, setEmailBusy] = useState(false);
-  const [emailError, setEmailError] = useState("");
-  const owner = isOwnerEmail(user?.email);
+  const owner = isOwnerAccount(user);
   const [plans, setPlans] = useState<BillingPlan[]>([
     { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Billed monthly." },
     { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
@@ -81,13 +75,7 @@ export function ProfileScreen({
               <div>
                 <h2>{user.name}</h2>
                 <p>{user.email}</p>
-                <p className="fine-print">
-                  {user.provider === "email"
-                    ? "Signed in with email"
-                    : user.preview
-                      ? "Preview account"
-                      : "Signed in with Google"}
-                </p>
+                <p className="fine-print">Signed in with Google</p>
                 {owner && <p className="owner-badge">Owner Account</p>}
               </div>
             </div>
@@ -99,48 +87,11 @@ export function ProfileScreen({
           <>
             <h2>Your account</h2>
             <p className="fine-print">
-              Sign in with Google, or continue with the email on your Google account.
+              Sign in with Google to save collections, sync preferences, and manage your account.
             </p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
               Sign in with Google
             </button>
-            <form
-              className="email-signin"
-              onSubmit={(event: FormEvent) => {
-                event.preventDefault();
-                setEmailBusy(true);
-                setEmailError("");
-                void onEmailSignIn(email, displayName)
-                  .catch((err) => setEmailError(err instanceof Error ? err.message : "Could not sign in."))
-                  .finally(() => setEmailBusy(false));
-              }}
-            >
-              <label>
-                Display name
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(event) => setDisplayName(event.target.value)}
-                  placeholder="Your name"
-                  autoComplete="name"
-                />
-              </label>
-              <label>
-                Google account email
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@gmail.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-              {emailError && <p className="form-error">{emailError}</p>}
-              <button type="submit" className="btn btn-secondary" disabled={emailBusy}>
-                {emailBusy ? "Signing in…" : "Continue with Email"}
-              </button>
-            </form>
           </>
         )}
       </section>

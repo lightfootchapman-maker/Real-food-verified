@@ -55,11 +55,9 @@ import {
   finishGoogleAuth,
   publicUser,
   readSessionUser,
-  startDemoAuth,
-  startEmailAuth,
   startGoogleAuth,
 } from "./auth.js";
-import { isOwnerEmail } from "./owner.js";
+import { isOwnerAccount } from "./owner.js";
 import { discoverNearby, geocode, haversineKm } from "./geo.js";
 import { classifyIngredients, highlightIngredients, lookupBarcode } from "./scan.js";
 
@@ -307,18 +305,18 @@ app.get("/api/auth/google/callback", (req, res) => {
   void finishGoogleAuth(req, res);
 });
 
-app.post("/api/auth/demo", (req, res) => {
-  startDemoAuth(req, res);
+app.post("/api/auth/demo", (_req, res) => {
+  res.status(403).json({ error: "Sign in with Google.", code: "google_required" });
 });
 
-app.post("/api/auth/email", (req, res) => {
-  startEmailAuth(req, res);
+app.post("/api/auth/email", (_req, res) => {
+  res.status(403).json({ error: "Sign in with Google.", code: "google_required" });
 });
 
 function requireOwner(req, res, next) {
   const user = readSessionUser(req);
   if (!user) return res.status(401).json({ error: "Sign in with the owner account to verify places.", code: "auth_required" });
-  if (!isOwnerEmail(user.email)) {
+  if (!isOwnerAccount(user)) {
     return res.status(403).json({ error: "Only the Real Food Verified owner can verify places.", code: "owner_required" });
   }
   req.user = user;
@@ -327,7 +325,7 @@ function requireOwner(req, res, next) {
 
 app.get("/api/verifications", (req, res) => {
   const user = readSessionUser(req);
-  const owner = Boolean(user && isOwnerEmail(user.email));
+  const owner = isOwnerAccount(user);
   res.json({
     verifiedIds: listVerifiedPlaceIds(),
     requests: owner ? listVerificationRequests("pending") : [],

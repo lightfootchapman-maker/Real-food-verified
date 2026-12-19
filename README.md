@@ -53,7 +53,7 @@ Browsing, search, scanning, and the map stay open without an account. Saving col
 
 The web app uses the public Google Web Client ID, overridable with `VITE_GOOGLE_CLIENT_ID`. Google Identity Services returns the account profile in the browser, and the signed-in Google profile is stored on this device. The native iOS app uses the public iOS Client ID with OAuth PKCE. No Google client secret belongs in this repo.
 
-**Continue with Email** stays available under Sign in with Google if Google sign-in cannot finish. Guest saved spots are merged into the account on sign-in. The owner account unlocks when the signed-in email is `lightfootchapman@gmail.com`.
+Sign-in is Google only. There is no email or preview sign-in. Guest saved spots are merged into the account on sign-in. The owner account unlocks only for a Google session whose verified email is `lightfootchapman@gmail.com`.
 
 ## Membership
 

@@ -1,12 +1,15 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
+import { isGoogleAccount } from "./owner";
+
 export type LocalAccountUser = {
   id: string;
   email: string;
   name: string;
   avatarUrl: string;
-  provider: string;
-  preview: boolean;
+  provider: "google";
+  preview: false;
+  sub: string;
 };
 
 export const WEB_GOOGLE_CLIENT_ID = "817945514411-amu24rio29aqo4oop2dm4op3le4d16m5.apps.googleusercontent.com";
@@ -68,15 +71,29 @@ export function canUseGoogleSignIn() {
 export function readLocalAccount(): LocalAccountUser | null {
   try {
     const raw = localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as LocalAccountUser) : null;
+    if (!raw) return null;
+    const user = JSON.parse(raw) as LocalAccountUser;
+    if (!isGoogleAccount(user)) {
+      localStorage.removeItem(USER_KEY);
+      return null;
+    }
+    return user;
   } catch {
+    localStorage.removeItem(USER_KEY);
     return null;
   }
 }
 
 export function writeLocalAccount(user: LocalAccountUser | null) {
-  if (!user) localStorage.removeItem(USER_KEY);
-  else localStorage.setItem(USER_KEY, JSON.stringify(user));
+  if (!user || !isGoogleAccount(user)) {
+    localStorage.removeItem(USER_KEY);
+    return;
+  }
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearLegacyAccount() {
+  readLocalAccount();
 }
 
 function decodeJwtPayload(token: string) {
@@ -89,21 +106,32 @@ function decodeJwtPayload(token: string) {
   return JSON.parse(new TextDecoder().decode(bytes)) as {
     sub?: string;
     email?: string;
+    email_verified?: boolean;
     name?: string;
     picture?: string;
   };
 }
 
-export function accountFromGoogleProfile(profile: { sub?: string; email?: string; name?: string; picture?: string }) {
+export function accountFromGoogleProfile(profile: {
+  sub?: string;
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  picture?: string;
+}) {
   if (!profile.sub || !profile.email) throw new Error("Google did not return an account profile.");
-  return {
+  if (profile.email_verified === false) throw new Error("Google did not verify this email address.");
+  const user = {
     id: `google-${profile.sub}`,
     email: profile.email.trim().toLowerCase(),
     name: profile.name || profile.email,
     avatarUrl: profile.picture || "",
-    provider: "google",
-    preview: false,
+    provider: "google" as const,
+    preview: false as const,
+    sub: profile.sub,
   } satisfies LocalAccountUser;
+  if (!isGoogleAccount(user)) throw new Error("Google did not return an account profile.");
+  return user;
 }
 
 export function accountFromGoogleCredential(credential: string) {
@@ -121,7 +149,7 @@ export function loadGoogleScript() {
     const script = existing || document.createElement("script");
     const timer = window.setTimeout(() => {
       googleScriptPromise = null;
-      reject(new Error("Google sign-in timed out. Continue with email instead."));
+      reject(new Error("Google sign-in timed out. Try again."));
     }, 8000);
     const succeed = () => {
       window.clearTimeout(timer);
@@ -130,7 +158,7 @@ export function loadGoogleScript() {
     const fail = () => {
       window.clearTimeout(timer);
       googleScriptPromise = null;
-      reject(new Error("Google sign-in could not load. Continue with email instead."));
+      reject(new Error("Google sign-in could not load. Try again."));
     };
     script.addEventListener("load", succeed, { once: true });
     script.addEventListener("error", fail, { once: true });
@@ -149,7 +177,13 @@ async function profileFromAccessToken(accessToken: string) {
   const response = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  const profile = (await response.json()) as { sub?: string; email?: string; name?: string; picture?: string };
+  const profile = (await response.json()) as {
+    sub?: string;
+    email?: string;
+    email_verified?: boolean;
+    name?: string;
+    picture?: string;
+  };
   if (!response.ok) throw new Error("Google did not return an account profile.");
   return accountFromGoogleProfile(profile);
 }
@@ -193,7 +227,7 @@ export async function signInWithGoogle() {
   }
 
   if (!window.google?.accounts?.oauth2) await loadGoogleScript();
-  if (!window.google?.accounts?.oauth2) throw new Error("Google sign-in is unavailable. Continue with email instead.");
+  if (!window.google?.accounts?.oauth2) throw new Error("Google sign-in is unavailable. Try again.");
 
   return new Promise<LocalAccountUser>((resolve, reject) => {
     let settled = false;
@@ -203,10 +237,10 @@ export async function signInWithGoogle() {
       window.clearTimeout(timer);
       if (error) reject(error);
       else if (user) resolve(user);
-      else reject(new Error("Google sign-in was cancelled. Continue with email instead."));
+      else reject(new Error("Google sign-in was cancelled."));
     };
     const timer = window.setTimeout(() => {
-      finish(new Error("Google sign-in timed out. Continue with email instead."));
+      finish(new Error("Google sign-in timed out. Try again."));
     }, 120000);
 
     const client = window.google!.accounts.oauth2.initTokenClient({
@@ -215,7 +249,7 @@ export async function signInWithGoogle() {
       callback: (response) => {
         void (async () => {
           try {
-            if (response.error) throw new Error("Google sign-in was cancelled. Continue with email instead.");
+            if (response.error) throw new Error("Google sign-in was cancelled.");
             if (response.id_token) {
               finish(undefined, accountFromGoogleCredential(response.id_token));
               return;
@@ -228,7 +262,7 @@ export async function signInWithGoogle() {
         })();
       },
       error_callback: (error) => {
-        finish(new Error(error.message || "Google sign-in could not open. Continue with email instead."));
+        finish(new Error(error.message || "Google sign-in could not open. Try again."));
       },
     });
     client.requestAccessToken({ prompt: "select_account" });

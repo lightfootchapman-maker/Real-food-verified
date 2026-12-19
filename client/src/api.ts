@@ -291,48 +291,33 @@ export async function fetchAccount() {
       email: data.user.email,
       name: data.user.name,
       avatarUrl: data.user.avatarUrl || "",
-      provider: data.user.provider || "email",
-      preview: Boolean(data.user.preview),
+      provider: "google",
+      preview: false,
+      sub: data.user.sub || "",
     });
-    return data;
+    const { readLocalAccount } = await import("./accountAuth");
+    const accepted = readLocalAccount();
+    return accepted ? { ...data, user: accepted } : { ...data, user: null };
   }
   const { readLocalAccount } = await import("./accountAuth");
   const local = readLocalAccount();
   return local ? { ...data, user: local } : data;
 }
 
-export async function startEmailSignIn(email: string, name?: string) {
-  const result = await parse<{ user: import("./types").AccountUser }>(
-    await apiFetch("/api/auth/email", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name }),
-    }),
-  );
-  const { writeLocalAccount } = await import("./accountAuth");
-  writeLocalAccount({
-    id: result.user.id,
-    email: result.user.email,
-    name: result.user.name,
-    avatarUrl: result.user.avatarUrl || "",
-    provider: result.user.provider || "email",
-    preview: Boolean(result.user.preview),
-  });
-  return result;
-}
-
 export async function startLocalGoogleSignIn(user: import("./types").AccountUser) {
-  const { writeLocalAccount } = await import("./accountAuth");
+  const { writeLocalAccount, readLocalAccount } = await import("./accountAuth");
   writeLocalAccount({
     id: user.id,
     email: user.email,
     name: user.name,
     avatarUrl: user.avatarUrl || "",
-    provider: user.provider || "google",
+    provider: "google",
     preview: false,
+    sub: user.sub,
   });
-  return { user };
+  const accepted = readLocalAccount();
+  if (!accepted) throw new Error("Google sign-in did not return a verified account.");
+  return { user: accepted };
 }
 
 export async function fetchVerifications() {
@@ -373,17 +358,6 @@ export async function resolveVerificationRequest(requestId: string, action: "app
     await apiFetch(`/api/verification-requests/${encodeURIComponent(requestId)}/${action}`, {
       method: "POST",
       credentials: "include",
-    }),
-  );
-}
-
-export async function startDemoSignIn(demoKey: string) {
-  return parse<{ user: import("./types").AccountUser; demoKey: string; preview: boolean }>(
-    await apiFetch("/api/auth/demo", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ demoKey }),
     }),
   );
 }
