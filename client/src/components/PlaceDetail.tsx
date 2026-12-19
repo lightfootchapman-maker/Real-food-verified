@@ -14,7 +14,10 @@ type Props = {
   onClose: () => void;
   onToggleSave: () => void;
   onShowMap: () => void;
+  isOwner: boolean;
+  verificationBusy?: boolean;
   onToggleVerified: () => void;
+  onRequestVerification: () => void;
 };
 
 function tagLabel(id: string) {
@@ -44,7 +47,20 @@ function isFarmProfile(place: Place) {
   );
 }
 
-export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onClose, onToggleSave, onShowMap, onToggleVerified }: Props) {
+export function PlaceDetail({
+  place,
+  saved,
+  signedIn,
+  accountName,
+  isOwner,
+  verificationBusy,
+  onSignIn,
+  onClose,
+  onToggleSave,
+  onShowMap,
+  onToggleVerified,
+  onRequestVerification,
+}: Props) {
   const links = mapsLinks(place);
   const [comments, setComments] = useState<Comment[]>([]);
   const [body, setBody] = useState("");
@@ -311,14 +327,29 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
         <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
           {saved ? "Saved" : "Save"}
         </button>
-        <button
-          type="button"
-          className={`btn ${place.rfvVerified ? "btn-verified" : "btn-secondary"}`}
-          onClick={onToggleVerified}
-          aria-pressed={Boolean(place.rfvVerified)}
-        >
-          {place.rfvVerified ? "Verified by RFV" : "Mark as RFV Verified"}
-        </button>
+        {isOwner ? (
+          <button
+            type="button"
+            className={`btn ${place.rfvVerified ? "btn-verified" : "btn-secondary"}`}
+            onClick={onToggleVerified}
+            aria-pressed={Boolean(place.rfvVerified)}
+            disabled={verificationBusy}
+          >
+            {place.rfvVerified ? "Remove Verification" : "Verify Place (Platinum Plate)"}
+          </button>
+        ) : place.rfvVerified ? (
+          <span className="btn btn-verified" aria-label="Verified by RFV">
+            Verified by RFV
+          </span>
+        ) : place.verificationStatus === "pending" ? (
+          <span className="btn btn-ghost" aria-label="Pending Review">
+            Pending Review
+          </span>
+        ) : (
+          <button type="button" className="btn btn-secondary" onClick={onRequestVerification} disabled={verificationBusy}>
+            Request Verification
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-secondary"

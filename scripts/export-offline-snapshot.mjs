@@ -5,6 +5,7 @@ import {
   db,
   listPlaces,
   listTrendingProducts,
+  listVerifiedPlaceIds,
   seedComments,
   seedCurated,
   seedStarterProducts,
@@ -58,5 +59,6 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, "places.json"), JSON.stringify({ count: places.length, places }));
 fs.writeFileSync(path.join(outDir, "products.json"), JSON.stringify({ products }));
 fs.writeFileSync(path.join(outDir, "comments.json"), JSON.stringify({ comments }));
+fs.writeFileSync(path.join(outDir, "verified-places.json"), JSON.stringify({ verifiedIds: listVerifiedPlaceIds() }));
 
 console.log(`Exported ${places.length} places, ${products.length} products, and ${comments.length} comments to client/public/data`);

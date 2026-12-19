@@ -52,6 +52,34 @@ db.exec(`
     body TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS place_verifications (
+    place_id TEXT PRIMARY KEY,
+    verified INTEGER NOT NULL,
+    updated_at TEXT NOT NULL,
+    verified_by TEXT
+  );
+  CREATE TABLE IF NOT EXISTS verification_requests (
+    id TEXT PRIMARY KEY,
+    place_id TEXT NOT NULL,
+    place_name TEXT NOT NULL,
+    city TEXT,
+    region TEXT,
+    requested_by TEXT,
+    requested_email TEXT,
+    note TEXT,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    resolved_at TEXT
+  );
+  CREATE TABLE IF NOT EXISTS product_reviews (
+    id TEXT PRIMARY KEY,
+    product_id TEXT NOT NULL,
+    rating REAL NOT NULL,
+    comment TEXT NOT NULL,
+    author TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    user_id TEXT
+  );
   CREATE TABLE IF NOT EXISTS cache (
     key TEXT PRIMARY KEY,
     payload TEXT NOT NULL,
@@ -161,6 +189,9 @@ ensureColumn("trending_products", "sweetener", "TEXT");
 ensureColumn("trending_products", "url", "TEXT");
 ensureColumn("trending_products", "image_url", "TEXT");
 ensureColumn("trending_products", "ingredients", "TEXT");
+ensureColumn("trending_products", "price", "TEXT");
+ensureColumn("trending_products", "price_note", "TEXT");
+ensureColumn("trending_products", "price_source_url", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -208,8 +239,27 @@ function rowToPlace(row) {
   });
 }
 
+function verificationSets() {
+  return {
+    verified: new Set(db.prepare("SELECT place_id FROM place_verifications WHERE verified = 1").all().map((row) => row.place_id)),
+    pending: new Set(db.prepare("SELECT place_id FROM verification_requests WHERE status = 'pending'").all().map((row) => row.place_id)),
+  };
+}
+
+function applyStoredVerification(place, sets = verificationSets()) {
+  const verified = sets.verified.has(place.id);
+  const pending = !verified && sets.pending.has(place.id);
+  if (!verified && !pending && !place.rfvVerified && !place.verificationStatus) return place;
+  return {
+    ...place,
+    rfvVerified: verified,
+    verificationStatus: verified ? "verified" : pending ? "pending" : "",
+  };
+}
+
 function refreshPlaceCache() {
-  placeCache = db.prepare("SELECT * FROM places").all().map(rowToPlace);
+  const sets = verificationSets();
+  placeCache = db.prepare("SELECT * FROM places").all().map((row) => applyStoredVerification(rowToPlace(row), sets));
   return placeCache;
 }
 
@@ -556,10 +606,8 @@ function verifiedIdSet(value) {
   return new Set(list.map((id) => String(id).trim()).filter(Boolean).slice(0, 400));
 }
 
-function withVerified(place, verified) {
-  if (!verified.has(place.id) && !place.rfvVerified) return place;
-  if (place.rfvVerified) return place;
-  return { ...place, rfvVerified: true };
+function withVerified(place) {
+  return place;
 }
 
 export function queryPlaces(options = {}) {
@@ -572,11 +620,7 @@ export function queryPlaces(options = {}) {
   const radiusMiles = Number(options.radiusMiles);
   const radiusKm = Number.isFinite(radiusMiles) && radiusMiles > 0 ? radiusMiles * 1.60934 : null;
   const bounds = options.bounds || null;
-  const verified = verifiedIdSet(options.verifiedIds);
-
-  const searched = listPlaces()
-    .filter((place) => placeMatchesQuery(place, q))
-    .map((place) => withVerified(place, verified));
+  const searched = listPlaces().filter((place) => placeMatchesQuery(place, q));
   const counts = {
     all: 0,
     organic: 0,
@@ -710,6 +754,7 @@ export function compactPlace(place) {
     distanceKm: place.distanceKm,
     verificationTags: place.verificationTags || [],
     rfvVerified: Boolean(place.rfvVerified),
+    verificationStatus: place.verificationStatus || "",
   };
 }
 
@@ -818,7 +863,86 @@ export function getPlacesByIds(ids) {
 
 export function getPlace(id) {
   const row = db.prepare("SELECT * FROM places WHERE id = ?").get(id);
-  return row ? rowToPlace(row) : null;
+  return row ? applyStoredVerification(rowToPlace(row)) : null;
+}
+
+function rowToVerificationRequest(row) {
+  return {
+    id: row.id,
+    placeId: row.place_id,
+    placeName: row.place_name,
+    city: row.city || "",
+    region: row.region || "",
+    requestedBy: row.requested_by || "RFV Member",
+    requestedEmail: row.requested_email || "",
+    note: row.note || "",
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+export function listVerifiedPlaceIds() {
+  return db
+    .prepare("SELECT place_id FROM place_verifications WHERE verified = 1")
+    .all()
+    .map((row) => row.place_id);
+}
+
+export function listVerificationRequests(status) {
+  const rows = status
+    ? db.prepare("SELECT * FROM verification_requests WHERE status = ? ORDER BY created_at DESC").all(status)
+    : db.prepare("SELECT * FROM verification_requests ORDER BY created_at DESC").all();
+  return rows.map(rowToVerificationRequest);
+}
+
+export function setPlaceVerified(placeId, verified, verifiedBy = "") {
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO place_verifications (place_id, verified, updated_at, verified_by)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(place_id) DO UPDATE SET verified = excluded.verified, updated_at = excluded.updated_at, verified_by = excluded.verified_by
+  `).run(placeId, verified ? 1 : 0, now, verifiedBy);
+  if (verified) {
+    db.prepare("UPDATE verification_requests SET status = 'approved', resolved_at = ? WHERE place_id = ? AND status = 'pending'").run(now, placeId);
+  }
+  refreshPlaceCache();
+  return getPlace(placeId);
+}
+
+export function addVerificationRequest(input) {
+  const existing = db
+    .prepare("SELECT * FROM verification_requests WHERE place_id = ? AND status = 'pending'")
+    .get(input.placeId);
+  if (existing) return rowToVerificationRequest(existing);
+  const id = `verify-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const createdAt = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO verification_requests (
+      id, place_id, place_name, city, region, requested_by, requested_email, note, status, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+  `).run(
+    id,
+    input.placeId,
+    input.placeName,
+    input.city || "",
+    input.region || "",
+    input.requestedBy || "RFV Member",
+    input.requestedEmail || "",
+    input.note || "",
+    createdAt,
+  );
+  refreshPlaceCache();
+  return rowToVerificationRequest(db.prepare("SELECT * FROM verification_requests WHERE id = ?").get(id));
+}
+
+export function resolveVerificationRequest(requestId, status) {
+  const current = db.prepare("SELECT * FROM verification_requests WHERE id = ?").get(requestId);
+  if (!current) return null;
+  const now = new Date().toISOString();
+  db.prepare("UPDATE verification_requests SET status = ?, resolved_at = ? WHERE id = ?").run(status, now, requestId);
+  if (status === "approved") setPlaceVerified(current.place_id, true, "owner");
+  else refreshPlaceCache();
+  return rowToVerificationRequest(db.prepare("SELECT * FROM verification_requests WHERE id = ?").get(requestId));
 }
 
 export function addPlace(input) {
@@ -867,6 +991,70 @@ export function listComments(placeId) {
       userId: row.user_id || "",
       avatarUrl: row.avatar_url || "",
     }));
+}
+
+function normalizeProductRating(value) {
+  const tenths = Math.round(Number(value) * 10);
+  if (!Number.isFinite(tenths) || tenths < 10 || tenths > 50) return null;
+  return tenths / 10;
+}
+
+function rowToProductReview(row) {
+  return {
+    id: row.id,
+    productId: row.product_id,
+    rating: Number(row.rating),
+    comment: row.comment,
+    author: row.author,
+    createdAt: row.created_at,
+  };
+}
+
+export function summarizeProductReviews(reviews) {
+  if (!reviews.length) return null;
+  const average = Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10;
+  return { average, count: reviews.length };
+}
+
+export function listProductReviews(productId) {
+  return db
+    .prepare("SELECT * FROM product_reviews WHERE product_id = ? ORDER BY created_at DESC")
+    .all(productId)
+    .map(rowToProductReview);
+}
+
+export function listProductReviewSummaries() {
+  const rows = db
+    .prepare(`
+      SELECT product_id, AVG(rating) AS average, COUNT(*) AS count
+      FROM product_reviews
+      GROUP BY product_id
+    `)
+    .all();
+  const summaries = {};
+  for (const row of rows) {
+    summaries[row.product_id] = {
+      average: Math.round(Number(row.average) * 10) / 10,
+      count: Number(row.count),
+    };
+  }
+  return summaries;
+}
+
+export function addProductReview({ id, productId, rating, comment, author, userId }) {
+  const normalized = normalizeProductRating(rating);
+  if (normalized == null) {
+    const error = new Error("Choose a rating from 1.0 to 5.0.");
+    error.status = 400;
+    throw error;
+  }
+  const reviewId = String(id || `review-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`);
+  const createdAt = new Date().toISOString();
+  db.prepare(`
+    INSERT OR IGNORE INTO product_reviews (id, product_id, rating, comment, author, created_at, user_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(reviewId, productId, normalized, comment, author, createdAt, userId || "");
+  return listProductReviews(productId).find((review) => review.id === reviewId);
 }
 
 export function addComment({ placeId, author, body, userId, avatarUrl }) {
@@ -1139,6 +1327,9 @@ function rowToProduct(row) {
     url: row.url || "",
     imageUrl: row.image_url || "",
     ingredients: row.ingredients || "",
+    ...(row.price ? { price: row.price } : {}),
+    ...(row.price_note ? { priceNote: row.price_note } : {}),
+    ...(row.price_source_url ? { priceSourceUrl: row.price_source_url } : {}),
     sample: Boolean(row.sample),
     source: row.source,
     verificationTags: row.verification_tags ? JSON.parse(row.verification_tags) : [],
@@ -1164,8 +1355,8 @@ export function seedStarterProducts() {
   const insert = db.prepare(`
     INSERT INTO trending_products (
       id, name, brand, fat_oil, category, verification_badge, notes, sample, source, submitted_by,
-      verification_tags, verification_note, created_at, rank, organic_status, sweetener, url, image_url, ingredients
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'catalog', '', '[]', '', ?, ?, ?, ?, ?, ?, ?)
+      verification_tags, verification_note, created_at, rank, organic_status, sweetener, url, image_url, ingredients, price, price_note, price_source_url
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'catalog', '', '[]', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const now = new Date().toISOString();
   for (const product of products) {
@@ -1184,6 +1375,9 @@ export function seedStarterProducts() {
       product.url || "",
       product.imageUrl || "",
       product.ingredients || "",
+      product.price || "",
+      product.priceNote || "",
+      product.priceSourceUrl || "",
     );
   }
   return products.length;

@@ -24,6 +24,21 @@ import {
   writeUser,
   type OfflineProduct,
 } from "./store";
+import {
+  averageRating,
+  listLocalReviews,
+  saveLocalReview,
+  summarizeAllLocalReviews,
+  summarizeLocalReviews,
+} from "../productReviews";
+import { isOwnerEmail } from "../owner";
+import {
+  addLocalVerificationRequest,
+  loadVerificationRequests,
+  loadVerifiedIds,
+  resolveLocalVerificationRequest,
+  setLocalPlaceVerified,
+} from "../verifiedStore";
 
 const ALLOWED = new Set(["seed_oil_free", "organic", "farmers_market", "raw_dairy", "organic_grocery"]);
 const VERIFY_TAGS = new Set(["asked_staff", "confirmed_owner", "checked_menu", "saw_kitchen", "visited_farm_market"]);
@@ -208,6 +223,35 @@ export async function handleOffline(path: string, init?: RequestInit) {
     return json({ filter, products, spots: trendingSpots(await allPlaces(), filter) });
   }
 
+  if (route === "/api/trending/reviews" && method === "GET") {
+    return json({ summaries: summarizeAllLocalReviews() });
+  }
+
+  const productReviewMatch = route.match(/^\/api\/trending\/products\/([^/]+)\/reviews$/);
+  if (productReviewMatch && method === "GET") {
+    const productId = decodeURIComponent(productReviewMatch[1]);
+    const reviews = listLocalReviews(productId);
+    return json({ reviews, summary: summarizeLocalReviews(productId) });
+  }
+
+  if (productReviewMatch && method === "POST") {
+    const productId = decodeURIComponent(productReviewMatch[1]);
+    const body = await bodyOf(init);
+    try {
+      const review = saveLocalReview({
+        id: String(body.id || "").trim() || undefined,
+        productId,
+        rating: Number(body.rating),
+        comment: String(body.comment || ""),
+        author: String(body.author || readUser()?.name || "").trim() || "RFV Member",
+      });
+      const reviews = listLocalReviews(productId);
+      return json({ review, reviews, summary: summarizeLocalReviews(productId) || { average: averageRating(reviews), count: reviews.length } }, 201);
+    } catch (err) {
+      return error(err instanceof Error ? err.message : "Could not save that review.", 400);
+    }
+  }
+
   if (route === "/api/trending/products" && method === "POST") {
     const gate = requireSubscriber();
     if (gate.response) return gate.response;
@@ -284,6 +328,87 @@ export async function handleOffline(path: string, init?: RequestInit) {
       saved: readAccountSaved() || { ids: [], collections: {} },
       preferences: readAccountPrefs(),
       subscription: billingStatus(),
+    });
+  }
+
+  if (route === "/api/auth/email" && method === "POST") {
+    const body = await bodyOf(init);
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!email || !email.includes("@")) return error("Enter a valid email address.", 400);
+    const user = {
+      id: `email-${email}`,
+      email,
+      name: email.split("@")[0],
+      avatarUrl: "",
+      provider: "email",
+      preview: true,
+    };
+    writeUser(user);
+    return json({ user });
+  }
+
+  if (route === "/api/verifications" && method === "GET") {
+    const user = readUser();
+    const owner = Boolean(user && isOwnerEmail(user.email));
+    const snapshot = await loadSnapshot();
+    return json({
+      verifiedIds: [...new Set([...snapshot.verifiedIds, ...loadVerifiedIds()])],
+      requests: owner ? loadVerificationRequests().filter((request) => request.status === "pending") : [],
+    });
+  }
+
+  const verificationRequestMatch = route.match(/^\/api\/places\/([^/]+)\/verification-request$/);
+  if (verificationRequestMatch && method === "POST") {
+    const gate = requireUser();
+    if (gate.response || !gate.user) return gate.response || error("Sign in to request verification.", 401, "auth_required");
+    const placeId = decodeURIComponent(verificationRequestMatch[1]);
+    const place = (await allPlaces()).find((item) => item.id === placeId);
+    if (!place) return error("Spot not found.", 404);
+    if (place.rfvVerified) return error("This place is already RFV Verified.", 409);
+    const body = await bodyOf(init);
+    const request = addLocalVerificationRequest({
+      placeId: place.id,
+      placeName: place.name,
+      city: place.city,
+      region: place.region,
+      requestedBy: gate.user.name,
+      requestedEmail: gate.user.email,
+      note: String(body.note || "").trim(),
+    });
+    return json({ request, place: { ...place, verificationStatus: "pending", rfvVerified: false } }, 201);
+  }
+
+  const verifyMatch = route.match(/^\/api\/places\/([^/]+)\/verify$/);
+  if (verifyMatch && method === "POST") {
+    const user = readUser();
+    if (!user) return error("Sign in with the owner account to verify places.", 401, "auth_required");
+    if (!isOwnerEmail(user.email)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
+    const placeId = decodeURIComponent(verifyMatch[1]);
+    const place = (await allPlaces()).find((item) => item.id === placeId);
+    if (!place) return error("Spot not found.", 404);
+    const body = await bodyOf(init);
+    const verified = body.verified !== false;
+    const verifiedIds = setLocalPlaceVerified(placeId, verified);
+    return json({
+      place: { ...place, rfvVerified: verified, verificationStatus: verified ? "verified" : "" },
+      verifiedIds,
+    });
+  }
+
+  const approveMatch = route.match(/^\/api\/verification-requests\/([^/]+)\/(approve|reject)$/);
+  if (approveMatch && method === "POST") {
+    const user = readUser();
+    if (!user) return error("Sign in with the owner account to verify places.", 401, "auth_required");
+    if (!isOwnerEmail(user.email)) return error("Only the Real Food Verified owner can verify places.", 403, "owner_required");
+    const status = approveMatch[2] === "approve" ? "approved" : "rejected";
+    const request = resolveLocalVerificationRequest(decodeURIComponent(approveMatch[1]), status);
+    if (!request) return error("Verification request not found.", 404);
+    const place = (await allPlaces()).find((item) => item.id === request.placeId) || null;
+    return json({
+      request,
+      place,
+      verifiedIds: loadVerifiedIds(),
+      requests: loadVerificationRequests().filter((item) => item.status === "pending"),
     });
   }
 
@@ -446,6 +571,18 @@ export async function handleOffline(path: string, init?: RequestInit) {
       lastVerified: createdAt,
     };
     writeLocalPlaces([place, ...readLocalPlaces()]);
+    if (body.requestVerification) {
+      addLocalVerificationRequest({
+        placeId: place.id,
+        placeName: place.name,
+        city: place.city,
+        region: place.region,
+        requestedBy: readUser()?.name || "RFV Member",
+        requestedEmail: readUser()?.email || "",
+        note: verificationNote,
+      });
+      return json({ place: { ...place, verificationStatus: "pending", rfvVerified: false } }, 201);
+    }
     return json({ place }, 201);
   }
 

@@ -1,4 +1,5 @@
 import type { Comment, Place } from "../types";
+import { loadVerifiedIds, pendingPlaceIds } from "../verifiedStore";
 
 export type OfflineProduct = {
   id: string;
@@ -14,6 +15,9 @@ export type OfflineProduct = {
   url?: string;
   imageUrl?: string;
   ingredients?: string;
+  price?: string;
+  priceNote?: string;
+  priceSourceUrl?: string;
   sample: boolean;
   source: string;
   verificationNote?: string;
@@ -50,6 +54,7 @@ type Snapshot = {
   places: Place[];
   products: OfflineProduct[];
   comments: Comment[];
+  verifiedIds: string[];
 };
 
 let snapshotPromise: Promise<Snapshot> | null = null;
@@ -77,10 +82,14 @@ export async function loadSnapshot(): Promise<Snapshot> {
       fetch(dataUrl("places.json")).then((res) => res.json() as Promise<{ places: Place[] }>),
       fetch(dataUrl("products.json")).then((res) => res.json() as Promise<{ products: OfflineProduct[] }>),
       fetch(dataUrl("comments.json")).then((res) => res.json() as Promise<{ comments: Comment[] }>),
-    ]).then(([places, products, comments]) => ({
+      fetch(dataUrl("verified-places.json"))
+        .then((res) => (res.ok ? res.json() : { verifiedIds: [] }))
+        .catch(() => ({ verifiedIds: [] })) as Promise<{ verifiedIds?: string[] }>,
+    ]).then(([places, products, comments, verified]) => ({
       places: places.places || [],
       products: products.products || [],
       comments: comments.comments || [],
+      verifiedIds: verified.verifiedIds || [],
     }));
   }
   return snapshotPromise;
@@ -165,12 +174,21 @@ export function writeAccountPrefs(prefs: Record<string, boolean>) {
   writeJson(PREFS_KEY, prefs);
 }
 
+function applyLocalVerification(place: Place, verifiedIds: Set<string>, pendingIds: Set<string>): Place {
+  const rfvVerified = verifiedIds.has(place.id) || Boolean(place.rfvVerified);
+  const verificationStatus = rfvVerified ? "verified" : pendingIds.has(place.id) || place.verificationStatus === "pending" ? "pending" : place.verificationStatus || "";
+  if (Boolean(place.rfvVerified) === rfvVerified && (place.verificationStatus || "") === verificationStatus) return place;
+  return { ...place, rfvVerified, verificationStatus };
+}
+
 export async function allPlaces() {
   const snapshot = await loadSnapshot();
   const local = readLocalPlaces();
   const byId = new Map(snapshot.places.map((place) => [place.id, place]));
   for (const place of local) byId.set(place.id, place);
-  return [...byId.values()];
+  const verifiedIds = new Set([...snapshot.verifiedIds, ...loadVerifiedIds()]);
+  const pendingIds = new Set(pendingPlaceIds());
+  return [...byId.values()].map((place) => applyLocalVerification(place, verifiedIds, pendingIds));
 }
 
 export async function allProducts() {

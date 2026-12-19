@@ -187,6 +187,23 @@ export function startDemoAuth(req, res) {
   res.json({ user: publicUser(user), demoKey, preview: true });
 }
 
+export function startEmailAuth(req, res) {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!email || !email.includes("@") || email.length > 120) {
+    res.status(400).json({ error: "Enter a valid email address." });
+    return;
+  }
+  const user = upsertUser({
+    googleSub: `email:${email}`,
+    email,
+    name: email.split("@")[0],
+    avatarUrl: "",
+    provider: "email",
+  });
+  issueSession(res, req, user);
+  res.json({ user: publicUser(user) });
+}
+
 export function publicUser(user) {
   if (!user) return null;
   return {
@@ -195,6 +212,6 @@ export function publicUser(user) {
     name: user.name,
     avatarUrl: user.avatarUrl,
     provider: user.provider,
-    preview: user.provider === "demo",
+    preview: user.provider === "demo" || user.provider === "email",
   };
 }

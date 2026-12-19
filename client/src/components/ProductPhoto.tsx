@@ -1,12 +1,47 @@
 import { useState } from "react";
 import type { TrendingProduct } from "../api";
 
-export function ProductPhoto({ product, compact = false }: { product: TrendingProduct; compact?: boolean }) {
+export function productPriceLabel(price?: string | null) {
+  const value = String(price || "").trim();
+  if (!value) return "";
+  const normalized = value.replace(/[$,\s]/g, "");
+  if (!normalized || Number(normalized) === 0) return "";
+  return value.startsWith("$") ? value : `$${value}`;
+}
+
+export function ProductPrice({ price, className = "" }: { price?: string; className?: string }) {
+  const label = productPriceLabel(price);
+  if (!label) return null;
+  const match = label.match(/^\$(\d+)(?:\.(\d{2}))$/);
+  return (
+    <span className={`product-price ${className}`.trim()}>
+      {match ? (
+        <>
+          <span className="product-price-currency">$</span>
+          <span className="product-price-dollars">{match[1]}</span>
+          <sup>{match[2]}</sup>
+        </>
+      ) : (
+        label
+      )}
+    </span>
+  );
+}
+
+export function ProductPhoto({
+  product,
+  compact = false,
+  large = false,
+}: {
+  product: TrendingProduct;
+  compact?: boolean;
+  large?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const showPhoto = Boolean(product.imageUrl) && !failed;
 
   return (
-    <div className={`product-photo ${compact ? "is-compact" : ""}`}>
+    <div className={`product-photo ${compact ? "is-compact" : ""} ${large ? "is-large" : ""}`}>
       {showPhoto ? (
         <img
           src={product.imageUrl}
@@ -25,10 +60,10 @@ export function ProductPhoto({ product, compact = false }: { product: TrendingPr
   );
 }
 
-export function ProductIngredients({ product }: { product: TrendingProduct }) {
+export function ProductIngredients({ product, full = false }: { product: TrendingProduct; full?: boolean }) {
   const ingredients = product.ingredients?.trim() || "";
   if (ingredients) {
-    const long = ingredients.length > 180;
+    const long = !full && ingredients.length > 180;
     return (
       <div className="product-ingredients">
         <strong>Ingredients</strong>
@@ -59,11 +94,17 @@ export function ProductIngredients({ product }: { product: TrendingProduct }) {
   );
 }
 
-export function ProductWebsiteLink({ product }: { product: TrendingProduct }) {
+export function ProductWebsiteLink({
+  product,
+  label = "Website ↗",
+}: {
+  product: TrendingProduct;
+  label?: string;
+}) {
   if (!product.url) return null;
   return (
-    <a className="btn btn-secondary product-link" href={product.url} target="_blank" rel="noopener noreferrer">
-      Website ↗
+    <a className="btn btn-primary product-link" href={product.url} target="_blank" rel="noopener noreferrer">
+      {label}
     </a>
   );
 }

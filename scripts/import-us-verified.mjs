@@ -199,6 +199,12 @@ function overlapsCurated(record, curated) {
 
 const source = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
 const curated = JSON.parse(fs.readFileSync(curatedPath, "utf8"));
+const previousPlaces = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, "utf8")) : [];
+const previousByKey = new Map(
+  previousPlaces
+    .filter((place) => place.coordMethod === "address" && Number.isFinite(place.lat) && Number.isFinite(place.lon))
+    .map((place) => [`${normalize(place.name)}|${normalize(place.address)}`, place]),
+);
 const imported = [];
 const skipped = [];
 const enrichments = [];
@@ -232,13 +238,17 @@ for (const record of source) {
     continue;
   }
   const id = `us-${hash32(`${record.name}|${record.full_address}|${record.city}|${record.state}`).toString(16)}`;
-  const point = locate(record);
+  const address = record.full_address || [record.street_address, record.city, record.state, record.zip].filter(Boolean).join(", ");
+  const previous = previousByKey.get(`${normalize(record.name)}|${normalize(address)}`);
+  const point = previous
+    ? { lat: previous.lat, lon: previous.lon, method: "address" }
+    : locate(record);
   if (!point) {
     methods.missing += 1;
     continue;
   }
-  methods[point.method] += 1;
-  const placed = jitter(id, point.lat, point.lon);
+  methods[point.method] = (methods[point.method] || 0) + 1;
+  const placed = previous ? { lat: previous.lat, lon: previous.lon } : jitter(id, point.lat, point.lon);
   const featured =
     record.seed_oil_free_level === "Certified 100% Seed Oil Free" || record.organic_status === "Certified Organic";
   imported.push({

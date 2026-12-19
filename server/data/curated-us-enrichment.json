@@ -29,11 +29,11 @@
     "refinedSugarFree": "Not Specified",
     "sourceUrl": "https://republiquela.com/",
     "website": "https://republiquela.com/",
-    "notes": "Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter.",
+    "notes": "Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow).",
     "extraCategories": [
       "seed_oil_free"
     ],
-    "verificationNote": "100% Seed Oil Free. Cooking oils: Butter, Olive Oil, Duck Fat, Clarified Butter. Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Source: https://republiquela.com/"
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Butter, Olive Oil, Duck Fat, Clarified Butter. Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow). Source: https://republiquela.com/"
   },
   {
     "id": "curated-021",
@@ -175,11 +175,11 @@
     "refinedSugarFree": "Not Specified",
     "sourceUrl": "https://www.auchevalnyc.com/",
     "website": "https://www.auchevalnyc.com/",
-    "notes": "Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a published review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed.",
+    "notes": "Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed.",
     "extraCategories": [
       "maybe"
     ],
-    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow (fryer). Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a published review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed. Source: https://www.auchevalnyc.com/"
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow (fryer). Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed. Source: https://www.auchevalnyc.com/"
   },
   {
     "id": "curated-008",
@@ -321,11 +321,11 @@
     "refinedSugarFree": "Not Specified",
     "sourceUrl": "https://www.supperrestaurant.com/",
     "website": "https://www.supperrestaurant.com/",
-    "notes": "The Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil.",
+    "notes": "Rated 5/5: the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil.",
     "extraCategories": [
       "seed_oil_free"
     ],
-    "verificationNote": "100% Seed Oil Free. Cooking oils: Grass-Fed Butter, Extra Virgin Olive Oil. The Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil. Source: https://www.supperrestaurant.com/"
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Grass-Fed Butter, Extra Virgin Olive Oil. Rated 5/5: the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil. Source: https://www.supperrestaurant.com/"
   },
   {
     "id": "curated-049",

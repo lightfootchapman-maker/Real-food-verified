@@ -157,6 +157,7 @@ export async function submitPlace(
     marketDays: string;
     verificationTags: string[];
     verificationNote: string;
+    requestVerification?: boolean;
   },
   token?: string,
 ) {
@@ -285,6 +286,59 @@ export async function fetchAccount() {
   }>(await apiFetch("/api/auth/me", withCookies));
 }
 
+export async function startEmailSignIn(email: string) {
+  return parse<{ user: import("./types").AccountUser }>(
+    await apiFetch("/api/auth/email", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }),
+  );
+}
+
+export async function fetchVerifications() {
+  return parse<{ verifiedIds: string[]; requests: import("./verifiedStore").VerificationRequest[] }>(
+    await apiFetch("/api/verifications", withCookies),
+  );
+}
+
+export async function requestPlaceVerification(placeId: string, note = "") {
+  return parse<{ request: import("./verifiedStore").VerificationRequest; place: Place }>(
+    await apiFetch(`/api/places/${encodeURIComponent(placeId)}/verification-request`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    }),
+  );
+}
+
+export async function setPlaceVerified(placeId: string, verified: boolean) {
+  return parse<{ place: Place; verifiedIds: string[] }>(
+    await apiFetch(`/api/places/${encodeURIComponent(placeId)}/verify`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verified }),
+    }),
+  );
+}
+
+export async function resolveVerificationRequest(requestId: string, action: "approve" | "reject") {
+  return parse<{
+    request: import("./verifiedStore").VerificationRequest;
+    place: Place | null;
+    verifiedIds?: string[];
+    requests: import("./verifiedStore").VerificationRequest[];
+  }>(
+    await apiFetch(`/api/verification-requests/${encodeURIComponent(requestId)}/${action}`, {
+      method: "POST",
+      credentials: "include",
+    }),
+  );
+}
+
 export async function startDemoSignIn(demoKey: string) {
   return parse<{ user: import("./types").AccountUser; demoKey: string; preview: boolean }>(
     await apiFetch("/api/auth/demo", {
@@ -362,6 +416,9 @@ export type TrendingProduct = {
   url?: string;
   imageUrl?: string;
   ingredients?: string;
+  price?: string;
+  priceNote?: string;
+  priceSourceUrl?: string;
   sample: boolean;
   source: string;
   verificationNote?: string;
@@ -371,6 +428,44 @@ export type TrendingProduct = {
 export async function fetchTrending(filter = "all") {
   return parse<{ filter: string; products: TrendingProduct[]; spots: Place[] }>(
     await apiFetch(`/api/trending?filter=${encodeURIComponent(filter)}`),
+  );
+}
+
+export type ProductReview = {
+  id: string;
+  productId: string;
+  rating: number;
+  comment: string;
+  author: string;
+  createdAt: string;
+};
+
+export type ProductReviewSummary = {
+  average: number;
+  count: number;
+};
+
+export async function fetchProductReviewSummaries() {
+  return parse<{ summaries: Record<string, ProductReviewSummary> }>(await apiFetch("/api/trending/reviews"));
+}
+
+export async function fetchProductReviews(productId: string) {
+  return parse<{ reviews: ProductReview[]; summary: ProductReviewSummary | null }>(
+    await apiFetch(`/api/trending/products/${encodeURIComponent(productId)}/reviews`),
+  );
+}
+
+export async function postProductReview(
+  productId: string,
+  input: { id?: string; rating: number; comment: string; author?: string },
+) {
+  return parse<{ review: ProductReview; reviews: ProductReview[]; summary: ProductReviewSummary | null }>(
+    await apiFetch(`/api/trending/products/${encodeURIComponent(productId)}/reviews`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }),
   );
 }
 

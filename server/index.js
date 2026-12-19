@@ -28,6 +28,15 @@ import {
   seedStarterProducts,
   listTrendingProducts,
   addTrendingProduct,
+  addProductReview,
+  addVerificationRequest,
+  listProductReviews,
+  listProductReviewSummaries,
+  listVerificationRequests,
+  listVerifiedPlaceIds,
+  resolveVerificationRequest,
+  setPlaceVerified,
+  summarizeProductReviews,
   trendingSpots,
   writeCache,
 } from "./db.js";
@@ -47,8 +56,10 @@ import {
   publicUser,
   readSessionUser,
   startDemoAuth,
+  startEmailAuth,
   startGoogleAuth,
 } from "./auth.js";
+import { isOwnerEmail } from "./owner.js";
 import { discoverNearby, geocode, haversineKm } from "./geo.js";
 import { classifyIngredients, highlightIngredients, lookupBarcode } from "./scan.js";
 
@@ -210,6 +221,39 @@ app.post("/api/trending/products", requireSubscriber, (req, res) => {
   res.status(201).json({ product });
 });
 
+app.get("/api/trending/reviews", (_req, res) => {
+  res.json({ summaries: listProductReviewSummaries() });
+});
+
+app.get("/api/trending/products/:id/reviews", (req, res) => {
+  const reviews = listProductReviews(req.params.id);
+  res.json({ reviews, summary: summarizeProductReviews(reviews) });
+});
+
+app.post("/api/trending/products/:id/reviews", (req, res) => {
+  const productId = String(req.params.id || "").trim();
+  const comment = String(req.body?.comment || "").trim();
+  const user = readSessionUser(req);
+  const author = String(req.body?.author || user?.name || "").trim() || "RFV Member";
+  if (!productId) return res.status(400).json({ error: "Choose a product to review." });
+  if (comment.length < 2) return res.status(400).json({ error: "Add a short comment with your review." });
+  if (comment.length > 800) return res.status(400).json({ error: "That comment is too long." });
+  try {
+    const review = addProductReview({
+      id: String(req.body?.id || "").trim() || undefined,
+      productId,
+      rating: req.body?.rating,
+      comment,
+      author: author.slice(0, 60),
+      userId: user?.id || "",
+    });
+    const reviews = listProductReviews(productId);
+    res.status(201).json({ review, reviews, summary: summarizeProductReviews(reviews) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || "Could not save that review." });
+  }
+});
+
 app.get("/api/places/lookup", (req, res) => {
   const ids = String(req.query.ids || "")
     .split(",")
@@ -265,6 +309,65 @@ app.get("/api/auth/google/callback", (req, res) => {
 
 app.post("/api/auth/demo", (req, res) => {
   startDemoAuth(req, res);
+});
+
+app.post("/api/auth/email", (req, res) => {
+  startEmailAuth(req, res);
+});
+
+function requireOwner(req, res, next) {
+  const user = readSessionUser(req);
+  if (!user) return res.status(401).json({ error: "Sign in with the owner account to verify places.", code: "auth_required" });
+  if (!isOwnerEmail(user.email)) {
+    return res.status(403).json({ error: "Only the Real Food Verified owner can verify places.", code: "owner_required" });
+  }
+  req.user = user;
+  next();
+}
+
+app.get("/api/verifications", (req, res) => {
+  const user = readSessionUser(req);
+  const owner = Boolean(user && isOwnerEmail(user.email));
+  res.json({
+    verifiedIds: listVerifiedPlaceIds(),
+    requests: owner ? listVerificationRequests("pending") : [],
+  });
+});
+
+app.post("/api/places/:id/verification-request", requireUser, (req, res) => {
+  const place = getPlace(req.params.id);
+  if (!place) return res.status(404).json({ error: "Spot not found." });
+  if (place.rfvVerified) return res.status(409).json({ error: "This place is already RFV Verified." });
+  const request = addVerificationRequest({
+    placeId: place.id,
+    placeName: place.name,
+    city: place.city,
+    region: place.region,
+    requestedBy: req.user.name,
+    requestedEmail: req.user.email,
+    note: String(req.body?.note || "").trim(),
+  });
+  res.status(201).json({ request, place: getPlace(place.id) });
+});
+
+app.post("/api/places/:id/verify", requireOwner, (req, res) => {
+  const place = getPlace(req.params.id);
+  if (!place) return res.status(404).json({ error: "Spot not found." });
+  const verified = req.body?.verified !== false;
+  const next = setPlaceVerified(place.id, verified, req.user.email);
+  res.json({ place: next, verifiedIds: listVerifiedPlaceIds() });
+});
+
+app.post("/api/verification-requests/:id/approve", requireOwner, (req, res) => {
+  const request = resolveVerificationRequest(req.params.id, "approved");
+  if (!request) return res.status(404).json({ error: "Verification request not found." });
+  res.json({ request, place: getPlace(request.placeId), verifiedIds: listVerifiedPlaceIds(), requests: listVerificationRequests("pending") });
+});
+
+app.post("/api/verification-requests/:id/reject", requireOwner, (req, res) => {
+  const request = resolveVerificationRequest(req.params.id, "rejected");
+  if (!request) return res.status(404).json({ error: "Verification request not found." });
+  res.json({ request, place: getPlace(request.placeId), requests: listVerificationRequests("pending") });
 });
 
 app.post("/api/auth/logout", (req, res) => {
@@ -397,7 +500,18 @@ app.post("/api/places", requireSubscriber, async (req, res) => {
       verificationNote,
       submittedBy: req.user?.id || "",
     });
-    res.status(201).json({ place });
+    if (body.requestVerification) {
+      addVerificationRequest({
+        placeId: place.id,
+        placeName: place.name,
+        city: place.city,
+        region: place.region,
+        requestedBy: req.user?.name || "RFV Member",
+        requestedEmail: req.user?.email || "",
+        note: verificationNote,
+      });
+    }
+    res.status(201).json({ place: getPlace(place.id) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Could not save that spot." });

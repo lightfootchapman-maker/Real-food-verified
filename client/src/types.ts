@@ -57,6 +57,7 @@ export type Place = {
   cornSoyFreeEggs?: boolean;
   gameMeatStandards?: string;
   rfvVerified?: boolean;
+  verificationStatus?: "pending" | "verified" | "rejected" | "";
 };
 
 export type MapPlace = Pick<
@@ -78,6 +79,7 @@ export type MapPlace = Pick<
   | "distanceKm"
   | "verificationTags"
   | "rfvVerified"
+  | "verificationStatus"
 >;
 
 export type PlaceCounts = Record<CategoryId, number>;

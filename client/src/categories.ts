@@ -131,10 +131,12 @@ export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "se
   return categoryColor(place.categories[0] || "seed_oil_free");
 }
 
-export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags" | "cornSoyFreeEggs" | "rfvVerified">) {
+export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags" | "cornSoyFreeEggs" | "rfvVerified" | "verificationStatus">) {
   const badges: { key: string; label: string; className: string }[] = [];
   if (place.rfvVerified) {
     badges.push({ key: "rfv-verified", label: "RFV Verified", className: "badge-rfv-verified" });
+  } else if (place.verificationStatus === "pending") {
+    badges.push({ key: "pending-review", label: "Pending Review", className: "badge-verify" });
   }
   if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") {
     badges.push({ key: "certified-sof", label: "Certified 100% Seed Oil Free", className: "badge-seed_oil_free" });

@@ -17,10 +17,8 @@ function verifiedIdSet(value: OfflineQuery["verifiedIds"]) {
   return new Set(list.map((id) => String(id).trim()).filter(Boolean).slice(0, 400));
 }
 
-function withVerified(place: Place, verified: Set<string>): Place {
-  if (!verified.has(place.id) && !place.rfvVerified) return place;
-  if (place.rfvVerified) return place;
-  return { ...place, rfvVerified: true };
+function withVerified(place: Place, _verified: Set<string>): Place {
+  return place;
 }
 
 const EMPTY_COUNTS: PlaceCounts = {
@@ -172,6 +170,7 @@ export function compactPlace(place: Place) {
     distanceKm: place.distanceKm,
     verificationTags: place.verificationTags || [],
     rfvVerified: Boolean(place.rfvVerified),
+    verificationStatus: place.verificationStatus || "",
   };
 }
 

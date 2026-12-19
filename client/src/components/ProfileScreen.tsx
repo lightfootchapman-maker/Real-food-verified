@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { fetchBillingConfig, type BillingPlan } from "../api";
+import { isOwnerEmail } from "../owner";
 import { PREF_OPTIONS, type FoodPreferences } from "../preferences";
 import type { AccountUser } from "../types";
+import type { VerificationRequest } from "../verifiedStore";
 
 type Props = {
   prefs: FoodPreferences;
@@ -17,6 +19,11 @@ type Props = {
   onSubscribe: () => void;
   onEndMembership: () => void;
   onAddSpot: () => void;
+  onEmailSignIn: (email: string) => Promise<void>;
+  pendingRequests: VerificationRequest[];
+  onApproveRequest: (request: VerificationRequest) => void;
+  onRejectRequest: (request: VerificationRequest) => void;
+  onOpenRequestPlace: (placeId: string) => void;
 };
 
 export function ProfileScreen({
@@ -33,7 +40,16 @@ export function ProfileScreen({
   onSubscribe,
   onEndMembership,
   onAddSpot,
+  onEmailSignIn,
+  pendingRequests,
+  onApproveRequest,
+  onRejectRequest,
+  onOpenRequestPlace,
 }: Props) {
+  const [email, setEmail] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const owner = isOwnerEmail(user?.email);
   const [plans, setPlans] = useState<BillingPlan[]>([
     { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Billed monthly." },
     { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
@@ -67,10 +83,13 @@ export function ProfileScreen({
                 <h2>{user.name}</h2>
                 <p>{user.email}</p>
                 <p className="fine-print">
-                  {user.preview
-                    ? "Preview Google account. Real Google sign-in activates when OAuth keys are added."
-                    : "Signed in with Google"}
+                  {user.provider === "email"
+                    ? "Signed in with email"
+                    : user.preview
+                      ? "Preview Google account. Real Google sign-in activates when OAuth keys are added."
+                      : "Signed in with Google"}
                 </p>
+                {owner && <p className="owner-badge">Owner Account</p>}
               </div>
             </div>
             <button type="button" className="btn btn-ghost" onClick={onSignOut}>
@@ -88,9 +107,69 @@ export function ProfileScreen({
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
               Continue with Google
             </button>
+            <form
+              className="email-signin"
+              onSubmit={(event: FormEvent) => {
+                event.preventDefault();
+                setEmailBusy(true);
+                setEmailError("");
+                void onEmailSignIn(email)
+                  .catch((err) => setEmailError(err instanceof Error ? err.message : "Could not sign in."))
+                  .finally(() => setEmailBusy(false));
+              }}
+            >
+              <label>
+                Profile email sign-in
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@email.com"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+              {emailError && <p className="form-error">{emailError}</p>}
+              <button type="submit" className="btn btn-secondary" disabled={emailBusy}>
+                {emailBusy ? "Signing in…" : "Sign in with email"}
+              </button>
+            </form>
           </>
         )}
       </section>
+
+      {owner && (
+        <section className="profile-card">
+          <h2>Pending Verification Queue</h2>
+          <p className="fine-print">Review verification requests and approve the platinum VERIFIED plate.</p>
+          {pendingRequests.length === 0 ? (
+            <p className="fine-print">No places are waiting for review.</p>
+          ) : (
+            <div className="verification-queue">
+              {pendingRequests.map((request) => (
+                <article key={request.id} className="verification-queue-card">
+                  <button type="button" className="verification-queue-main" onClick={() => onOpenRequestPlace(request.placeId)}>
+                    <strong>{request.placeName}</strong>
+                    <small>
+                      {[request.city, request.region].filter(Boolean).join(", ") || "Location not listed"}
+                      {request.requestedBy ? ` · ${request.requestedBy}` : ""}
+                    </small>
+                    {request.note && <small>{request.note}</small>}
+                  </button>
+                  <div className="scan-actions">
+                    <button type="button" className="btn btn-verified" onClick={() => onApproveRequest(request)}>
+                      Approve
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={() => onRejectRequest(request)}>
+                      Reject
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="profile-card">
         <h2>Food preferences</h2>

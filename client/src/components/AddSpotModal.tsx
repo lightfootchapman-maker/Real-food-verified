@@ -22,6 +22,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
   const [marketDays, setMarketDays] = useState("");
   const [verificationTags, setVerificationTags] = useState<string[]>([]);
   const [verificationNote, setVerificationNote] = useState("");
+  const [requestVerification, setRequestVerification] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -60,6 +61,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
           marketDays,
           verificationTags,
           verificationNote,
+          requestVerification,
         },
         token || "",
       );
@@ -160,6 +162,13 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
             />
           </label>
         </fieldset>
+        <label className="check">
+          <input type="checkbox" checked={requestVerification} onChange={() => setRequestVerification((value) => !value)} />
+          Request RFV Verification
+        </label>
+        <p className="fine-print">
+          Organic and Seed Oil Free plates stay as submitted. The platinum diamond VERIFIED plate is added only after the owner reviews this request.
+        </p>
         {error && <p className="form-error">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? "Saving…" : "Add to the map"}

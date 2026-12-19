@@ -16,7 +16,12 @@ import {
   saveAccountPreferences,
   saveAccountSaved,
   searchPlaces,
+  fetchVerifications,
+  requestPlaceVerification,
+  resolveVerificationRequest,
+  setPlaceVerified,
   startDemoSignIn,
+  startEmailSignIn,
   type AuthConfig,
 } from "./api";
 import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
@@ -40,7 +45,19 @@ import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
-import { loadVerifiedIds, markVerified, saveVerifiedIds } from "./verifiedStore";
+import { isOwnerEmail } from "./owner";
+import {
+  loadVerificationRequests,
+  loadVerifiedIds,
+  markVerified,
+  mergeVerificationState,
+  pendingPlaceIds,
+  saveVerifiedIds,
+  setLocalPlaceVerified,
+  addLocalVerificationRequest,
+  resolveLocalVerificationRequest,
+  type VerificationRequest,
+} from "./verifiedStore";
 import type { AccountUser, AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
 
 const TOKEN_KEY = "real-food-verified-token";
@@ -133,6 +150,11 @@ export default function App() {
   const [preview, setPreview] = useState<Place | null>(null);
   const [savedState, setSavedState] = useState<SavedState>(loadSavedState);
   const [verifiedIds, setVerifiedIds] = useState<Set<string>>(() => new Set(loadVerifiedIds()));
+  const [pendingIds, setPendingIds] = useState<Set<string>>(() => new Set(pendingPlaceIds()));
+  const [pendingRequests, setPendingRequests] = useState<VerificationRequest[]>(() =>
+    loadVerificationRequests().filter((request) => request.status === "pending"),
+  );
+  const [verificationBusy, setVerificationBusy] = useState(false);
   const [prefs, setPrefs] = useState<FoodPreferences>(loadPreferences);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [origin, setOrigin] = useState<{ lat: number; lon: number; label: string } | null>(null);
@@ -163,6 +185,7 @@ export default function App() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingMore = useRef(false);
   const isMember = Boolean(memberPlan);
+  const isOwner = isOwnerEmail(user?.email);
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
   const verifiedIdList = useMemo(() => [...verifiedIds], [verifiedIds]);
@@ -184,7 +207,12 @@ export default function App() {
       window.history.replaceState({}, "", window.location.pathname);
     }
     void hydrateAccount();
+    void refreshVerifications();
   }, []);
+
+  useEffect(() => {
+    void refreshVerifications();
+  }, [user?.email]);
 
   useEffect(() => {
     if (user) return;
@@ -344,16 +372,17 @@ export default function App() {
             distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
           },
           verifiedIds,
+          pendingIds,
         ),
       )
       .filter((place) => radiusMiles == null || place.distanceKm == null || place.distanceKm <= radiusMiles * 1.60934);
-  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles, verifiedIds]);
+  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles, verifiedIds, pendingIds]);
 
   const visibleFeed = useMemo(() => {
     const byId = new Map<string, Place>();
     for (const place of [...visibleLive, ...feedPlaces]) byId.set(place.id, place);
-    return [...byId.values()].map((place) => markVerified(place, verifiedIds));
-  }, [visibleLive, feedPlaces, verifiedIds]);
+    return [...byId.values()].map((place) => markVerified(place, verifiedIds, pendingIds));
+  }, [visibleLive, feedPlaces, verifiedIds, pendingIds]);
 
   const visibleMap = useMemo(() => {
     const byId = new Map<string, MapPlace>();
@@ -367,8 +396,8 @@ export default function App() {
         byId.set(place.id, place);
       }
     }
-    return [...byId.values()].map((place) => markVerified(place, verifiedIds));
-  }, [mapPlaces, visibleLive, bounds, verifiedIds]);
+    return [...byId.values()].map((place) => markVerified(place, verifiedIds, pendingIds));
+  }, [mapPlaces, visibleLive, bounds, verifiedIds, pendingIds]);
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
@@ -382,6 +411,7 @@ export default function App() {
           distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm ?? full.distanceKm,
         },
         verifiedIds,
+        pendingIds,
       );
       if (tab === "map" && view !== "feed") setPreview(next);
       else setSelected(next);
@@ -478,22 +508,117 @@ export default function App() {
     });
   }
 
-  function toggleVerified(place: Place) {
-    const nextVerified = !verifiedIds.has(place.id);
-    setVerifiedIds((prev) => {
-      const next = new Set(prev);
-      if (nextVerified) next.add(place.id);
-      else next.delete(place.id);
-      saveVerifiedIds([...next]);
-      return next;
-    });
-    const apply = <T extends { id: string; rfvVerified?: boolean }>(row: T): T =>
-      row.id === place.id ? { ...row, rfvVerified: nextVerified } : row;
+  function applyVerificationState(verified: string[], requests: VerificationRequest[]) {
+    const nextVerified = [...new Set(verified)];
+    const pending = requests.filter((request) => request.status === "pending");
+    saveVerifiedIds(nextVerified);
+    setVerifiedIds(new Set(nextVerified));
+    setPendingRequests(pending);
+    setPendingIds(new Set(pending.map((request) => request.placeId)));
+  }
+
+  async function refreshVerifications() {
+    try {
+      const remote = await fetchVerifications();
+      const requests = isOwnerEmail(user?.email) ? remote.requests || [] : loadVerificationRequests();
+      if (isOwnerEmail(user?.email)) mergeVerificationState({ requests });
+      applyVerificationState(remote.verifiedIds || [], requests);
+    } catch {
+      applyVerificationState(loadVerifiedIds(), loadVerificationRequests());
+    }
+  }
+
+  function patchPlaceVerification(placeId: string, verified: boolean, pending = false) {
+    const apply = <T extends { id: string; rfvVerified?: boolean; verificationStatus?: string }>(row: T): T =>
+      row.id === placeId
+        ? { ...row, rfvVerified: verified, verificationStatus: verified ? "verified" : pending ? "pending" : "" }
+        : row;
     setFeedPlaces((rows) => rows.map(apply));
     setMapPlaces((rows) => rows.map(apply));
     setLivePlaces((rows) => rows.map(apply));
     setSelected((current) => (current ? apply(current) : current));
     setPreview((current) => (current ? apply(current) : current));
+  }
+
+  async function toggleVerified(place: Place) {
+    if (!isOwner) return;
+    const nextVerified = !(verifiedIds.has(place.id) || place.rfvVerified);
+    setVerificationBusy(true);
+    try {
+      const verified = setLocalPlaceVerified(place.id, nextVerified);
+      applyVerificationState(verified, loadVerificationRequests());
+      patchPlaceVerification(place.id, nextVerified);
+      try {
+        const remote = await setPlaceVerified(place.id, nextVerified);
+        applyVerificationState(remote.verifiedIds, loadVerificationRequests());
+      } catch {
+        // Local owner verification still applies on this device when the API is unavailable.
+      }
+      setStatus(nextVerified ? `${place.name} now has the platinum VERIFIED plate.` : `Verification removed from ${place.name}.`);
+    } finally {
+      setVerificationBusy(false);
+    }
+  }
+
+  async function requestVerification(place: Place) {
+    if (!user) {
+      openSignIn();
+      return;
+    }
+    if (place.rfvVerified || place.verificationStatus === "pending") return;
+    setVerificationBusy(true);
+    try {
+      addLocalVerificationRequest({
+        placeId: place.id,
+        placeName: place.name,
+        city: place.city,
+        region: place.region,
+        requestedBy: user.name,
+        requestedEmail: user.email,
+      });
+      applyVerificationState(loadVerifiedIds(), loadVerificationRequests());
+      patchPlaceVerification(place.id, false, true);
+      try {
+        await requestPlaceVerification(place.id);
+      } catch {
+        // The local queue still holds the request when the API is unavailable.
+      }
+      setStatus(`${place.name} is Pending Review.`);
+    } finally {
+      setVerificationBusy(false);
+    }
+  }
+
+  async function approveRequest(request: VerificationRequest) {
+    if (!isOwner) return;
+    resolveLocalVerificationRequest(request.id, "approved");
+    applyVerificationState(loadVerifiedIds(), loadVerificationRequests());
+    patchPlaceVerification(request.placeId, true);
+    try {
+      const remote = await resolveVerificationRequest(request.id, "approve");
+      applyVerificationState(remote.verifiedIds || loadVerifiedIds(), remote.requests || []);
+    } catch {
+      // Local approval remains on this device when the API is unavailable.
+    }
+  }
+
+  async function rejectRequest(request: VerificationRequest) {
+    if (!isOwner) return;
+    resolveLocalVerificationRequest(request.id, "rejected");
+    applyVerificationState(loadVerifiedIds(), loadVerificationRequests());
+    patchPlaceVerification(request.placeId, false, false);
+    try {
+      const remote = await resolveVerificationRequest(request.id, "reject");
+      applyVerificationState(loadVerifiedIds(), remote.requests || []);
+    } catch {
+      // Local rejection remains on this device when the API is unavailable.
+    }
+  }
+
+  async function signInWithEmail(email: string) {
+    await startEmailSignIn(email);
+    await hydrateAccount();
+    await refreshVerifications();
   }
 
   function assignCollection(placeId: string, collection: string) {
@@ -617,7 +742,7 @@ export default function App() {
 
   function showOnMap(place: Place) {
     setSelected(null);
-    setPreview(markVerified(place, verifiedIds));
+    setPreview(markVerified(place, verifiedIds, pendingIds));
     setTab("map");
     setView(mobile ? "map" : "split");
     setFlyTo({ lat: place.lat, lon: place.lon, zoom: 15, token: Date.now() });
@@ -710,6 +835,7 @@ export default function App() {
           onShowMap={showOnMap}
           onToggleSavePlace={(place) => toggleSave(place)}
           onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
+          reviewerName={user?.name}
           onSubmit={() => {
             if (!user) {
               setResumeTrendingSubmit(true);
@@ -876,6 +1002,11 @@ export default function App() {
           onSubscribe={() => (user ? setPaywall(true) : openSignIn())}
           onEndMembership={() => void endMembership()}
           onAddSpot={requestAddSpot}
+          onEmailSignIn={signInWithEmail}
+          pendingRequests={isOwner ? pendingRequests : []}
+          onApproveRequest={(request) => void approveRequest(request)}
+          onRejectRequest={(request) => void rejectRequest(request)}
+          onOpenRequestPlace={(placeId) => void openPlace({ id: placeId } as Place)}
         />
       )}
 
@@ -903,7 +1034,10 @@ export default function App() {
           onClose={() => setSelected(null)}
           onToggleSave={() => toggleSave(selected)}
           onShowMap={() => showOnMap(selected)}
-          onToggleVerified={() => toggleVerified(selected)}
+          isOwner={isOwner}
+          verificationBusy={verificationBusy}
+          onToggleVerified={() => void toggleVerified(selected)}
+          onRequestVerification={() => void requestVerification(selected)}
         />
       )}
 
@@ -976,7 +1110,12 @@ export default function App() {
             setAdding(false);
             setSelected(place);
             setFlyTo({ lat: place.lat, lon: place.lon, zoom: 13, token: Date.now() });
-            setStatus(`${place.name} is now on the map and in the scroll feed.`);
+            void refreshVerifications();
+            setStatus(
+              place.verificationStatus === "pending"
+                ? `${place.name} is on the map and Pending Review.`
+                : `${place.name} is now on the map and in the scroll feed.`,
+            );
           }}
         />
       )}
