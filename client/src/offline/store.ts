@@ -2,12 +2,16 @@ import type { Comment, Place } from "../types";
 
 export type OfflineProduct = {
   id: string;
+  rank?: number | null;
   name: string;
   brand: string;
   fatOil: string;
+  sweetener?: string;
   category: string;
+  organicStatus?: string;
   verificationBadge: string;
   notes: string;
+  url?: string;
   sample: boolean;
   source: string;
   verificationNote?: string;
@@ -170,5 +174,11 @@ export async function allPlaces() {
 export async function allProducts() {
   const snapshot = await loadSnapshot();
   const local = readLocalProducts();
-  return [...local, ...snapshot.products.filter((product) => !local.some((item) => item.id === product.id))];
+  const products = [...local, ...snapshot.products.filter((product) => !local.some((item) => item.id === product.id))];
+  return products.sort((a, b) => {
+    const rankA = a.rank ?? Number.POSITIVE_INFINITY;
+    const rankB = b.rank ?? Number.POSITIVE_INFINITY;
+    if (rankA !== rankB) return rankA - rankB;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
 }

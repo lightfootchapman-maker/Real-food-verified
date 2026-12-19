@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchTrending, type TrendingProduct } from "../api";
 import { placeIconKind } from "../categories";
 import { evidenceLevel, formatEvidenceDate } from "../evidence";
@@ -13,6 +13,8 @@ const FILTERS = [
   { id: "groceries", label: "Organic Groceries" },
 ] as const;
 
+const ORGANIC_FILTERS = ["All", "USDA Organic", "Organic Ingredients"] as const;
+
 type FilterId = (typeof FILTERS)[number]["id"];
 
 type Props = {
@@ -25,6 +27,18 @@ type Props = {
   onToggleSaveProduct: (product: TrendingProduct) => void;
   onSubmit: () => void;
 };
+
+function productHaystack(product: TrendingProduct) {
+  return [product.name, product.brand, product.category, product.fatOil, product.sweetener, product.notes, product.organicStatus]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+export function organicBadge(status?: string) {
+  if (status === "USDA Organic" || status === "Organic Ingredients") return status;
+  return "";
+}
 
 export function NewTrendingScreen({
   initialFilter = "all",
@@ -40,6 +54,9 @@ export function NewTrendingScreen({
   const [products, setProducts] = useState<TrendingProduct[]>([]);
   const [spots, setSpots] = useState<Place[]>([]);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [organic, setOrganic] = useState<(typeof ORGANIC_FILTERS)[number]>("All");
 
   useEffect(() => {
     setFilter(initialFilter);
@@ -62,6 +79,23 @@ export function NewTrendingScreen({
     };
   }, [filter]);
 
+  const categories = useMemo(
+    () => ["All", ...[...new Set(products.map((product) => product.category).filter(Boolean))].sort()],
+    [products],
+  );
+
+  const visibleProducts = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return products.filter((product) => {
+      if (category !== "All" && product.category !== category) return false;
+      if (organic !== "All" && product.organicStatus !== organic) return false;
+      if (needle && !productHaystack(product).includes(needle)) return false;
+      return true;
+    });
+  }, [products, query, category, organic]);
+
+  const showProducts = filter !== "restaurants" && filter !== "farms" && filter !== "groceries";
+
   return (
     <div className="trending-screen">
       <button type="button" className="btn btn-ghost" onClick={onBack}>
@@ -69,7 +103,7 @@ export function NewTrendingScreen({
       </button>
       <p className="brand-kicker">Fresh finds</p>
       <h1>New & Trending</h1>
-      <p>Seed-oil-conscious snacks, newly added spots, and community submissions. Sample starter items are labeled and are not official certifications.</p>
+      <p>Verified seed-oil-free and refined-sugar-free foods, newly added spots, and community submissions. Organic badges appear only when the listing states USDA Organic or organic ingredients.</p>
 
       <div className="trending-filters" role="tablist" aria-label="New and Trending filters">
         {FILTERS.map((item) => (
@@ -92,26 +126,72 @@ export function NewTrendingScreen({
 
       {error && <p className="form-error">{error}</p>}
 
-      {filter !== "restaurants" && filter !== "farms" && filter !== "groceries" && (
+      {showProducts && (
         <section className="trending-section">
           <h2>Trending Seed Oil-Free Products & Snacks</h2>
+          <div className="product-toolbar">
+            <label>
+              Search
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search name, brand, or ingredient"
+                autoComplete="off"
+              />
+            </label>
+            <label>
+              Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                {categories.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Organic status
+              <select value={organic} onChange={(event) => setOrganic(event.target.value as (typeof ORGANIC_FILTERS)[number])}>
+                {ORGANIC_FILTERS.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="product-count">{visibleProducts.length} products</p>
           <div className="product-grid">
-            {products.map((product) => (
-              <article key={product.id} className="product-card">
-                <p className="eyebrow">{product.category}</p>
-                <h3>{product.name}</h3>
-                <p>{product.brand}</p>
-                <p>
-                  <strong>Fat or oil:</strong> {product.fatOil}
-                </p>
-                <span className="badge badge-verify">{product.verificationBadge}</span>
-                {(product.sample || product.notes) && <p className="fine-print">{product.notes}</p>}
-                {!product.sample && product.verificationNote && <p className="fine-print">{product.verificationNote}</p>}
-                <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
-                  {savedIds.has(product.id) ? "Saved" : "Save"}
-                </button>
-              </article>
-            ))}
+            {visibleProducts.map((product) => {
+              const badge = organicBadge(product.organicStatus);
+              return (
+                <article key={product.id} className="product-card">
+                  <div className="product-card-badges">
+                    <span className="badge badge-rank">{product.rank ? `#${product.rank} Trending` : product.verificationBadge}</span>
+                    {badge && <span className={`badge ${badge === "USDA Organic" ? "badge-usda" : "badge-organic-ingredients"}`}>{badge}</span>}
+                  </div>
+                  <h3>{product.name}</h3>
+                  <p className="product-brand">{product.brand}</p>
+                  <p className="product-category">{product.category}</p>
+                  <p>
+                    <strong>Fats or oils:</strong> {product.fatOil}
+                  </p>
+                  {product.sweetener && (
+                    <p>
+                      <strong>Sweetener:</strong> {product.sweetener}
+                    </p>
+                  )}
+                  {product.notes && <p className="product-notes">{product.notes}</p>}
+                  {!product.sample && product.verificationNote && <p className="product-notes">{product.verificationNote}</p>}
+                  <div className="product-card-actions">
+                    <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
+                      {savedIds.has(product.id) ? "Saved" : "Save"}
+                    </button>
+                    {product.url && (
+                      <a className="btn btn-secondary product-link" href={product.url} target="_blank" rel="noreferrer">
+                        Brand page
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       )}

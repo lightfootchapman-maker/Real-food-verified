@@ -348,15 +348,20 @@ export type HomeSections = {
 
 export type TrendingProduct = {
   id: string;
+  rank?: number | null;
   name: string;
   brand: string;
   fatOil: string;
+  sweetener?: string;
   category: string;
+  organicStatus?: string;
   verificationBadge: string;
   notes: string;
+  url?: string;
   sample: boolean;
   source: string;
   verificationNote?: string;
+  createdAt?: string;
 };
 
 export async function fetchTrending(filter = "all") {

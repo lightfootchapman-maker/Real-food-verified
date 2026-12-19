@@ -154,11 +154,17 @@ export function DiscoverScreen({
           <div className="discover-rail-track">
             {products.map((product) => (
               <article key={product.id} className="discover-card product-shelf-card">
+                <small className="product-rank">{product.rank ? `#${product.rank} Trending` : product.verificationBadge}</small>
                 <strong>{product.name}</strong>
                 <span>{product.brand}</span>
-                <small>{product.fatOil}</small>
                 <small>{product.category}</small>
-                <small>{product.verificationBadge}</small>
+                {(product.organicStatus === "USDA Organic" || product.organicStatus === "Organic Ingredients") && (
+                  <small className={product.organicStatus === "USDA Organic" ? "product-organic-usda" : "product-organic-ingredients"}>
+                    {product.organicStatus}
+                  </small>
+                )}
+                <small>{product.fatOil}</small>
+                {product.sweetener && <small>{product.sweetener}</small>}
                 <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
                   {savedIds.has(product.id) ? "Saved" : "Save"}
                 </button>

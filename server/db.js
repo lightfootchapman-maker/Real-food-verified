@@ -155,6 +155,10 @@ db.exec(`
   );
 `);
 ensureColumn("user_subscriptions", "trial_ends_at", "TEXT");
+ensureColumn("trending_products", "rank", "INTEGER");
+ensureColumn("trending_products", "organic_status", "TEXT");
+ensureColumn("trending_products", "sweetener", "TEXT");
+ensureColumn("trending_products", "url", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -1100,12 +1104,16 @@ export function isUserSubscribed(userId) {
 function rowToProduct(row) {
   return {
     id: row.id,
+    rank: row.rank == null ? null : Number(row.rank),
     name: row.name,
     brand: row.brand,
     fatOil: row.fat_oil,
+    sweetener: row.sweetener || "",
     category: row.category,
+    organicStatus: row.organic_status || "",
     verificationBadge: row.verification_badge,
     notes: row.notes || "",
+    url: row.url || "",
     sample: Boolean(row.sample),
     source: row.source,
     verificationTags: row.verification_tags ? JSON.parse(row.verification_tags) : [],
@@ -1114,27 +1122,41 @@ function rowToProduct(row) {
   };
 }
 
+function catalogProductId(item) {
+  const slug = `${item.brand}-${item.product}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 56);
+  return `product-rank-${item.rank}-${slug}`;
+}
+
 export function seedStarterProducts() {
-  const productPath = path.join(root, "server/data/starter-products.json");
+  const productPath = path.join(root, "server/data/trending-foods.json");
   if (!fs.existsSync(productPath)) return 0;
   const products = JSON.parse(fs.readFileSync(productPath, "utf8"));
+  db.prepare("DELETE FROM trending_products WHERE sample = 1 OR source = 'starter' OR source = 'catalog'").run();
   const insert = db.prepare(`
-    INSERT OR IGNORE INTO trending_products (
+    INSERT INTO trending_products (
       id, name, brand, fat_oil, category, verification_badge, notes, sample, source, submitted_by,
-      verification_tags, verification_note, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'starter', '', '[]', '', ?)
+      verification_tags, verification_note, created_at, rank, organic_status, sweetener, url
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'catalog', '', '[]', '', ?, ?, ?, ?, ?)
   `);
   const now = new Date().toISOString();
   for (const product of products) {
     insert.run(
-      product.id,
-      product.name,
+      catalogProductId(product),
+      product.product,
       product.brand,
-      product.fatOil,
+      product.fatSource,
       product.category,
-      product.verificationBadge,
-      product.notes || "",
+      `Trending #${product.rank}`,
+      product.whyTrending || "",
       now,
+      product.rank,
+      product.organicStatus || "",
+      product.sweetener || "",
+      product.url || "",
     );
   }
   return products.length;
@@ -1142,7 +1164,10 @@ export function seedStarterProducts() {
 
 export function listTrendingProducts() {
   return db
-    .prepare("SELECT * FROM trending_products ORDER BY sample ASC, created_at DESC, name ASC")
+    .prepare(`
+      SELECT * FROM trending_products
+      ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, created_at DESC, name ASC
+    `)
     .all()
     .map(rowToProduct);
 }

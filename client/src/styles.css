@@ -871,10 +871,38 @@ a { color: var(--cinnamon-deep); }
 }
 .trending-submit { margin-bottom: 8px; }
 .trending-section { margin-top: 18px; }
+.product-toolbar {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.product-toolbar label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  color: #30221c;
+}
+.product-toolbar input,
+.product-toolbar select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--tan);
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #30221c;
+  font-size: 16px;
+  padding: 10px 12px;
+}
+.product-count {
+  margin: 0 0 10px;
+  color: #30221c;
+  font-weight: 700;
+}
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
+  padding-bottom: 24px;
 }
 .product-card, .trending-spot {
   background: #fffdf9;
@@ -884,7 +912,49 @@ a { color: var(--cinnamon-deep); }
   padding: 14px;
   display: grid;
   gap: 6px;
+  color: #30221c;
 }
+.product-card h3,
+.product-card p,
+.product-card strong,
+.product-brand,
+.product-category,
+.product-notes {
+  color: #30221c;
+}
+.product-card h3 { font-size: 1.125rem; line-height: 1.3; }
+.product-card p { font-size: 0.9375rem; line-height: 1.45; margin: 0; }
+.product-brand { font-weight: 800; }
+.product-card-badges, .product-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.badge-rank {
+  background: #30221c;
+  color: #fffdf9;
+  border-color: #30221c;
+}
+.badge-usda {
+  background: #2f6b3a;
+  color: #fffdf9;
+}
+.badge-organic-ingredients {
+  background: #e7f2e4;
+  color: #1e4a28;
+  border: 1px solid #2f6b3a;
+}
+.product-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-rank { font-weight: 800; color: #30221c; }
+.product-organic-usda { color: #1e4a28; font-weight: 800; }
+.product-organic-ingredients { color: #2f6b3a; font-weight: 800; }
+.product-shelf-card { flex-basis: 240px; }
 .trending-spot-list { display: grid; gap: 10px; }
 .trending-spot-main {
   display: flex;
