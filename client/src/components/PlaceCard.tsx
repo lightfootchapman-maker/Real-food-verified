@@ -21,7 +21,7 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
       <button type="button" className="place-card-main" onClick={onOpen}>
         <div className="place-card-top">
           <h3>
-            <PlaceIcon kind={leadIcon} size={22} />
+            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 28 : 22} />
             {place.name}
           </h3>
           {place.distanceKm != null && <span className="distance">{formatDistance(place.distanceKm)}</span>}

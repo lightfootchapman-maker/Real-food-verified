@@ -14,6 +14,7 @@ type Props = {
   onClose: () => void;
   onToggleSave: () => void;
   onShowMap: () => void;
+  onToggleVerified: () => void;
 };
 
 function tagLabel(id: string) {
@@ -43,7 +44,7 @@ function isFarmProfile(place: Place) {
   );
 }
 
-export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onClose, onToggleSave, onShowMap }: Props) {
+export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onClose, onToggleSave, onShowMap, onToggleVerified }: Props) {
   const links = mapsLinks(place);
   const [comments, setComments] = useState<Comment[]>([]);
   const [body, setBody] = useState("");
@@ -119,9 +120,9 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
       <div className="detail-head">
         <div>
-          <p className="eyebrow">{evidence}</p>
+          <p className="eyebrow">{place.rfvVerified ? "RFV Verified" : evidence}</p>
           <h2 id="place-title">
-            <PlaceIcon kind={leadIcon} size={26} />
+            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 32 : 26} />
             {place.name}
           </h2>
         </div>
@@ -129,6 +130,12 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
           ×
         </button>
       </div>
+      {place.rfvVerified && (
+        <div className="verified-plate-badge" aria-label="RFV Verified">
+          <PlaceIcon kind="plate-verified" size={36} title="RFV Verified" />
+          <span>Verified by RFV</span>
+        </div>
+      )}
       <div className="badge-row">
         {placeBadges(place).map((badge) => (
           <span key={badge.key} className={`badge ${badge.className}`}>
@@ -214,7 +221,7 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
       <section className="how-we-know">
         <p className="eyebrow">How We Know</p>
         <p>
-          <strong>Evidence level:</strong> {evidence}
+          <strong>Evidence level:</strong> {place.rfvVerified ? "RFV Verified" : evidence}
         </p>
         <p>
           <strong>Source:</strong>{" "}
@@ -303,6 +310,14 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
         </button>
         <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
           {saved ? "Saved" : "Save"}
+        </button>
+        <button
+          type="button"
+          className={`btn ${place.rfvVerified ? "btn-verified" : "btn-secondary"}`}
+          onClick={onToggleVerified}
+          aria-pressed={Boolean(place.rfvVerified)}
+        >
+          {place.rfvVerified ? "Verified by RFV" : "Mark as RFV Verified"}
         </button>
         <button
           type="button"

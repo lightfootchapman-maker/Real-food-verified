@@ -18,6 +18,7 @@ type Props = {
 };
 
 const LEGEND: { kind: IconKind; label: string }[] = [
+  { kind: "plate-verified", label: "RFV Verified" },
   { kind: "raw-milk", label: "Raw Milk" },
   { kind: "beef", label: "Beef" },
   { kind: "chicken", label: "Chicken" },
@@ -32,11 +33,14 @@ const PIN_SIZE = 44;
 
 function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
   const kind = placeIconKind(place, filter);
+  const verified = kind === "plate-verified";
+  const width = verified ? 72 : PIN_SIZE;
+  const height = verified ? 48 : PIN_SIZE;
   return L.divIcon({
-    className: "verified-pin-wrap",
+    className: verified ? "verified-pin-wrap is-verified-pin" : "verified-pin-wrap",
     html: mapPinHtml(kind, selected),
-    iconSize: [PIN_SIZE, PIN_SIZE],
-    iconAnchor: [PIN_SIZE / 2, PIN_SIZE / 2],
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height / 2],
   });
 }
 
@@ -167,9 +171,11 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     cluster.clearLayers();
     summary.clearLayers();
     const markers = places.map((place) => {
+      const verified = Boolean(place.rfvVerified);
       const marker = L.marker([place.lat, place.lon], {
         icon: markerIcon(place, category, place.id === selectedId),
-        title: place.name,
+        title: verified ? `${place.name} · RFV Verified` : place.name,
+        zIndexOffset: verified ? 900 : place.id === selectedId ? 400 : 0,
       });
       marker.on("click", () => onSelectRef.current(place));
       return marker;
@@ -217,7 +223,7 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
       <div className="map-legend" aria-label="Map pin legend">
         {LEGEND.map((item) => (
           <span key={item.kind}>
-            <PlaceIcon kind={item.kind} size={20} />
+            <PlaceIcon kind={item.kind} size={item.kind === "plate-verified" ? 22 : 20} />
             {item.label}
           </span>
         ))}

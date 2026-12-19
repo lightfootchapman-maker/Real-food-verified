@@ -2,8 +2,23 @@ import type { IconKind } from "./categories";
 
 const STROKE = "#30221C";
 
-function svg(body: string) {
-  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
+function svg(body: string, viewBox = "0 0 32 32") {
+  return `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+function verifiedPlateBody() {
+  return `
+    <rect x="1.2" y="2.2" width="69.6" height="43.6" rx="11" fill="#12383E"/>
+    <rect x="2.6" y="3.6" width="66.8" height="40.8" rx="9.6" fill="#C4DCE6"/>
+    <rect x="3.4" y="4.3" width="65.2" height="18" rx="8.4" fill="#EEF7FA"/>
+    <rect x="5.4" y="6.6" width="61.2" height="35.2" rx="8" fill="#22C7DC"/>
+    <rect x="5.4" y="6.6" width="61.2" height="18.4" rx="8" fill="#4AEDD9"/>
+    <path d="M10 10.2c8.4-3.4 22-3.6 34.6-.4-7.2 4.6-18.4 6.4-32.2 4.2z" fill="#EEF7FA" opacity="0.72"/>
+    <path d="M58.4 9.4l1.5 3.1 3.4.4-2.5 2.3.7 3.3-3.1-1.7-3.1 1.7.7-3.3-2.5-2.3 3.4-.4z" fill="#EEF7FA"/>
+    <rect x="8.2" y="18.4" width="55.6" height="16.2" rx="4.2" fill="#0E3F46"/>
+    <rect x="8.2" y="18.4" width="55.6" height="5.2" rx="4.2" fill="#7FEBF5" opacity="0.28"/>
+    <text x="36" y="30.1" text-anchor="middle" font-family="Source Sans 3, Arial, sans-serif" font-size="9.4" font-weight="800" letter-spacing="0.7" fill="#F7FEFF">VERIFIED</text>
+  `;
 }
 
 function plateBody(fill: string, well: string) {
@@ -66,6 +81,7 @@ export const ICON_MARKUP: Record<IconKind, string> = {
     <path d="M10.4 17.2h11.2M10.8 20.6h10.4" stroke="#F4F0E4" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M16 8.2c1.6-2.4 4.2-2.6 5.4-1.2-1.8.4-3.2 1.6-3.8 3.4" fill="#7DAB6A" stroke="${STROKE}" stroke-width="1.1" stroke-linejoin="round"/>
   `),
+  "plate-verified": svg(verifiedPlateBody(), "0 0 72 48"),
   market: svg(`
     <path d="M4.6 14.2L16 5.4l11.4 8.8H4.6z" fill="#C47B2B" stroke="${STROKE}" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M8.2 14.2L16 8.2l2.2 6H8.2zm7.8 0L16 8.2l5.6 6h-5.6z" fill="#D2B48C" stroke="${STROKE}" stroke-width="1.1" stroke-linejoin="round"/>
@@ -85,10 +101,11 @@ export function PlaceIcon({
   size?: number;
   title?: string;
 }) {
+  const verified = kind === "plate-verified";
   return (
     <span
       className={`place-icon place-icon-${kind}`}
-      style={{ width: size, height: size }}
+      style={verified ? { width: Math.round(size * 1.5), height: size } : { width: size, height: size }}
       title={title}
       aria-hidden={title ? undefined : true}
       dangerouslySetInnerHTML={{ __html: ICON_MARKUP[kind] }}
@@ -97,5 +114,6 @@ export function PlaceIcon({
 }
 
 export function mapPinHtml(kind: IconKind, selected: boolean) {
-  return `<span class="map-pin-icon ${selected ? "is-selected" : ""}">${ICON_MARKUP[kind]}</span>`;
+  const verified = kind === "plate-verified" ? " is-verified" : "";
+  return `<span class="map-pin-icon${verified} ${selected ? "is-selected" : ""}">${ICON_MARKUP[kind]}</span>`;
 }

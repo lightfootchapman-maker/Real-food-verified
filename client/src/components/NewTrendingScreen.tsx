@@ -5,6 +5,7 @@ import { placeIconKind } from "../categories";
 import { evidenceLevel, formatEvidenceDate } from "../evidence";
 import { PlaceIcon } from "../icons";
 import type { Place } from "../types";
+import { markVerified } from "../verifiedStore";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -21,6 +22,7 @@ type FilterId = (typeof FILTERS)[number]["id"];
 type Props = {
   initialFilter?: FilterId;
   savedIds: Set<string>;
+  verifiedIds: Set<string>;
   onBack: () => void;
   onOpenPlace: (place: Place) => void;
   onShowMap: (place: Place) => void;
@@ -44,6 +46,7 @@ export function organicBadge(status?: string) {
 export function NewTrendingScreen({
   initialFilter = "all",
   savedIds,
+  verifiedIds,
   onBack,
   onOpenPlace,
   onShowMap,
@@ -191,34 +194,37 @@ export function NewTrendingScreen({
         <section className="trending-section">
           <h2>New & Trending Spots</h2>
           <div className="trending-spot-list">
-            {spots.map((place) => (
-              <article key={place.id} className="trending-spot">
-                <button type="button" className="trending-spot-main" onClick={() => onOpenPlace(place)}>
-                  <PlaceIcon kind={placeIconKind(place)} size={28} />
-                  <span>
-                    <strong>{place.name}</strong>
-                    <small>
-                      {[place.venueType === "Bakery" || place.categories.includes("bakery") ? "Bakery" : "", place.city, place.region, place.country]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </small>
-                    <small>
-                      {place.source === "community" ? "Community submitted" : place.featured ? "Featured listing" : "Directory listing"}
-                      {formatEvidenceDate(place.lastVerified) ? ` · ${formatEvidenceDate(place.lastVerified)}` : ""}
-                      {` · ${evidenceLevel(place)}`}
-                    </small>
-                  </span>
-                </button>
-                <div className="scan-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => onShowMap(place)}>
-                    Show on Map
+            {spots.map((place) => {
+              const marked = markVerified(place, verifiedIds);
+              return (
+                <article key={place.id} className="trending-spot">
+                  <button type="button" className="trending-spot-main" onClick={() => onOpenPlace(marked)}>
+                    <PlaceIcon kind={placeIconKind(marked)} size={28} />
+                    <span>
+                      <strong>{marked.name}</strong>
+                      <small>
+                        {[marked.venueType === "Bakery" || marked.categories.includes("bakery") ? "Bakery" : "", marked.city, marked.region, marked.country]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </small>
+                      <small>
+                        {marked.rfvVerified ? "RFV Verified" : marked.source === "community" ? "Community submitted" : marked.featured ? "Featured listing" : "Directory listing"}
+                        {formatEvidenceDate(marked.lastVerified) ? ` · ${formatEvidenceDate(marked.lastVerified)}` : ""}
+                        {` · ${evidenceLevel(marked)}`}
+                      </small>
+                    </span>
                   </button>
-                  <button type="button" className={`btn btn-save ${savedIds.has(place.id) ? "is-saved" : ""}`} onClick={() => onToggleSavePlace(place)}>
-                    {savedIds.has(place.id) ? "Saved" : "Save"}
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <div className="scan-actions">
+                    <button type="button" className="btn btn-secondary" onClick={() => onShowMap(marked)}>
+                      Show on Map
+                    </button>
+                    <button type="button" className={`btn btn-save ${savedIds.has(marked.id) ? "is-saved" : ""}`} onClick={() => onToggleSavePlace(marked)}>
+                      {savedIds.has(marked.id) ? "Saved" : "Save"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       )}

@@ -20,6 +20,7 @@ const CHIP_ICONS: Partial<Record<CategoryId, IconKind>> = {
   game_meat: "beef",
   organic_grocery: "grocery",
   farmers_market: "market",
+  rfv_verified: "plate-verified",
 };
 
 export function CategorySwitcher({ value, counts, onChange }: Props) {
@@ -39,7 +40,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
               type="button"
               role="tab"
               aria-selected={selected}
-              className={`category-chip ${selected ? "is-active" : ""} ${cat.id === "seed_oil_free" ? "is-gold" : ""} ${cat.id === "organic" || cat.id === "organic_grocery" ? "is-leaf" : ""}`}
+              className={`category-chip ${selected ? "is-active" : ""} ${cat.id === "seed_oil_free" ? "is-gold" : ""} ${cat.id === "organic" || cat.id === "organic_grocery" ? "is-leaf" : ""} ${cat.id === "rfv_verified" ? "is-diamond" : ""}`}
               style={{ ["--chip" as string]: cat.color }}
               onClick={() => onChange(cat.id)}
             >

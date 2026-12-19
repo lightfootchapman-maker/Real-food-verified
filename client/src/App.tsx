@@ -40,6 +40,7 @@ import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
+import { loadVerifiedIds, markVerified, saveVerifiedIds } from "./verifiedStore";
 import type { AccountUser, AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
 
 const TOKEN_KEY = "real-food-verified-token";
@@ -62,6 +63,7 @@ const EMPTY_COUNTS: PlaceCounts = {
   corn_soy_free: 0,
   game_meat: 0,
   multi_category: 0,
+  rfv_verified: 0,
 };
 
 const RADIUS_OPTIONS: { id: RadiusMiles; label: string }[] = [
@@ -85,9 +87,11 @@ function useIsMobile() {
   return mobile;
 }
 
-function liveMatches(place: Place, category: CategoryId, query: string, includeMaybe: boolean) {
+function liveMatches(place: Place, category: CategoryId, query: string, includeMaybe: boolean, verifiedIds: Set<string>) {
   if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-  if (category === "farm") {
+  if (category === "rfv_verified") {
+    if (!verifiedIds.has(place.id) && !place.rfvVerified) return false;
+  } else if (category === "farm") {
     const farmLike =
       place.source === "us-farm" ||
       place.venueType === "Farm" ||
@@ -128,6 +132,7 @@ export default function App() {
   const [selected, setSelected] = useState<Place | null>(null);
   const [preview, setPreview] = useState<Place | null>(null);
   const [savedState, setSavedState] = useState<SavedState>(loadSavedState);
+  const [verifiedIds, setVerifiedIds] = useState<Set<string>>(() => new Set(loadVerifiedIds()));
   const [prefs, setPrefs] = useState<FoodPreferences>(loadPreferences);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [origin, setOrigin] = useState<{ lat: number; lon: number; label: string } | null>(null);
@@ -160,6 +165,7 @@ export default function App() {
   const isMember = Boolean(memberPlan);
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
+  const verifiedIdList = useMemo(() => [...verifiedIds], [verifiedIds]);
   const radiusMiles = radius === "nationwide" ? null : radius;
 
   useEffect(() => {
@@ -246,8 +252,9 @@ export default function App() {
       lat: originPoint?.lat,
       lon: originPoint?.lon,
       radiusMiles,
+      verifiedIds: verifiedIdList,
     }),
-    [debouncedQuery, category, includeMaybe, sort, originPoint, radiusMiles],
+    [debouncedQuery, category, includeMaybe, sort, originPoint, radiusMiles, verifiedIdList],
   );
 
   useEffect(() => {
@@ -329,19 +336,24 @@ export default function App() {
 
   const visibleLive = useMemo(() => {
     return livePlaces
-      .filter((place) => liveMatches(place, category, debouncedQuery, includeMaybe))
-      .map((place) => ({
-        ...place,
-        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
-      }))
+      .filter((place) => liveMatches(place, category, debouncedQuery, includeMaybe, verifiedIds))
+      .map((place) =>
+        markVerified(
+          {
+            ...place,
+            distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
+          },
+          verifiedIds,
+        ),
+      )
       .filter((place) => radiusMiles == null || place.distanceKm == null || place.distanceKm <= radiusMiles * 1.60934);
-  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles]);
+  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles, verifiedIds]);
 
   const visibleFeed = useMemo(() => {
     const byId = new Map<string, Place>();
     for (const place of [...visibleLive, ...feedPlaces]) byId.set(place.id, place);
-    return [...byId.values()];
-  }, [visibleLive, feedPlaces]);
+    return [...byId.values()].map((place) => markVerified(place, verifiedIds));
+  }, [visibleLive, feedPlaces, verifiedIds]);
 
   const visibleMap = useMemo(() => {
     const byId = new Map<string, MapPlace>();
@@ -355,8 +367,8 @@ export default function App() {
         byId.set(place.id, place);
       }
     }
-    return [...byId.values()];
-  }, [mapPlaces, visibleLive, bounds]);
+    return [...byId.values()].map((place) => markVerified(place, verifiedIds));
+  }, [mapPlaces, visibleLive, bounds, verifiedIds]);
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
@@ -364,10 +376,13 @@ export default function App() {
     const complete = "marketDays" in place || "cookingOils" in place;
     try {
       const full = complete ? (place as Place) : await fetchPlace(place.id);
-      const next = {
-        ...full,
-        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm ?? full.distanceKm,
-      };
+      const next = markVerified(
+        {
+          ...full,
+          distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm ?? full.distanceKm,
+        },
+        verifiedIds,
+      );
       if (tab === "map" && view !== "feed") setPreview(next);
       else setSelected(next);
     } catch {
@@ -461,6 +476,24 @@ export default function App() {
       }
       return { ids, collections };
     });
+  }
+
+  function toggleVerified(place: Place) {
+    const nextVerified = !verifiedIds.has(place.id);
+    setVerifiedIds((prev) => {
+      const next = new Set(prev);
+      if (nextVerified) next.add(place.id);
+      else next.delete(place.id);
+      saveVerifiedIds([...next]);
+      return next;
+    });
+    const apply = <T extends { id: string; rfvVerified?: boolean }>(row: T): T =>
+      row.id === place.id ? { ...row, rfvVerified: nextVerified } : row;
+    setFeedPlaces((rows) => rows.map(apply));
+    setMapPlaces((rows) => rows.map(apply));
+    setLivePlaces((rows) => rows.map(apply));
+    setSelected((current) => (current ? apply(current) : current));
+    setPreview((current) => (current ? apply(current) : current));
   }
 
   function assignCollection(placeId: string, collection: string) {
@@ -584,7 +617,7 @@ export default function App() {
 
   function showOnMap(place: Place) {
     setSelected(null);
-    setPreview(place);
+    setPreview(markVerified(place, verifiedIds));
     setTab("map");
     setView(mobile ? "map" : "split");
     setFlyTo({ lat: place.lat, lon: place.lon, zoom: 15, token: Date.now() });
@@ -655,6 +688,7 @@ export default function App() {
           onSearch={(value) => void searchLocation(value)}
           onLocate={locateMe}
           onOpenCategory={openCategory}
+          verifiedIds={verifiedIds}
           onOpenPlace={(place) => void openPlace(place)}
           onOpenTrending={(filter = "all") => {
             setTrendingFilter(filter);
@@ -670,6 +704,7 @@ export default function App() {
           key={`${trendingFilter}-${trendingRefresh}`}
           initialFilter={trendingFilter}
           savedIds={saved}
+          verifiedIds={verifiedIds}
           onBack={() => setTrendingOpen(false)}
           onOpenPlace={(place) => void openPlace(place)}
           onShowMap={showOnMap}
@@ -774,7 +809,7 @@ export default function App() {
                       <strong>{preview.name}</strong>
                       <span>
                         {preview.distanceKm != null ? `${(preview.distanceKm * 0.621371).toFixed(1)} mi · ` : ""}
-                        {evidenceLevel(preview)}
+                        {preview.rfvVerified ? "RFV Verified" : evidenceLevel(preview)}
                       </span>
                       <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || (preview.categories[0] ? categoryLabel(preview.categories[0]) : "")}</small>
                     </button>
@@ -823,6 +858,7 @@ export default function App() {
           onOpenPlace={(place) => void openPlace(place)}
           onToggleSave={(place) => toggleSave(place)}
           onAssignCollection={assignCollection}
+          verifiedIds={verifiedIds}
         />
       )}
       {tab === "profile" && (
@@ -867,6 +903,7 @@ export default function App() {
           onClose={() => setSelected(null)}
           onToggleSave={() => toggleSave(selected)}
           onShowMap={() => showOnMap(selected)}
+          onToggleVerified={() => toggleVerified(selected)}
         />
       )}
 

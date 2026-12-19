@@ -15,9 +15,10 @@ export type CategoryId =
   | "chicken"
   | "corn_soy_free"
   | "game_meat"
-  | "multi_category";
+  | "multi_category"
+  | "rfv_verified";
 
-export type PlaceCategory = Exclude<CategoryId, "all">;
+export type PlaceCategory = Exclude<CategoryId, "all" | "rfv_verified">;
 
 export type Place = {
   id: string;
@@ -55,6 +56,7 @@ export type Place = {
   fulfillment?: string;
   cornSoyFreeEggs?: boolean;
   gameMeatStandards?: string;
+  rfvVerified?: boolean;
 };
 
 export type MapPlace = Pick<
@@ -75,6 +77,7 @@ export type MapPlace = Pick<
   | "refinedSugarFree"
   | "distanceKm"
   | "verificationTags"
+  | "rfvVerified"
 >;
 
 export type PlaceCounts = Record<CategoryId, number>;

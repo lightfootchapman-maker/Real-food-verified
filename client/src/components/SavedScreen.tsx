@@ -4,6 +4,7 @@ import { placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import type { SavedState } from "../savedStore";
 import type { Place } from "../types";
+import { markVerified } from "../verifiedStore";
 
 type Props = {
   saved: SavedState;
@@ -12,9 +13,10 @@ type Props = {
   onOpenPlace: (place: Place) => void;
   onToggleSave: (place: Place | string) => void;
   onAssignCollection: (placeId: string, collection: string) => void;
+  verifiedIds: Set<string>;
 };
 
-export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSave, onAssignCollection }: Props) {
+export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSave, onAssignCollection, verifiedIds }: Props) {
   const [places, setPlaces] = useState<Place[]>([]);
   const [products, setProducts] = useState<TrendingProduct[]>([]);
   const [collection, setCollection] = useState("All saved");
@@ -46,7 +48,8 @@ export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSa
     [places],
   );
 
-  const visible = places.filter((place) => {
+  const markedPlaces = places.map((place) => markVerified(place, verifiedIds));
+  const visible = markedPlaces.filter((place) => {
     if (collection !== "All saved" && !(saved.collections[collection] || []).includes(place.id)) return false;
     if (region && place.region !== region && place.city !== region) return false;
     return true;

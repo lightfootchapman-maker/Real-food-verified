@@ -117,6 +117,7 @@ function readPlaceQuery(req) {
     lon: req.query.lon,
     radiusMiles: req.query.radiusMiles,
     bounds: hasBounds ? { north, south, east, west } : null,
+    verifiedIds: String(req.query.verifiedIds || ""),
   };
 }
 

@@ -12,6 +12,7 @@ export type PlaceQuery = {
   page?: number;
   pageSize?: number;
   radiusMiles?: number | null;
+  verifiedIds?: string[];
 };
 
 function placeParams(query: PlaceQuery, mode: "feed" | "map") {
@@ -26,6 +27,7 @@ function placeParams(query: PlaceQuery, mode: "feed" | "map") {
     params.set("lon", String(query.lon));
   }
   if (query.radiusMiles) params.set("radiusMiles", String(query.radiusMiles));
+  if (query.verifiedIds?.length) params.set("verifiedIds", query.verifiedIds.join(","));
   if (query.zoom != null) params.set("zoom", String(query.zoom));
   if (query.bounds) {
     params.set("north", String(query.bounds.north));

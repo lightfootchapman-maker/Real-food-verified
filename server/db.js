@@ -551,6 +551,17 @@ function inBounds(place, bounds) {
   return place.lon >= bounds.west || place.lon <= bounds.east;
 }
 
+function verifiedIdSet(value) {
+  const list = Array.isArray(value) ? value : String(value || "").split(",");
+  return new Set(list.map((id) => String(id).trim()).filter(Boolean).slice(0, 400));
+}
+
+function withVerified(place, verified) {
+  if (!verified.has(place.id) && !place.rfvVerified) return place;
+  if (place.rfvVerified) return place;
+  return { ...place, rfvVerified: true };
+}
+
 export function queryPlaces(options = {}) {
   const q = String(options.q || "").trim().toLowerCase();
   const category = options.category && options.category !== "all" ? options.category : "";
@@ -561,8 +572,11 @@ export function queryPlaces(options = {}) {
   const radiusMiles = Number(options.radiusMiles);
   const radiusKm = Number.isFinite(radiusMiles) && radiusMiles > 0 ? radiusMiles * 1.60934 : null;
   const bounds = options.bounds || null;
+  const verified = verifiedIdSet(options.verifiedIds);
 
-  const searched = listPlaces().filter((place) => placeMatchesQuery(place, q));
+  const searched = listPlaces()
+    .filter((place) => placeMatchesQuery(place, q))
+    .map((place) => withVerified(place, verified));
   const counts = {
     all: 0,
     organic: 0,
@@ -581,6 +595,7 @@ export function queryPlaces(options = {}) {
     corn_soy_free: 0,
     game_meat: 0,
     multi_category: 0,
+    rfv_verified: 0,
   };
   for (const place of searched) {
     const isMaybe = place.categories.includes("maybe");
@@ -589,6 +604,7 @@ export function queryPlaces(options = {}) {
     if (isMaybe) counts.maybe += 1;
     counts.all += 1;
     if (isFarmPlace(place) && counts.farm != null) counts.farm += 1;
+    if (place.rfvVerified) counts.rfv_verified += 1;
     for (const cat of place.categories) {
       if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
     }
@@ -598,6 +614,8 @@ export function queryPlaces(options = {}) {
     if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
     if (category === "farm") {
       if (!isFarmPlace(place)) return false;
+    } else if (category === "rfv_verified") {
+      if (!place.rfvVerified) return false;
     } else if (category && !place.categories.includes(category)) return false;
     if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
     if (!inBounds(place, bounds)) return false;
@@ -622,9 +640,11 @@ export function queryPlaces(options = {}) {
 }
 
 export function clusterMapPlaces(places, zoom) {
+  const verified = places.filter((place) => place.rfvVerified);
+  const rest = places.filter((place) => !place.rfvVerified);
   const cell = zoom <= 3 ? 14 : zoom <= 4 ? 8 : zoom <= 5 ? 3.6 : zoom <= 6 ? 1.6 : 0.6;
   const groups = new Map();
-  for (const place of places) {
+  for (const place of rest) {
     const key = `${Math.round(place.lat / cell)}:${Math.round(place.lon / cell)}`;
     const group = groups.get(key);
     if (group) group.push(place);
@@ -649,7 +669,7 @@ export function clusterMapPlaces(places, zoom) {
       focusLon: focus.lon,
     });
   }
-  return { clusters, places: singles };
+  return { clusters, places: [...verified.map(compactPlace), ...singles] };
 }
 
 function densestClusterFocus(group) {
@@ -689,6 +709,7 @@ export function compactPlace(place) {
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
     verificationTags: place.verificationTags || [],
+    rfvVerified: Boolean(place.rfvVerified),
   };
 }
 

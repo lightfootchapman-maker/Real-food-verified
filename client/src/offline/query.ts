@@ -9,7 +9,19 @@ export type OfflineQuery = {
   lon?: number;
   bounds?: MapBounds | null;
   radiusMiles?: number | null;
+  verifiedIds?: string[] | string;
 };
+
+function verifiedIdSet(value: OfflineQuery["verifiedIds"]) {
+  const list = Array.isArray(value) ? value : String(value || "").split(",");
+  return new Set(list.map((id) => String(id).trim()).filter(Boolean).slice(0, 400));
+}
+
+function withVerified(place: Place, verified: Set<string>): Place {
+  if (!verified.has(place.id) && !place.rfvVerified) return place;
+  if (place.rfvVerified) return place;
+  return { ...place, rfvVerified: true };
+}
 
 const EMPTY_COUNTS: PlaceCounts = {
   all: 0,
@@ -29,6 +41,7 @@ const EMPTY_COUNTS: PlaceCounts = {
   corn_soy_free: 0,
   game_meat: 0,
   multi_category: 0,
+  rfv_verified: 0,
 };
 
 export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -94,7 +107,8 @@ export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
   const radiusMiles = Number(options.radiusMiles);
   const radiusKm = Number.isFinite(radiusMiles) && radiusMiles > 0 ? radiusMiles * 1.60934 : null;
   const bounds = options.bounds || null;
-  const searched = places.filter((place) => placeMatchesQuery(place, q));
+  const verified = verifiedIdSet(options.verifiedIds);
+  const searched = places.filter((place) => placeMatchesQuery(place, q)).map((place) => withVerified(place, verified));
   const counts = { ...EMPTY_COUNTS };
 
   for (const place of searched) {
@@ -104,6 +118,7 @@ export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
     if (isMaybe) counts.maybe += 1;
     counts.all += 1;
     if (isFarmPlace(place)) counts.farm += 1;
+    if (place.rfvVerified) counts.rfv_verified += 1;
     for (const cat of place.categories) {
       if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
     }
@@ -113,6 +128,8 @@ export function queryPlaces(places: Place[], options: OfflineQuery = {}) {
     if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
     if (category === "farm") {
       if (!isFarmPlace(place)) return false;
+    } else if (category === "rfv_verified") {
+      if (!place.rfvVerified) return false;
     } else if (category && !place.categories.includes(category as Place["categories"][number])) return false;
     if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
     if (!inBounds(place, bounds)) return false;
@@ -154,13 +171,16 @@ export function compactPlace(place: Place) {
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
     verificationTags: place.verificationTags || [],
+    rfvVerified: Boolean(place.rfvVerified),
   };
 }
 
 export function clusterMapPlaces(places: Place[], zoom: number) {
+  const verified = places.filter((place) => place.rfvVerified);
+  const rest = places.filter((place) => !place.rfvVerified);
   const cell = zoom <= 3 ? 14 : zoom <= 4 ? 8 : zoom <= 5 ? 3.6 : zoom <= 6 ? 1.6 : 0.6;
   const groups = new Map<string, Place[]>();
-  for (const place of places) {
+  for (const place of rest) {
     const key = `${Math.round(place.lat / cell)}:${Math.round(place.lon / cell)}`;
     const group = groups.get(key);
     if (group) group.push(place);
@@ -185,7 +205,7 @@ export function clusterMapPlaces(places: Place[], zoom: number) {
       focusLon: focus.lon,
     });
   }
-  return { clusters, places: singles };
+  return { clusters, places: [...verified.map(compactPlace), ...singles] };
 }
 
 function densestClusterFocus(group: Place[]) {

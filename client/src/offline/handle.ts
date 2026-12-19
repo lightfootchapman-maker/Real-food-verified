@@ -72,6 +72,7 @@ function readQuery(url: URL) {
     lat: optionalNumber(url, "lat") ?? undefined,
     lon: optionalNumber(url, "lon") ?? undefined,
     radiusMiles: optionalNumber(url, "radiusMiles"),
+    verifiedIds: url.searchParams.get("verifiedIds") || "",
     bounds: hasBounds ? { north, south, east, west } : null,
     page: Math.max(1, Number(url.searchParams.get("page")) || 1),
     pageSize: Math.min(60, Math.max(1, Number(url.searchParams.get("pageSize")) || 24)),

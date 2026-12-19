@@ -6,6 +6,7 @@ import { ProductIngredients, ProductPhoto, ProductWebsiteLink } from "./ProductP
 import { evidenceLevel } from "../evidence";
 import type { FoodPreferences } from "../preferences";
 import type { CategoryId, Place } from "../types";
+import { markVerified } from "../verifiedStore";
 import { LogoSlot } from "./LogoSlot";
 
 const CATEGORY_CARDS: { id: CategoryId; label: string; icon: IconKind; pref?: keyof FoodPreferences }[] = [
@@ -31,6 +32,7 @@ type Props = {
   onOpenPlace: (place: Place) => void;
   onOpenTrending: (filter?: "all" | "snacks" | "restaurants" | "farms" | "groceries") => void;
   savedIds: Set<string>;
+  verifiedIds: Set<string>;
   onToggleSaveProduct: (product: TrendingProduct) => void;
 };
 
@@ -44,6 +46,7 @@ export function DiscoverScreen({
   onOpenPlace,
   onOpenTrending,
   savedIds,
+  verifiedIds,
   onToggleSaveProduct,
 }: Props) {
   const [query, setQuery] = useState("");
@@ -186,17 +189,20 @@ export function DiscoverScreen({
             )}
           </div>
           <div className="discover-rail-track">
-            {rail.places.map((place) => (
-              <button key={`${rail.title}-${place.id}`} type="button" className="discover-card" onClick={() => onOpenPlace(place)}>
-                <PlaceIcon kind={placeIconKind(place)} size={28} />
-                <strong>{place.name}</strong>
-                <span>{[place.city, place.region].filter(Boolean).join(", ") || place.country}</span>
-                <small>
-                  {place.distanceKm != null ? `${formatDistance(place.distanceKm)} · ` : ""}
-                  {evidenceLevel(place)}
-                </small>
-              </button>
-            ))}
+            {rail.places.map((place) => {
+              const marked = markVerified(place, verifiedIds);
+              return (
+                <button key={`${rail.title}-${place.id}`} type="button" className="discover-card" onClick={() => onOpenPlace(marked)}>
+                  <PlaceIcon kind={placeIconKind(marked)} size={28} />
+                  <strong>{marked.name}</strong>
+                  <span>{[marked.city, marked.region].filter(Boolean).join(", ") || marked.country}</span>
+                  <small>
+                    {marked.distanceKm != null ? `${formatDistance(marked.distanceKm)} · ` : ""}
+                    {marked.rfvVerified ? "RFV Verified" : evidenceLevel(marked)}
+                  </small>
+                </button>
+              );
+            })}
           </div>
         </section>
       ))}

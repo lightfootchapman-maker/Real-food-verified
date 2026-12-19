@@ -185,6 +185,16 @@ a { color: var(--cinnamon-deep); }
   color: #fffaf4;
 }
 
+.category-chip.is-diamond {
+  border-color: #7febf5;
+}
+
+.category-chip.is-diamond.is-active {
+  background: #0e3f46;
+  border-color: #4aedd9;
+  color: #f7feff;
+}
+
 .category-chip-count {
   min-width: 1.7rem;
   text-align: center;
@@ -364,6 +374,25 @@ a { color: var(--cinnamon-deep); }
   padding: 12px 0 20px;
 }
 .badge-featured { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+.badge-rfv-verified {
+  background: linear-gradient(180deg, #4aedd9, #22c7dc);
+  color: #0e3f46;
+  border-color: #c4dce6;
+  font-weight: 800;
+}
+.verified-plate-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 2px;
+  color: #0e3f46;
+  font-weight: 800;
+}
+.btn-verified {
+  background: linear-gradient(180deg, #4aedd9, #22c7dc);
+  color: #0e3f46;
+  border-color: #c4dce6;
+}
 .badge-live, .badge-community { background: #fff; }
 
 .place-card-actions, .detail-actions {
@@ -574,6 +603,31 @@ a { color: var(--cinnamon-deep); }
     0 0 0 6px #fffdf9,
     0 4px 12px rgba(48, 34, 28, 0.42);
   z-index: 3;
+}
+.map-pin-icon.is-verified {
+  width: 72px;
+  height: 48px;
+  border-radius: 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: 0 3px 10px rgba(14, 63, 70, 0.42);
+}
+.map-pin-icon.is-verified svg {
+  width: 72px;
+  height: 48px;
+}
+.map-pin-icon.is-verified svg [stroke] { stroke-width: 1; }
+.map-pin-icon.is-verified.is-selected {
+  transform: scale(1.08);
+  background: transparent;
+  border: 0;
+  box-shadow:
+    0 0 0 3px #eef7fa,
+    0 0 0 6px #22c7dc,
+    0 4px 12px rgba(14, 63, 70, 0.45);
+}
+.verified-pin-wrap.is-verified-pin {
+  z-index: 720 !important;
 }
 .product-icon-row {
   display: flex;
