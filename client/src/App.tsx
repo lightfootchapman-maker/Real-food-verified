@@ -384,7 +384,7 @@ export default function App() {
         setHasMore(result.hasMore);
         setCounts(result.counts);
         setFeedReady(true);
-        setStatus(`${result.counts.all.toLocaleString()} spots on the Real Food Verified map`);
+        setStatus(`${result.counts.all.toLocaleString()} ${result.counts.all === 1 ? "spot" : "spots"} on the Real Food Verified map`);
       })
       .catch(() => {
         if (!cancelled) {
@@ -428,7 +428,7 @@ export default function App() {
       fetchMapPlaces({ ...queryBase, bounds, zoom: mapZoom })
         .then((result) => {
           if (cancelled) return;
-          setMapPlaces(result.places);
+          setMapPlaces([...new Map(result.places.map((place) => [place.id, place])).values()]);
           setMapClusters(result.clusters || []);
           setMapTotal(result.total);
           setMapError("");
@@ -439,7 +439,7 @@ export default function App() {
         .finally(() => {
           if (!cancelled) setMapLoading(false);
         });
-    }, 160);
+    }, 150);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -518,7 +518,11 @@ export default function App() {
       const next = markVerified(
         {
           ...full,
-          distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm ?? full.distanceKm,
+          distanceKm: originPoint
+            ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon)
+            : bounds
+              ? haversineKm((bounds.north + bounds.south) / 2, (bounds.east + bounds.west) / 2, full.lat, full.lon)
+              : place.distanceKm ?? full.distanceKm,
         },
         verifiedIds,
         pendingIds,
@@ -977,23 +981,62 @@ export default function App() {
   });
   const resultCount = filterCount > 0 || category !== "all" ? feedTotal : counts.all;
   const locationLabel = origin?.label || (userLocation ? "Near you" : "Set location");
+  const distanceOrigin = originPoint || (bounds ? { lat: (bounds.north + bounds.south) / 2, lon: (bounds.east + bounds.west) / 2 } : null);
   const sheetPlaces = useMemo(() => {
-    const nearby = visibleMap
+    const byId = new Map<string, MapPlace>();
+    for (const place of visibleMap) byId.set(place.id, place);
+    return [...byId.values()]
       .map((place) =>
         markVerified(
           {
             ...place,
-            distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : place.distanceKm,
+            distanceKm: distanceOrigin ? haversineKm(distanceOrigin.lat, distanceOrigin.lon, place.lat, place.lon) : place.distanceKm,
           },
           verifiedIds,
           pendingIds,
         ),
       )
       .sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9) || a.name.localeCompare(b.name));
-    if (!preview) return nearby;
-    return [preview, ...nearby.filter((place) => place.id !== preview.id)];
-  }, [visibleMap, preview, originPoint, verifiedIds, pendingIds]);
+  }, [visibleMap, distanceOrigin, verifiedIds, pendingIds]);
+  const nearbyPlaces = useMemo(
+    () => (preview ? sheetPlaces.filter((place) => place.id !== preview.id) : sheetPlaces),
+    [sheetPlaces, preview],
+  );
   const spotsInView = mapTotal || sheetPlaces.length + mapClusters.reduce((sum, cluster) => sum + cluster.count, 0);
+  const sheetCountLabel =
+    radius !== "nationwide"
+      ? `${spotsInView.toLocaleString()} ${spotsInView === 1 ? "spot" : "spots"} within ${radius} miles`
+      : originPoint
+        ? `${spotsInView.toLocaleString()} ${spotsInView === 1 ? "spot" : "spots"} in view`
+        : `${spotsInView.toLocaleString()} ${spotsInView === 1 ? "spot" : "spots"} nationwide`;
+
+  useEffect(() => {
+    if (!preview || areaDirty || mapLoading) return;
+    if (visibleMap.length > 0 && !visibleMap.some((place) => place.id === preview.id)) {
+      setPreview(null);
+    }
+  }, [preview, visibleMap, areaDirty, mapLoading, queryBase]);
+
+  function focusSheetPlace(place: MapPlace) {
+    setPreview(
+      markVerified(
+        {
+          ...(place as Place),
+          distanceKm: distanceOrigin ? haversineKm(distanceOrigin.lat, distanceOrigin.lon, place.lat, place.lon) : place.distanceKm,
+        },
+        verifiedIds,
+        pendingIds,
+      ),
+    );
+    setSheetSnap("half");
+    setFlyTo({
+      lat: place.lat,
+      lon: place.lon,
+      zoom: Math.max(mapZoom, 13),
+      token: Date.now(),
+      offsetY: mobile ? 180 : 0,
+    });
+  }
 
   return (
     <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
@@ -1173,9 +1216,8 @@ export default function App() {
                   showSearchArea={areaDirty}
                   visible={tab === "map"}
                   onSelect={(place) => {
+                    focusSheetPlace(place);
                     void openPlace(place);
-                    setSheetSnap("half");
-                    setFlyTo({ lat: place.lat, lon: place.lon, zoom: Math.max(mapZoom, 12), token: Date.now(), offsetY: mobile ? 220 : 0 });
                   }}
                   onBoundsChange={(nextBounds, zoom, meta) => {
                     viewBoundsRef.current = nextBounds;
@@ -1221,7 +1263,7 @@ export default function App() {
                   <MapBottomSheet
                     snap={sheetSnap}
                     onSnap={setSheetSnap}
-                    countLabel={`${spotsInView.toLocaleString()} ${spotsInView === 1 ? "spot" : "spots"} in view`}
+                    countLabel={sheetCountLabel}
                   >
                     {preview && sheetSnap !== "collapsed" && (
                       <article className="map-pin-card">
@@ -1252,7 +1294,7 @@ export default function App() {
                       </article>
                     )}
                     {sheetSnap !== "collapsed" && mapError && <p className="form-error">{mapError}</p>}
-                    {sheetSnap !== "collapsed" && !mapLoading && sheetPlaces.length === 0 && (
+                    {sheetSnap !== "collapsed" && !mapLoading && nearbyPlaces.length === 0 && !preview && (
                       <div className="empty-feed">
                         <h2>No spots in this view</h2>
                         <p>Search this area, widen the radius, or reset filters to see the full directory.</p>
@@ -1261,17 +1303,11 @@ export default function App() {
                         </button>
                       </div>
                     )}
-                    {sheetSnap === "half" && !preview && (
+                    {sheetSnap === "half" && (
                       <div className="map-sheet-track">
-                        {sheetPlaces.slice(0, 12).map((place) => (
-                          <article key={place.id} className="map-sheet-card">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                void openPlace(place as Place);
-                                setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
-                              }}
-                            >
+                        {nearbyPlaces.slice(0, 12).map((place) => (
+                          <article key={place.id} className={`map-sheet-card ${preview?.id === place.id ? "is-selected" : ""}`}>
+                            <button type="button" onClick={() => focusSheetPlace(place)}>
                               <strong>{place.name}</strong>
                               <span>{cityDistanceLine(place)}</span>
                               <VerificationBadge place={place} compact />
@@ -1285,16 +1321,9 @@ export default function App() {
                     )}
                     {sheetSnap === "full" && (
                       <div className="map-sheet-track is-list">
-                        {sheetPlaces.map((place) => (
-                          <article key={place.id} className="map-sheet-card">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                void openPlace(place as Place);
-                                setSheetSnap("half");
-                                setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
-                              }}
-                            >
+                        {nearbyPlaces.map((place) => (
+                          <article key={place.id} className={`map-sheet-card ${preview?.id === place.id ? "is-selected" : ""}`}>
+                            <button type="button" onClick={() => focusSheetPlace(place)}>
                               <strong>{place.name}</strong>
                               <span>{cityDistanceLine(place)}</span>
                               <VerificationBadge place={place} compact />

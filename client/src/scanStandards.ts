@@ -7,10 +7,34 @@ const CORN_SOY = /\b(corn|maize|soy|soya|soybean)\b/i;
 
 export type StandardsVerdict = {
   meets: boolean;
-  title: "Meets your standards" | "Does not meet your standards" | "Not enough information";
+  title: "No conflicts detected in the provided ingredients." | "Does not meet your standards" | "Not enough information";
   reasons: string[];
   flaggedSugars: string[];
 };
+
+export type IngredientStatus = "matching" | "conflicting" | "unknown";
+
+export type IngredientChip = {
+  name: string;
+  status: IngredientStatus;
+};
+
+export function classifyProvidedIngredients(result: ScanResult, prefs: FoodPreferences): IngredientChip[] {
+  const text = String(result.ingredientsText || "").trim();
+  if (!text) return [];
+  return text
+    .split(/[,;]+/)
+    .map((part) => part.replace(/^\s*ingredients?\s*:/i, "").trim())
+    .filter(Boolean)
+    .map((name) => {
+      const oilHit = prefs.avoidSeedOils && (result.matchedOils.some((oil) => name.toLowerCase().includes(oil.toLowerCase().replace(" oil", ""))) || SEED_OIL.test(name));
+      const sugarHit = prefs.avoidSugar && REFINED_SUGAR.test(name);
+      const cornSoyHit = prefs.cornSoyFree && CORN_SOY.test(name);
+      if (oilHit || sugarHit || cornSoyHit) return { name, status: "conflicting" as const };
+      if (result.classification === "Insufficient Information") return { name, status: "unknown" as const };
+      return { name, status: "matching" as const };
+    });
+}
 
 function productText(product: TrendingProduct) {
   return [product.name, product.brand, product.category, product.fatOil, product.sweetener, product.ingredients, product.notes]
@@ -29,10 +53,10 @@ export function evaluateScan(result: ScanResult, prefs: FoodPreferences): Standa
   const reasons: string[] = [];
   const text = result.ingredientsText || "";
   const sugars = prefs.avoidSugar ? flaggedSugars(text) : [];
-  if (!result.found && !text) {
+  if (!text.trim()) {
     return { meets: false, title: "Not enough information", reasons: ["No ingredient list was available for this check."], flaggedSugars: [] };
   }
-  if (result.classification === "Insufficient Information" && !text) {
+  if (result.classification === "Insufficient Information") {
     return { meets: false, title: "Not enough information", reasons: ["The ingredient list is incomplete, so this product cannot be cleared."], flaggedSugars: [] };
   }
   if (prefs.avoidSeedOils && (result.matchedOils.length > 0 || result.classification === "Contains Listed Seed Oils")) {
@@ -42,7 +66,12 @@ export function evaluateScan(result: ScanResult, prefs: FoodPreferences): Standa
   if (prefs.organic && result.organic === false) reasons.push("This product is not marked organic.");
   if (prefs.cornSoyFree && CORN_SOY.test(text)) reasons.push("Contains corn or soy ingredients.");
   if (reasons.length) return { meets: false, title: "Does not meet your standards", reasons, flaggedSugars: sugars };
-  return { meets: true, title: "Meets your standards", reasons: ["No saved food-standard conflicts were found in this ingredient list."], flaggedSugars: sugars };
+  return {
+    meets: true,
+    title: "No conflicts detected in the provided ingredients.",
+    reasons: ["Only the ingredients that were provided were checked. Missing ingredients were not assumed."],
+    flaggedSugars: sugars,
+  };
 }
 
 function productMeetsStandards(product: TrendingProduct, prefs: FoodPreferences) {

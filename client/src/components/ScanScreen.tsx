@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, ClipboardPaste, Keyboard, Upload } from "lucide-react";
+import { Camera, ClipboardPaste, Flashlight, Keyboard, Upload } from "lucide-react";
 import { fetchTrending, scanBarcode, scanIngredients, type ScanResult, type TrendingProduct } from "../api";
-import { cameraErrorMessage, decodeBarcodeFromFile, startCameraBarcodeScan } from "../barcodeScanner";
+import { cameraErrorMessage, decodeBarcodeFromFile, setCameraTorch, startCameraBarcodeScan } from "../barcodeScanner";
+import { scanSuccessFeedback } from "../haptics";
 import type { FoodPreferences } from "../preferences";
-import { evaluateScan, recommendAlternatives } from "../scanStandards";
+import { classifyProvidedIngredients, evaluateScan, recommendAlternatives } from "../scanStandards";
 import { ProductPhoto, ProductPrice, productPriceLabel } from "./ProductPhoto";
 
 type ScanMode = "camera" | "photo" | "ingredients" | "barcode";
@@ -25,6 +26,11 @@ function IngredientList({ result }: { result: ScanResult }) {
   );
 }
 
+function dismissKeyboard() {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) active.blur();
+}
+
 export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
   const [mode, setMode] = useState<ScanMode>("camera");
   const [code, setCode] = useState("");
@@ -33,10 +39,14 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
+  const [torchOn, setTorchOn] = useState(false);
+  const [torchAvailable, setTorchAvailable] = useState(false);
+  const [scanFlash, setScanFlash] = useState(false);
   const [products, setProducts] = useState<TrendingProduct[]>([]);
   const [selectedAlt, setSelectedAlt] = useState<TrendingProduct | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const resultRef = useRef<HTMLElement | null>(null);
   const stopScanRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -44,6 +54,11 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
       .then((data) => setProducts(data.products))
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!result) return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [result]);
 
   async function runBarcode(value: string) {
     setBusy(true);
@@ -61,9 +76,14 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
     stopScanRef.current?.();
     stopScanRef.current = null;
     setCameraOn(false);
+    setTorchOn(false);
+    setTorchAvailable(false);
   }
 
   function acceptBarcode(value: string) {
+    scanSuccessFeedback();
+    setScanFlash(true);
+    window.setTimeout(() => setScanFlash(false), 700);
     stopCamera();
     setCode(value);
     void runBarcode(value);
@@ -87,6 +107,10 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
           return;
         }
         stopScanRef.current = stop;
+        const stream = video.srcObject instanceof MediaStream ? video.srcObject : null;
+        const track = stream?.getVideoTracks()[0];
+        const capabilities = track?.getCapabilities?.() as { torch?: boolean } | undefined;
+        setTorchAvailable(Boolean(capabilities?.torch));
       } catch (err) {
         if (cancelled) return;
         setError(cameraErrorMessage(err));
@@ -102,8 +126,30 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
     };
   }, [cameraOn, mode]);
 
+  async function toggleTorch() {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      const next = !torchOn;
+      const applied = await setCameraTorch(video, next);
+      if (applied) setTorchOn(next);
+      else setTorchAvailable(false);
+    } catch {
+      setTorchAvailable(false);
+    }
+  }
+
+  function scanAgain() {
+    setResult(null);
+    setError("");
+    setCode("");
+    setMode("camera");
+    setCameraOn(true);
+  }
+
   async function onBarcode(e: FormEvent) {
     e.preventDefault();
+    dismissKeyboard();
     await runBarcode(code);
   }
 
@@ -116,6 +162,9 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
     setError("");
     try {
       const detected = await decodeBarcodeFromFile(file);
+      scanSuccessFeedback();
+      setScanFlash(true);
+      window.setTimeout(() => setScanFlash(false), 700);
       setCode(detected);
       setResult(await scanBarcode(detected));
     } catch (err) {
@@ -127,6 +176,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
 
   async function onIngredients(e: FormEvent) {
     e.preventDefault();
+    dismissKeyboard();
     setBusy(true);
     setError("");
     try {
@@ -139,6 +189,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
   }
 
   const verdict = result ? evaluateScan(result, prefs) : null;
+  const ingredientChips = result ? classifyProvidedIngredients(result, prefs) : [];
   const alternatives = result && verdict && !verdict.meets ? recommendAlternatives(result, products, prefs) : [];
 
   return (
@@ -148,9 +199,26 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
         Point the camera at a barcode. Real Food Verified checks the ingredient list against your saved food standards and does not invent product data.
       </p>
 
-      <section className="scan-hero">
+      <section className={`scan-hero ${scanFlash ? "is-success" : ""}`}>
         {mode === "camera" && cameraOn ? (
-          <video ref={videoRef} className="scan-video" muted playsInline autoPlay />
+          <>
+            <video ref={videoRef} className="scan-video" muted playsInline autoPlay />
+            <div className="scan-guide" aria-hidden="true">
+              <span className="scan-guide-frame" />
+              <span className="scan-guide-label">Align barcode inside the frame</span>
+            </div>
+            <button
+              type="button"
+              className={`scan-torch ${torchOn ? "is-on" : ""}`}
+              onClick={() => void toggleTorch()}
+              aria-pressed={torchOn}
+              aria-label={torchOn ? "Turn flashlight off" : "Turn flashlight on"}
+              disabled={!torchAvailable}
+            >
+              <Flashlight size={18} aria-hidden="true" />
+            </button>
+            {scanFlash && <p className="scan-success-banner">Barcode captured</p>}
+          </>
         ) : (
           <button
             type="button"
@@ -165,19 +233,19 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
             Start live camera scanner
           </button>
         )}
-        <p className="fine-print scan-camera-hint">Live camera barcode scanner</p>
+        {!(mode === "camera" && cameraOn) && <p className="fine-print scan-camera-hint">Live camera barcode scanner</p>}
       </section>
 
       <div className="scan-mode-row" role="tablist" aria-label="Other scan methods">
-        <button type="button" className={`category-chip ${mode === "photo" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("photo"); photoInputRef.current?.click(); }}>
+        <button type="button" className={`scan-method-btn ${mode === "photo" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("photo"); photoInputRef.current?.click(); }}>
           <Upload size={16} aria-hidden="true" />
           Upload Photo
         </button>
-        <button type="button" className={`category-chip ${mode === "ingredients" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("ingredients"); }}>
+        <button type="button" className={`scan-method-btn ${mode === "ingredients" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("ingredients"); }}>
           <ClipboardPaste size={16} aria-hidden="true" />
           Paste Ingredients
         </button>
-        <button type="button" className={`category-chip ${mode === "barcode" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("barcode"); }}>
+        <button type="button" className={`scan-method-btn ${mode === "barcode" ? "is-active" : ""}`} onClick={() => { stopCamera(); setMode("barcode"); }}>
           <Keyboard size={16} aria-hidden="true" />
           Type Barcode
         </button>
@@ -217,9 +285,9 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
       {error && <p className="form-error">{error}</p>}
 
       {result && verdict && (
-        <section className="scan-result">
+        <section ref={resultRef} className="scan-result">
           <p className={`scan-verdict ${verdict.meets ? "is-pass" : "is-fail"}`}>{verdict.title}</p>
-          {result.imageUrl && <img src={result.imageUrl} alt="" />}
+          {result.imageUrl && <img src={result.imageUrl} alt="" loading="lazy" />}
           {result.productName && <h2>{result.productName}</h2>}
           {result.brand && <p>{result.brand}</p>}
           <div className="ingredient-analysis">
@@ -237,6 +305,16 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
             {verdict.reasons.map((reason) => (
               <p key={reason}>{reason}</p>
             ))}
+            {ingredientChips.length > 0 && (
+              <ul className="ingredient-chips">
+                {ingredientChips.map((chip) => (
+                  <li key={`${chip.status}-${chip.name}`} className={`ingredient-chip is-${chip.status}`}>
+                    <span>{chip.name}</span>
+                    <small>{chip.status === "matching" ? "Matching" : chip.status === "conflicting" ? "Conflicting" : "Unknown"}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
             <IngredientList result={result} />
           </div>
           {result.sourceUrl && (
@@ -244,6 +322,9 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
               View source record
             </a>
           )}
+          <button type="button" className="btn btn-primary scan-again-btn" onClick={scanAgain}>
+            Scan Again
+          </button>
         </section>
       )}
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Info, LocateFixed } from "lucide-react";
 import L from "leaflet";
 import { MarkerClusterGroup, type MarkerCluster } from "leaflet.markercluster";
@@ -73,7 +73,7 @@ function zoomIntoCluster(map: L.Map | null, lat: number, lon: number) {
   map.flyTo([lat, lon], nextZoom, { duration: 0.55 });
 }
 
-export function MapView({
+function MapViewInner({
   places,
   clusters,
   selectedId,
@@ -91,6 +91,9 @@ export function MapView({
   const mapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<L.FeatureGroup | null>(null);
   const summaryRef = useRef<L.LayerGroup | null>(null);
+  const markerCache = useRef(new Map<string, L.Marker>());
+  const clusterCache = useRef(new Map<string, L.Marker>());
+  const placeCache = useRef(new Map<string, MapPlace>());
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
   const programmaticUntil = useRef(Date.now() + 1800);
   const programmaticPending = useRef(true);
@@ -119,6 +122,10 @@ export function MapView({
       zoomSnap: 0.25,
       zoomDelta: 0.5,
       wheelPxPerZoomLevel: 80,
+      inertia: true,
+      inertiaDeceleration: 2800,
+      easeLinearity: 0.2,
+      tapTolerance: 18,
     }).fitBounds(
       [
         [24.2, -125.2],
@@ -221,6 +228,9 @@ export function MapView({
       mapRef.current = null;
       clusterRef.current = null;
       summaryRef.current = null;
+      markerCache.current.clear();
+      clusterCache.current.clear();
+      placeCache.current.clear();
       setMapReady(false);
     };
   }, []);
@@ -253,27 +263,60 @@ export function MapView({
 
   useEffect(() => {
     const cluster = clusterRef.current as unknown as {
-      clearLayers: () => void;
-      addLayers: (layers: L.Marker[]) => void;
+      addLayer: (layer: L.Marker) => void;
+      removeLayer: (layer: L.Marker) => void;
+      refreshClusters?: () => void;
     } | null;
     const summary = summaryRef.current;
     const map = mapRef.current;
     if (!cluster || !summary || !map) return;
-    cluster.clearLayers();
-    summary.clearLayers();
-    const markers = places.map((place) => {
+
+    const nextIds = new Set(places.map((place) => place.id));
+    for (const [id, marker] of markerCache.current) {
+      if (!nextIds.has(id)) {
+        cluster.removeLayer(marker);
+        markerCache.current.delete(id);
+        placeCache.current.delete(id);
+      }
+    }
+    for (const place of places) {
+      placeCache.current.set(place.id, place);
       const verified = Boolean(place.rfvVerified);
+      const existing = markerCache.current.get(place.id);
+      if (existing) {
+        existing.setLatLng([place.lat, place.lon]);
+        existing.setIcon(markerIcon(place, category, false));
+        existing.setZIndexOffset(verified ? 900 : 0);
+        continue;
+      }
       const marker = L.marker([place.lat, place.lon], {
-        icon: markerIcon(place, category, place.id === selectedId),
+        icon: markerIcon(place, category, false),
         title: verified ? `${place.name} · RFV Verified` : place.name,
-        zIndexOffset: verified ? 900 : place.id === selectedId ? 400 : 0,
+        zIndexOffset: verified ? 900 : 0,
       });
-      marker.on("click", () => onSelectRef.current(place));
-      return marker;
-    });
-    cluster.addLayers(markers);
-    (cluster as unknown as { refreshClusters?: () => void }).refreshClusters?.();
+      marker.on("click", () => {
+        const current = placeCache.current.get(place.id);
+        if (current) onSelectRef.current(current);
+      });
+      cluster.addLayer(marker);
+      markerCache.current.set(place.id, marker);
+    }
+    cluster.refreshClusters?.();
+
+    const nextClusterIds = new Set(clusters.map((clusterPoint) => clusterPoint.id));
+    for (const [id, marker] of clusterCache.current) {
+      if (!nextClusterIds.has(id)) {
+        summary.removeLayer(marker);
+        clusterCache.current.delete(id);
+      }
+    }
     for (const clusterPoint of clusters) {
+      const existing = clusterCache.current.get(clusterPoint.id);
+      if (existing) {
+        existing.setLatLng([clusterPoint.lat, clusterPoint.lon]);
+        existing.setIcon(clusterIcon(clusterPoint.count));
+        continue;
+      }
       const marker = L.marker([clusterPoint.lat, clusterPoint.lon], {
         icon: clusterIcon(clusterPoint.count),
         title: `${clusterPoint.count.toLocaleString()} spots`,
@@ -283,8 +326,20 @@ export function MapView({
         zoomIntoCluster(mapRef.current, clusterPoint.focusLat ?? clusterPoint.lat, clusterPoint.focusLon ?? clusterPoint.lon);
       });
       summary.addLayer(marker);
+      clusterCache.current.set(clusterPoint.id, marker);
     }
-  }, [places, clusters, selectedId, category, mapReady]);
+  }, [places, clusters, category, mapReady]);
+
+  useEffect(() => {
+    for (const [id, marker] of markerCache.current) {
+      const place = placeCache.current.get(id);
+      if (!place) continue;
+      const selected = id === selectedId;
+      const verified = Boolean(place.rfvVerified);
+      marker.setIcon(markerIcon(place, category, selected));
+      marker.setZIndexOffset(verified ? 900 : selected ? 400 : 0);
+    }
+  }, [selectedId, category, places, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -346,3 +401,5 @@ export function MapView({
     </>
   );
 }
+
+export const MapView = memo(MapViewInner);

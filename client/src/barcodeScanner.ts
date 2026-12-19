@@ -38,7 +38,7 @@ function createReader(tryHarder = false) {
   hints.set(DecodeHintType.POSSIBLE_FORMATS, PRODUCT_FORMATS);
   if (tryHarder) hints.set(DecodeHintType.TRY_HARDER, true);
   return new BrowserMultiFormatReader(hints, {
-    delayBetweenScanAttempts: 180,
+    delayBetweenScanAttempts: 120,
     delayBetweenScanSuccess: 400,
     tryPlayVideoTimeout: 8000,
   });
@@ -132,6 +132,16 @@ export async function startCameraBarcodeScan(
     stopStream(stream);
     video.srcObject = null;
   };
+}
+
+export async function setCameraTorch(video: HTMLVideoElement, enabled: boolean) {
+  const stream = video.srcObject instanceof MediaStream ? video.srcObject : null;
+  const track = stream?.getVideoTracks()[0];
+  if (!track) return false;
+  const capabilities = track.getCapabilities?.() as { torch?: boolean } | undefined;
+  if (!capabilities?.torch) return false;
+  await track.applyConstraints({ advanced: [{ torch: enabled } as MediaTrackConstraintSet] });
+  return true;
 }
 
 export async function decodeBarcodeFromFile(file: File) {
