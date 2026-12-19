@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { fetchHome, formatDistance, type HomeSections } from "../api";
+import { fetchHome, fetchTrending, formatDistance, type HomeSections, type TrendingProduct } from "../api";
 import { placeIconKind, type IconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import { evidenceLevel } from "../evidence";
@@ -28,41 +28,26 @@ type Props = {
   onLocate: () => void;
   onOpenCategory: (category: CategoryId) => void;
   onOpenPlace: (place: Place) => void;
+  onOpenTrending: (filter?: "all" | "snacks" | "restaurants" | "farms" | "groceries") => void;
+  savedIds: Set<string>;
+  onToggleSaveProduct: (product: TrendingProduct) => void;
 };
 
-function Rail({
-  title,
-  places,
+export function DiscoverScreen({
+  locationLabel,
+  origin,
+  prefs,
+  onSearch,
+  onLocate,
+  onOpenCategory,
   onOpenPlace,
-}: {
-  title: string;
-  places: Place[];
-  onOpenPlace: (place: Place) => void;
-}) {
-  if (!places.length) return null;
-  return (
-    <section className="discover-rail">
-      <h2>{title}</h2>
-      <div className="discover-rail-track">
-        {places.map((place) => (
-          <button key={`${title}-${place.id}`} type="button" className="discover-card" onClick={() => onOpenPlace(place)}>
-            <PlaceIcon kind={placeIconKind(place)} size={28} />
-            <strong>{place.name}</strong>
-            <span>{[place.city, place.region].filter(Boolean).join(", ") || place.country}</span>
-            <small>
-              {place.distanceKm != null ? `${formatDistance(place.distanceKm)} · ` : ""}
-              {evidenceLevel(place)}
-            </small>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function DiscoverScreen({ locationLabel, origin, prefs, onSearch, onLocate, onOpenCategory, onOpenPlace }: Props) {
+  onOpenTrending,
+  savedIds,
+  onToggleSaveProduct,
+}: Props) {
   const [query, setQuery] = useState("");
   const [sections, setSections] = useState<HomeSections | null>(null);
+  const [products, setProducts] = useState<TrendingProduct[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -74,6 +59,11 @@ export function DiscoverScreen({ locationLabel, origin, prefs, onSearch, onLocat
       .catch(() => {
         if (!cancelled) setError("Could not load nearby discoveries.");
       });
+    fetchTrending("all")
+      .then((data) => {
+        if (!cancelled) setProducts(data.products.slice(0, 6));
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -84,10 +74,10 @@ export function DiscoverScreen({ locationLabel, origin, prefs, onSearch, onLocat
     if (query.trim()) onSearch(query.trim());
   }
 
-  const rails = [
+  const rails: { title: string; places: Place[]; weight: number; seeAll?: "all" }[] = [
     { title: origin ? "Verified restaurants near you" : "Verified restaurants", places: sections?.restaurants || [], weight: prefs.avoidSeedOils || prefs.organic ? 2 : 1 },
     { title: "Local farms worth discovering", places: sections?.farms || [], weight: prefs.localFarms || prefs.regenerative ? 2 : 1 },
-    { title: "Verified locations", places: sections?.recent || [], weight: 1 },
+    { title: "Recently Verified", places: sections?.recent || [], weight: 1, seeAll: "all" },
     { title: "Featured ranches", places: sections?.ranches || [], weight: prefs.grassFedBeef ? 3 : 1 },
     { title: "Farm-to-table restaurants", places: sections?.farmToTable || [], weight: 1 },
     { title: "Real food available for delivery", places: sections?.delivery || [], weight: 1 },
@@ -134,6 +124,15 @@ export function DiscoverScreen({ locationLabel, origin, prefs, onSearch, onLocat
         </button>
       </form>
 
+      <button type="button" className="trending-entry" onClick={() => onOpenTrending("all")}>
+        <span>
+          <p className="brand-kicker">Just in</p>
+          <strong>New & Trending</strong>
+          <small>Seed-oil-free snacks, newly added spots, and community finds</small>
+        </span>
+        <span className="btn btn-primary">Open</span>
+      </button>
+
       <section className="category-cards" aria-label="Food categories">
         {cards.map((card) => (
           <button key={card.label} type="button" className="category-card" onClick={() => onOpenCategory(card.id)}>
@@ -144,8 +143,54 @@ export function DiscoverScreen({ locationLabel, origin, prefs, onSearch, onLocat
       </section>
 
       {error && <p className="form-error">{error}</p>}
-      {rails.map((rail) => (
-        <Rail key={rail.title} title={rail.title} places={rail.places} onOpenPlace={onOpenPlace} />
+      {products.length > 0 && (
+        <section className="discover-rail">
+          <div className="rail-head">
+            <h2>Popular Seed Oil-Free Products</h2>
+            <button type="button" className="btn btn-ghost" onClick={() => onOpenTrending("snacks")}>
+              See all
+            </button>
+          </div>
+          <div className="discover-rail-track">
+            {products.map((product) => (
+              <article key={product.id} className="discover-card product-shelf-card">
+                <strong>{product.name}</strong>
+                <span>{product.brand}</span>
+                <small>{product.fatOil}</small>
+                <small>{product.category}</small>
+                <small>{product.verificationBadge}</small>
+                <button type="button" className={`btn btn-save ${savedIds.has(product.id) ? "is-saved" : ""}`} onClick={() => onToggleSaveProduct(product)}>
+                  {savedIds.has(product.id) ? "Saved" : "Save"}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {rails.filter((rail) => rail.places.length > 0).map((rail) => (
+        <section key={rail.title} className="discover-rail">
+          <div className="rail-head">
+            <h2>{rail.title}</h2>
+            {rail.seeAll && (
+              <button type="button" className="btn btn-ghost" onClick={() => onOpenTrending("all")}>
+                See all
+              </button>
+            )}
+          </div>
+          <div className="discover-rail-track">
+            {rail.places.map((place) => (
+              <button key={`${rail.title}-${place.id}`} type="button" className="discover-card" onClick={() => onOpenPlace(place)}>
+                <PlaceIcon kind={placeIconKind(place)} size={28} />
+                <strong>{place.name}</strong>
+                <span>{[place.city, place.region].filter(Boolean).join(", ") || place.country}</span>
+                <small>
+                  {place.distanceKm != null ? `${formatDistance(place.distanceKm)} · ` : ""}
+                  {evidenceLevel(place)}
+                </small>
+              </button>
+            ))}
+          </div>
+        </section>
       ))}
     </div>
   );

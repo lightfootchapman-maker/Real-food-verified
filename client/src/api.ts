@@ -295,6 +295,49 @@ export type HomeSections = {
   delivery: Place[];
 };
 
+export type TrendingProduct = {
+  id: string;
+  name: string;
+  brand: string;
+  fatOil: string;
+  category: string;
+  verificationBadge: string;
+  notes: string;
+  sample: boolean;
+  source: string;
+  verificationNote?: string;
+};
+
+export async function fetchTrending(filter = "all") {
+  return parse<{ filter: string; products: TrendingProduct[]; spots: Place[] }>(
+    await fetch(`/api/trending?filter=${encodeURIComponent(filter)}`),
+  );
+}
+
+export async function submitTrendingProduct(
+  input: {
+    name: string;
+    brand: string;
+    fatOil: string;
+    category: string;
+    verificationTags: string[];
+    verificationNote: string;
+  },
+  token?: string,
+) {
+  return parse<{ product: TrendingProduct }>(
+    await fetch("/api/trending/products", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
 export async function fetchHome(lat?: number, lon?: number) {
   const params = new URLSearchParams();
   if (lat != null && lon != null) {

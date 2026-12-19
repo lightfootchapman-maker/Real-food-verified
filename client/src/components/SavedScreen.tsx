@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { lookupPlaces } from "../api";
+import { fetchTrending, lookupPlaces, type TrendingProduct } from "../api";
 import { placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import type { SavedState } from "../savedStore";
@@ -10,12 +10,13 @@ type Props = {
   signedIn: boolean;
   onSignIn: () => void;
   onOpenPlace: (place: Place) => void;
-  onToggleSave: (place: Place) => void;
+  onToggleSave: (place: Place | string) => void;
   onAssignCollection: (placeId: string, collection: string) => void;
 };
 
 export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSave, onAssignCollection }: Props) {
   const [places, setPlaces] = useState<Place[]>([]);
+  const [products, setProducts] = useState<TrendingProduct[]>([]);
   const [collection, setCollection] = useState("All saved");
   const [region, setRegion] = useState("");
 
@@ -27,6 +28,13 @@ export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSa
       })
       .catch(() => {
         if (!cancelled) setPlaces([]);
+      });
+    fetchTrending("snacks")
+      .then((data) => {
+        if (!cancelled) setProducts(data.products.filter((product) => saved.ids.includes(product.id)));
+      })
+      .catch(() => {
+        if (!cancelled) setProducts([]);
       });
     return () => {
       cancelled = true;
@@ -41,6 +49,11 @@ export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSa
   const visible = places.filter((place) => {
     if (collection !== "All saved" && !(saved.collections[collection] || []).includes(place.id)) return false;
     if (region && place.region !== region && place.city !== region) return false;
+    return true;
+  });
+  const visibleProducts = products.filter((product) => {
+    if (region) return false;
+    if (collection !== "All saved" && !(saved.collections[collection] || []).includes(product.id)) return false;
     return true;
   });
 
@@ -77,9 +90,27 @@ export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSa
         </label>
       </div>
 
-      {visible.length === 0 ? (
-        <p className="fine-print">Save a restaurant, farm, or grocery store to see it here.</p>
-      ) : (
+      {visibleProducts.length > 0 && (
+        <div className="saved-list">
+          {visibleProducts.map((product) => (
+            <article key={product.id} className="saved-card saved-product-card">
+              <span className="saved-card-copy">
+                <strong>{product.name}</strong>
+                <small>
+                  {product.brand} · {product.fatOil}
+                </small>
+              </span>
+              <button type="button" className="btn btn-ghost" onClick={() => onToggleSave(product.id)}>
+                Remove
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {visible.length === 0 && visibleProducts.length === 0 ? (
+        <p className="fine-print">Save a restaurant, farm, grocery store, or snack to see it here.</p>
+      ) : visible.length === 0 ? null : (
         <div className="saved-list">
           {visible.map((place) => (
             <article key={place.id} className="saved-card">

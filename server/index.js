@@ -24,6 +24,10 @@ import {
   seedUsFarms,
   seedUsGrocers,
   seedUsVerified,
+  seedStarterProducts,
+  listTrendingProducts,
+  addTrendingProduct,
+  trendingSpots,
   writeCache,
 } from "./db.js";
 import {
@@ -65,6 +69,7 @@ const usCount = seedUsVerified();
 const farmCount = seedUsFarms();
 const grocerCount = seedUsGrocers();
 seedComments();
+seedStarterProducts();
 console.log(
   `Seeded ${listPlaces().length} places, including ${usCount} US verified locations, ${farmCount} farms, and ${grocerCount} grocery stores`,
 );
@@ -146,6 +151,49 @@ app.get("/api/places/summary", (req, res) => {
 
 app.get("/api/home", (req, res) => {
   res.json(homeSections({ lat: req.query.lat, lon: req.query.lon }));
+});
+
+app.get("/api/trending", (req, res) => {
+  const filter = String(req.query.filter || "all");
+  const products = filter === "all" || filter === "snacks" ? listTrendingProducts() : [];
+  res.json({
+    filter,
+    products,
+    spots: trendingSpots(filter),
+  });
+});
+
+app.post("/api/trending/products", requireSubscriber, (req, res) => {
+  const user = readSessionUser(req);
+  if (!user) return res.status(401).json({ error: "Sign in with Google to suggest a trending item.", code: "auth_required" });
+  const name = String(req.body?.name || "").trim();
+  const brand = String(req.body?.brand || "").trim();
+  const fatOil = String(req.body?.fatOil || "").trim();
+  const category = String(req.body?.category || "Snacks").trim() || "Snacks";
+  const verificationTags = Array.isArray(req.body?.verificationTags)
+    ? req.body.verificationTags.filter((tag) => VERIFY_TAGS.has(tag))
+    : [];
+  const verificationNote = String(req.body?.verificationNote || "").trim();
+  if (!name || !brand || !fatOil) {
+    return res.status(400).json({ error: "Add the product name, brand, and the fat or oil used." });
+  }
+  if (!verificationTags.length) {
+    return res.status(400).json({ error: "Pick at least one way you verified this item." });
+  }
+  if (verificationNote.length < 20) {
+    return res.status(400).json({ error: "Explain what you verified, such as the fat or oil on the label." });
+  }
+  const product = addTrendingProduct({
+    name,
+    brand,
+    fatOil,
+    category,
+    notes: String(req.body?.notes || "").trim(),
+    submittedBy: user.id,
+    verificationTags,
+    verificationNote,
+  });
+  res.status(201).json({ product });
 });
 
 app.get("/api/places/lookup", (req, res) => {

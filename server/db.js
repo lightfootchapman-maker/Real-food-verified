@@ -130,6 +130,21 @@ db.exec(`
     note TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS trending_products (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    brand TEXT NOT NULL,
+    fat_oil TEXT NOT NULL,
+    category TEXT NOT NULL,
+    verification_badge TEXT NOT NULL,
+    notes TEXT,
+    sample INTEGER DEFAULT 0,
+    source TEXT NOT NULL,
+    submitted_by TEXT,
+    verification_tags TEXT,
+    verification_note TEXT,
+    created_at TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS user_subscriptions (
     user_id TEXT PRIMARY KEY,
     plan TEXT NOT NULL,
@@ -1058,4 +1073,179 @@ export function subscriptionIsActive(sub) {
 
 export function isUserSubscribed(userId) {
   return subscriptionIsActive(getUserSubscription(userId));
+}
+
+function rowToProduct(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    brand: row.brand,
+    fatOil: row.fat_oil,
+    category: row.category,
+    verificationBadge: row.verification_badge,
+    notes: row.notes || "",
+    sample: Boolean(row.sample),
+    source: row.source,
+    verificationTags: row.verification_tags ? JSON.parse(row.verification_tags) : [],
+    verificationNote: row.verification_note || "",
+    createdAt: row.created_at,
+  };
+}
+
+export function seedStarterProducts() {
+  const productPath = path.join(root, "server/data/starter-products.json");
+  if (!fs.existsSync(productPath)) return 0;
+  const products = JSON.parse(fs.readFileSync(productPath, "utf8"));
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO trending_products (
+      id, name, brand, fat_oil, category, verification_badge, notes, sample, source, submitted_by,
+      verification_tags, verification_note, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'starter', '', '[]', '', ?)
+  `);
+  const now = new Date().toISOString();
+  for (const product of products) {
+    insert.run(
+      product.id,
+      product.name,
+      product.brand,
+      product.fatOil,
+      product.category,
+      product.verificationBadge,
+      product.notes || "",
+      now,
+    );
+  }
+  return products.length;
+}
+
+export function listTrendingProducts() {
+  return db
+    .prepare("SELECT * FROM trending_products ORDER BY sample ASC, created_at DESC, name ASC")
+    .all()
+    .map(rowToProduct);
+}
+
+export function addTrendingProduct(input) {
+  const id = `product-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const createdAt = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO trending_products (
+      id, name, brand, fat_oil, category, verification_badge, notes, sample, source, submitted_by,
+      verification_tags, verification_note, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'community', ?, ?, ?, ?)
+  `).run(
+    id,
+    input.name,
+    input.brand,
+    input.fatOil,
+    input.category,
+    "Community submitted",
+    input.notes || "",
+    input.submittedBy || "",
+    JSON.stringify(input.verificationTags || []),
+    input.verificationNote || "",
+    createdAt,
+  );
+  return listTrendingProducts().find((product) => product.id === id);
+}
+
+function isGrocerySpot(place) {
+  return place.categories.includes("organic_grocery");
+}
+
+function isBakerySpot(place) {
+  return place.venueType === "Bakery" || place.categories.includes("bakery");
+}
+
+function isRestaurantSpot(place) {
+  if (isFarmPlace(place)) return false;
+  if (place.venueType === "Restaurant" || isBakerySpot(place) || place.source === "us-verified") {
+    return true;
+  }
+  if (isGrocerySpot(place) || place.categories.includes("farmers_market")) return false;
+  return place.categories.includes("seed_oil_free") || place.categories.includes("organic") || place.categories.includes("maybe");
+}
+
+function isFarmOrDairySpot(place) {
+  if (place.categories.includes("farmers_market") && place.source !== "us-farm" && place.venueType !== "Farm") return false;
+  return isFarmPlace(place);
+}
+
+function trendingRank(a, b) {
+  const community = Number(b.source === "community") - Number(a.source === "community");
+  if (community) return community;
+  const featured = Number(b.featured) - Number(a.featured);
+  if (featured) return featured;
+  const curated = Number(b.source === "curated") - Number(a.source === "curated");
+  if (curated) return curated;
+  const verified = String(b.lastVerified || b.createdAt || "").localeCompare(String(a.lastVerified || a.createdAt || ""));
+  if (verified) return verified;
+  return a.name.localeCompare(b.name);
+}
+
+function uniqueByName(list) {
+  const seen = new Set();
+  return list.filter((place) => {
+    if (seen.has(place.name)) return false;
+    seen.add(place.name);
+    return true;
+  });
+}
+
+function takeTrending(list, seen, mixed) {
+  while (list.length) {
+    const next = list.shift();
+    if (!seen.has(next.id)) {
+      seen.add(next.id);
+      mixed.push(next);
+      return;
+    }
+  }
+}
+
+export function trendingSpots(filter = "all") {
+  const places = listPlaces().filter((place) => place.source !== "osm");
+  if (filter === "snacks") return [];
+  if (filter === "restaurants") {
+    const ranked = uniqueByName(places.filter(isRestaurantSpot).sort(trendingRank));
+    const bakeries = ranked.filter(isBakerySpot);
+    const restaurants = ranked.filter((place) => !isBakerySpot(place));
+    const mixed = [];
+    const seen = new Set();
+    while (mixed.length < 24 && (restaurants.length || bakeries.length)) {
+      takeTrending(restaurants, seen, mixed);
+      if (mixed.length >= 24) break;
+      takeTrending(restaurants, seen, mixed);
+      if (mixed.length >= 24) break;
+      takeTrending(restaurants, seen, mixed);
+      if (mixed.length >= 24) break;
+      takeTrending(bakeries, seen, mixed);
+    }
+    return mixed.slice(0, 24);
+  }
+  if (filter === "farms") return uniqueByName(places.filter(isFarmOrDairySpot).sort(trendingRank)).slice(0, 24);
+  if (filter === "groceries") return uniqueByName(places.filter(isGrocerySpot).sort(trendingRank)).slice(0, 24);
+
+  const community = places
+    .filter((place) => place.source === "community" && (isRestaurantSpot(place) || isFarmOrDairySpot(place) || isGrocerySpot(place)))
+    .sort(trendingRank);
+  const restaurants = uniqueByName(places.filter((place) => place.source !== "community" && isRestaurantSpot(place)).sort(trendingRank));
+  const farms = uniqueByName(places.filter((place) => place.source !== "community" && isFarmOrDairySpot(place)).sort(trendingRank));
+  const groceries = uniqueByName(places.filter((place) => place.source !== "community" && isGrocerySpot(place)).sort(trendingRank));
+  const mixed = [];
+  const seen = new Set();
+  for (const place of community) {
+    if (!seen.has(place.id)) {
+      seen.add(place.id);
+      mixed.push(place);
+    }
+  }
+  while (mixed.length < 24 && (restaurants.length || farms.length || groceries.length)) {
+    takeTrending(restaurants, seen, mixed);
+    if (mixed.length >= 24) break;
+    takeTrending(farms, seen, mixed);
+    if (mixed.length >= 24) break;
+    takeTrending(groceries, seen, mixed);
+  }
+  return mixed.slice(0, 24);
 }

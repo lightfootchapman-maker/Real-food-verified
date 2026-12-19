@@ -17,13 +17,15 @@ import {
   startDemoSignIn,
   type AuthConfig,
 } from "./api";
-import { CATEGORIES, placeIconKind } from "./categories";
+import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
 import { evidenceLevel } from "./evidence";
 import { PlaceIcon } from "./icons";
 import { AddSpotModal } from "./components/AddSpotModal";
 import { BottomNav } from "./components/BottomNav";
 import { CategorySwitcher } from "./components/CategorySwitcher";
 import { DiscoverScreen } from "./components/DiscoverScreen";
+import { NewTrendingScreen } from "./components/NewTrendingScreen";
+import { SubmitTrendingModal } from "./components/SubmitTrendingModal";
 import { LogoSlot } from "./components/LogoSlot";
 import { MapView } from "./components/MapView";
 import { Onboarding } from "./components/Onboarding";
@@ -131,6 +133,12 @@ export default function App() {
   const [status, setStatus] = useState("Loading Real Food Verified…");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [trendingOpen, setTrendingOpen] = useState(false);
+  const [trendingFilter, setTrendingFilter] = useState<"all" | "snacks" | "restaurants" | "farms" | "groceries">("all");
+  const [trendingSubmit, setTrendingSubmit] = useState(false);
+  const [trendingRefresh, setTrendingRefresh] = useState(0);
+  const [paywallIntent, setPaywallIntent] = useState<"spot" | "trending">("spot");
+  const [resumeTrendingSubmit, setResumeTrendingSubmit] = useState(false);
   const [paywall, setPaywall] = useState(false);
   const [memberToken, setMemberToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [memberPlan, setMemberPlan] = useState<string | null>(null);
@@ -216,6 +224,16 @@ export default function App() {
   useEffect(() => {
     if (mobile && view === "split") setView("map");
   }, [mobile, view]);
+
+  useEffect(() => {
+    if (!resumeTrendingSubmit || !user || !accountReady) return;
+    setResumeTrendingSubmit(false);
+    if (isMember) setTrendingSubmit(true);
+    else {
+      setPaywallIntent("trending");
+      setPaywall(true);
+    }
+  }, [resumeTrendingSubmit, user, accountReady, isMember]);
 
   const queryBase = useMemo(
     () => ({
@@ -460,7 +478,10 @@ export default function App() {
       return;
     }
     if (isMember) setAdding(true);
-    else setPaywall(true);
+    else {
+      setPaywallIntent("spot");
+      setPaywall(true);
+    }
   }
 
   async function hydrateAccount() {
@@ -561,10 +582,10 @@ export default function App() {
 
   function showOnMap(place: Place) {
     setSelected(null);
-    setPreview(null);
+    setPreview(place);
     setTab("map");
     setView(mobile ? "map" : "split");
-    setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
+    setFlyTo({ lat: place.lat, lon: place.lon, zoom: 15, token: Date.now() });
   }
 
   function openCategory(next: CategoryId) {
@@ -600,7 +621,15 @@ export default function App() {
         {!mobile && (
           <nav className="desktop-nav" aria-label="Primary">
             {(["discover", "map", "scan", "saved", "profile"] as AppTab[]).map((item) => (
-              <button key={item} type="button" className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>
+              <button
+                key={item}
+                type="button"
+                className={tab === item ? "is-active" : ""}
+                onClick={() => {
+                  setTrendingOpen(false);
+                  setTab(item);
+                }}
+              >
                 {item[0].toUpperCase() + item.slice(1)}
               </button>
             ))}
@@ -616,7 +645,7 @@ export default function App() {
         </div>
       </header>
 
-      {tab === "discover" && (
+      {tab === "discover" && !trendingOpen && (
         <DiscoverScreen
           locationLabel={locationLabel}
           origin={originPoint}
@@ -625,6 +654,34 @@ export default function App() {
           onLocate={locateMe}
           onOpenCategory={openCategory}
           onOpenPlace={(place) => void openPlace(place)}
+          onOpenTrending={(filter = "all") => {
+            setTrendingFilter(filter);
+            setTrendingOpen(true);
+          }}
+          savedIds={saved}
+          onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
+        />
+      )}
+
+      {tab === "discover" && trendingOpen && (
+        <NewTrendingScreen
+          key={`${trendingFilter}-${trendingRefresh}`}
+          initialFilter={trendingFilter}
+          savedIds={saved}
+          onBack={() => setTrendingOpen(false)}
+          onOpenPlace={(place) => void openPlace(place)}
+          onShowMap={showOnMap}
+          onToggleSavePlace={(place) => toggleSave(place)}
+          onToggleSaveProduct={(product) => toggleSave({ id: product.id, categories: ["organic_grocery"] } as Place)}
+          onSubmit={() => {
+            if (!user) {
+              setResumeTrendingSubmit(true);
+              setSignInOpen(true);
+            } else if (!isMember) {
+              setPaywallIntent("trending");
+              setPaywall(true);
+            } else setTrendingSubmit(true);
+          }}
         />
       )}
 
@@ -717,7 +774,7 @@ export default function App() {
                         {preview.distanceKm != null ? `${(preview.distanceKm * 0.621371).toFixed(1)} mi · ` : ""}
                         {evidenceLevel(preview)}
                       </span>
-                      <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || preview.categories[0]}</small>
+                      <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || (preview.categories[0] ? categoryLabel(preview.categories[0]) : "")}</small>
                     </button>
                     <button type="button" className="icon-btn" onClick={() => setPreview(null)} aria-label="Close preview">
                       ×
@@ -784,7 +841,15 @@ export default function App() {
         />
       )}
 
-      {mobile && <BottomNav tab={tab} onChange={setTab} />}
+      {mobile && (
+        <BottomNav
+          tab={tab}
+          onChange={(next) => {
+            setTrendingOpen(false);
+            setTab(next);
+          }}
+        />
+      )}
 
       {selected && (
         <button type="button" className="detail-backdrop" aria-label="Close details" onClick={() => setSelected(null)} />
@@ -816,7 +881,10 @@ export default function App() {
           googleReady={Boolean(authConfig?.googleReady)}
           error={signInError}
           busy={signInBusy}
-          onClose={() => setSignInOpen(false)}
+          onClose={() => {
+            setSignInOpen(false);
+            setResumeTrendingSubmit(false);
+          }}
           onContinue={() => void continueWithGoogle()}
         />
       )}
@@ -833,8 +901,29 @@ export default function App() {
             setMemberTrialing(true);
             setMemberTrialEndsAt(trialEndsAt || null);
             setPaywall(false);
+            if (paywallIntent === "trending") {
+              setTrendingSubmit(true);
+              setStatus("3-day free trial started. You can suggest a trending item or spot.");
+            } else {
+              setAdding(true);
+              setStatus("3-day free trial started. You can add a restaurant or spot.");
+            }
+          }}
+        />
+      )}
+
+      {trendingSubmit && (
+        <SubmitTrendingModal
+          token={memberToken || ""}
+          onClose={() => setTrendingSubmit(false)}
+          onSpot={() => {
+            setTrendingSubmit(false);
             setAdding(true);
-            setStatus("3-day free trial started. You can add a restaurant or spot.");
+          }}
+          onProduct={() => {
+            setTrendingSubmit(false);
+            setTrendingRefresh((value) => value + 1);
+            setStatus("Trending product submitted.");
           }}
         />
       )}
