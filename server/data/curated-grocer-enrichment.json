@@ -1,0 +1,363 @@
+[
+  {
+    "id": "curated-069",
+    "storeName": "Wedge Lyndale",
+    "address": "2105 Lyndale Avenue South, Minneapolis, MN, 55405",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "55405",
+    "website": "https://www.wedge.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/wedge-lyndale-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/wedge-lyndale-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 2105 Lyndale Avenue South, Minneapolis, MN, 55405. Source: https://www.grocery.coop/coops/wedge-lyndale-0/.",
+    "lat": 44.9613539,
+    "lon": -93.2875983
+  },
+  {
+    "id": "curated-076",
+    "storeName": "Outpost Co-op (Capitol Drive)",
+    "address": "100 East Capitol Drive, Milwaukee, WI, 53212",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "53212",
+    "website": "https://www.outpost.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/outpost-natural-foods-co-op-capitol-drive-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/outpost-natural-foods-co-op-capitol-drive-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 100 East Capitol Drive, Milwaukee, WI, 53212. Source: https://www.grocery.coop/coops/outpost-natural-foods-co-op-capitol-drive-0/.",
+    "lat": 43.0897699,
+    "lon": -87.9098995
+  },
+  {
+    "id": "curated-048",
+    "storeName": "Dill Pickle Food Co-op",
+    "address": "2746 North Milwaukee Avenue, Chicago, IL, 60647",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "60647",
+    "website": "https://www.dillpickle.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/dill-pickle-food-co-op-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/dill-pickle-food-co-op-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 2746 North Milwaukee Avenue, Chicago, IL, 60647. Source: https://www.grocery.coop/coops/dill-pickle-food-co-op-0/.",
+    "lat": 41.9310621,
+    "lon": -87.7109522
+  },
+  {
+    "id": "curated-039",
+    "storeName": "Central Co-op (Seattle)",
+    "address": "1600 East Madison Street, Seattle, WA, 98122",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "98122",
+    "website": "https://centralcoop.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/central-co-op-seattle-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/central-co-op-seattle-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 1600 East Madison Street, Seattle, WA, 98122. Source: https://www.grocery.coop/coops/central-co-op-seattle-0/.",
+    "lat": 47.6153947,
+    "lon": -122.3112294
+  },
+  {
+    "id": "curated-013",
+    "storeName": "Park Slope Food Coop",
+    "address": "782 Union Street, Brooklyn, NY, 11215",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "11215",
+    "website": "https://www.foodcoop.com",
+    "sourceUrl": "https://www.grocery.coop/coops/park-slope-food-coop-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/park-slope-food-coop-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 782 Union Street, Brooklyn, NY, 11215. Source: https://www.grocery.coop/coops/park-slope-food-coop-0/.",
+    "lat": 40.6747295,
+    "lon": -73.976815
+  },
+  {
+    "id": "curated-023",
+    "storeName": "Co-opportunity Market",
+    "address": "1525 Broadway, Santa Monica, CA, 90404",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "90404",
+    "website": "https://www.coopportunity.com",
+    "sourceUrl": "https://www.grocery.coop/coops/co-opportunity-market/",
+    "sourceLabel": "https://www.grocery.coop/coops/co-opportunity-market/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 1525 Broadway, Santa Monica, CA, 90404. Source: https://www.grocery.coop/coops/co-opportunity-market/.",
+    "lat": 34.0243189,
+    "lon": -118.4827547
+  },
+  {
+    "id": "curated-053",
+    "storeName": "Weavers Way Co-op (Mt. Airy)",
+    "address": "559 Carpenter Lane, Philadelphia, PA, 19119",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "19119",
+    "website": "https://weaversway.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/weavers-way-co-op-mt-airy-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/weavers-way-co-op-mt-airy-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 559 Carpenter Lane, Philadelphia, PA, 19119. Source: https://www.grocery.coop/coops/weavers-way-co-op-mt-airy-0/.",
+    "lat": 40.0465475,
+    "lon": -75.19601
+  },
+  {
+    "id": "curated-095",
+    "storeName": "Sevananda Natural Foods Market",
+    "address": "467 Moreland Avenue NE, Atlanta, GA, 30307",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "30307",
+    "website": "https://sevananda.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/sevananda-natural-foods-market-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/sevananda-natural-foods-market-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 467 Moreland Avenue NE, Atlanta, GA, 30307. Source: https://www.grocery.coop/coops/sevananda-natural-foods-market-0/.",
+    "lat": 33.7670328,
+    "lon": -84.3485013
+  },
+  {
+    "id": "curated-090",
+    "storeName": "Davis Food Co-op",
+    "address": "620 G Street, Davis, CA, 95616",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "95616",
+    "website": "https://www.davisfood.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/davis-food-co-op-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/davis-food-co-op-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 620 G Street, Davis, CA, 95616. Source: https://www.grocery.coop/coops/davis-food-co-op-0/.",
+    "lat": 38.5495574,
+    "lon": -121.739849
+  },
+  {
+    "id": "curated-072",
+    "storeName": "Willy Street Co-op (East)",
+    "address": "1221 Williamson Street, Madison, WI, 53703",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "53703",
+    "website": "https://www.willystreet.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/willy-street-co-op-east-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/willy-street-co-op-east-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 1221 Williamson Street, Madison, WI, 53703. Source: https://www.grocery.coop/coops/willy-street-co-op-east-0/.",
+    "lat": 43.0835363,
+    "lon": -89.3627529
+  },
+  {
+    "id": "curated-068",
+    "storeName": "Hunger Mountain Co-op",
+    "address": "623 Stone Cutters Way, Montpelier, VT, 05602",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "05602",
+    "website": "https://www.hungermountain.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/hunger-mountain-co-op-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/hunger-mountain-co-op-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 623 Stone Cutters Way, Montpelier, VT, 05602. Source: https://www.grocery.coop/coops/hunger-mountain-co-op-0/.",
+    "lat": 44.2530666,
+    "lon": -72.571607
+  },
+  {
+    "id": "curated-091",
+    "storeName": "French Broad Food Co-op",
+    "address": "90 Biltmore Avenue, Asheville, NC, 28801",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "28801",
+    "website": "https://frenchbroadfood.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/french-broad-food-co-op-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/french-broad-food-co-op-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 90 Biltmore Avenue, Asheville, NC, 28801. Source: https://www.grocery.coop/coops/french-broad-food-co-op-0/.",
+    "lat": 35.5917352,
+    "lon": -82.5504946
+  },
+  {
+    "id": "curated-067",
+    "storeName": "City Market/Onion River Co-op (Downtown)",
+    "address": "82 South Winooski Avenue, Burlington, VT, 05401",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "05401",
+    "website": "https://www.citymarket.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/city-marketonion-river-co-op-downtown-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/city-marketonion-river-co-op-downtown-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 82 South Winooski Avenue, Burlington, VT, 05401. Source: https://www.grocery.coop/coops/city-marketonion-river-co-op-downtown-0/.",
+    "lat": 44.478147,
+    "lon": -73.2107792
+  },
+  {
+    "id": "curated-093",
+    "storeName": "Weaver Street Market (Carrboro)",
+    "address": "101 East Weaver Street, Carrboro, NC, 27510",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "27510",
+    "website": "https://www.weaverstreetmarket.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/weaver-street-market-carrboro-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/weaver-street-market-carrboro-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 101 East Weaver Street, Carrboro, NC, 27510. Source: https://www.grocery.coop/coops/weaver-street-market-carrboro-0/.",
+    "lat": 35.9111483,
+    "lon": -79.0713645
+  },
+  {
+    "id": "curated-042",
+    "storeName": "People’s Food Co-op – Portland",
+    "address": "3029 SE 21st Avenue, Portland, OR, 97202",
+    "brand": "National Co+op Grocers (member co-op)",
+    "venueType": "Food co-op (NCG member)",
+    "zip": "97202",
+    "website": "https://www.peoples.coop",
+    "sourceUrl": "https://www.grocery.coop/coops/peoples-food-co-op-portland-0/",
+    "sourceLabel": "https://www.grocery.coop/coops/peoples-food-co-op-portland-0/",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op (NCG member)",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op (NCG member). Chain or network: National Co+op Grocers (member co-op). Address: 3029 SE 21st Avenue, Portland, OR, 97202. Source: https://www.grocery.coop/coops/peoples-food-co-op-portland-0/.",
+    "lat": 45.500851,
+    "lon": -122.6449169
+  },
+  {
+    "id": "curated-022",
+    "storeName": "Erewhon - Grove",
+    "address": "7660 Beverly Blvd, Los Angeles, CA, 90036",
+    "brand": "Erewhon",
+    "venueType": "Natural/organic grocery chain",
+    "zip": "90036",
+    "website": "https://erewhon.com",
+    "sourceUrl": "https://ordersapi.enfmkt.com/v1/all_stores",
+    "sourceLabel": "https://ordersapi.enfmkt.com/v1/all_stores (erewhon.com/locations data)",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Natural/organic grocery chain",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Natural/organic grocery chain. Chain or network: Erewhon. Address: 7660 Beverly Blvd, Los Angeles, CA, 90036. Source: https://ordersapi.enfmkt.com/v1/all_stores (erewhon.com/locations data).",
+    "lat": 34.0759295,
+    "lon": -118.3565176
+  },
+  {
+    "id": "curated-026",
+    "storeName": "Rainbow Grocery Coop",
+    "address": "1745 Folsom Street, San Francisco, CA, 94103",
+    "brand": "Independent / other (OpenStreetMap)",
+    "venueType": "Food co-op",
+    "zip": "94103",
+    "website": "https://rainbow.coop",
+    "sourceUrl": "",
+    "sourceLabel": "OpenStreetMap way/169204245 (Overpass API)",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op. Chain or network: Independent / other (OpenStreetMap). Address: 1745 Folsom Street, San Francisco, CA, 94103. Source: OpenStreetMap way/169204245 (Overpass API).",
+    "lat": 37.769061,
+    "lon": -122.415074
+  },
+  {
+    "id": "curated-029",
+    "storeName": "Other Avenues Grocery Co-op",
+    "address": "3930 Judah Street, San Francisco, CA, 94122",
+    "brand": "Independent / other (OpenStreetMap)",
+    "venueType": "Food co-op",
+    "zip": "94122",
+    "website": "https://otheravenues.coop",
+    "sourceUrl": "",
+    "sourceLabel": "OpenStreetMap way/277861419 (Overpass API)",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Food co-op",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Food co-op. Chain or network: Independent / other (OpenStreetMap). Address: 3930 Judah Street, San Francisco, CA, 94122. Source: OpenStreetMap way/277861419 (Overpass API).",
+    "lat": 37.760676,
+    "lon": -122.504353
+  },
+  {
+    "id": "curated-062",
+    "storeName": "Yes Organic Market",
+    "address": "410 8th Street Southeast, Washington, DC, 20003",
+    "brand": "Independent / other (OpenStreetMap)",
+    "venueType": "Organic/natural grocery",
+    "zip": "20003",
+    "website": "https://yesorganicmarket.com",
+    "sourceUrl": "",
+    "sourceLabel": "OpenStreetMap node/13104024966 (Overpass API)",
+    "organicStatus": "Organic grocery",
+    "organicDetails": "Organic/natural grocery",
+    "extraCategories": [
+      "organic_grocery"
+    ],
+    "verificationNote": "Verified organic grocery listing. Store type: Organic/natural grocery. Chain or network: Independent / other (OpenStreetMap). Address: 410 8th Street Southeast, Washington, DC, 20003. Source: OpenStreetMap node/13104024966 (Overpass API).",
+    "lat": 38.883377,
+    "lon": -76.994751
+  }
+]

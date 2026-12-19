@@ -43,6 +43,7 @@ export type Place = {
   seedOilFreeLevel?: string;
   refinedSugarFree?: string;
   sourceUrl?: string;
+  sourceLabel?: string;
   phone?: string;
   productsDetail?: string;
   fulfillment?: string;

@@ -116,6 +116,7 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   if (place.source === "community") badges.push({ key: "community", label: "Verified Contributor", className: "badge-community" });
   if (place.source === "us-verified") badges.push({ key: "us", label: "US Verified", className: "badge-community" });
   if (place.source === "us-farm") badges.push({ key: "farm", label: "Verified Farm", className: "badge-community" });
+  if (place.source === "us-grocer") badges.push({ key: "grocer", label: "Verified Grocery", className: "badge-community" });
   if (place.categories.includes("raw_dairy") && place.categories.includes("grass_fed_meat") && place.categories.includes("corn_soy_free")) {
     badges.push({ key: "triple", label: "Raw Dairy + Meat + Corn & Soy Free", className: "badge-featured" });
   }

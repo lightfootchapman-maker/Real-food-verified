@@ -351,9 +351,18 @@ a { color: var(--cinnamon-deep); }
   width: min(460px, calc(100vw - 24px));
   max-height: min(84dvh, 820px);
   overflow: auto;
+  overflow-x: hidden;
   padding: 16px;
   box-shadow: var(--shadow);
   z-index: 1200;
+}
+
+.detail-drawer p,
+.detail-drawer a,
+.detail-drawer li,
+.how-we-know p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .how-we-know, .comments, .verify-box {

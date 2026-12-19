@@ -55,7 +55,7 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
   const howWeKnow = (
     place.verificationNote ||
     "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go."
-  ).replace(/\s*Source:\s*https?:\/\/\S+/gi, "");
+  );
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
@@ -108,6 +108,35 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
             <strong>Notes:</strong> {place.notes}
           </p>
         )}
+        {place.categories.includes("organic_grocery") && place.brand && !howWeKnow.includes(place.brand) && (
+          <p>
+            <strong>Chain or network:</strong> {place.brand}
+          </p>
+        )}
+        {place.categories.includes("organic_grocery") && place.venueType && !howWeKnow.includes(place.venueType) && (
+          <p>
+            <strong>Store type:</strong> {place.venueType}
+          </p>
+        )}
+        {place.categories.includes("organic_grocery") && place.address && !howWeKnow.includes(place.address) && (
+          <p>
+            <strong>Address:</strong> {place.address}
+          </p>
+        )}
+        {place.categories.includes("organic_grocery") &&
+          place.sourceLabel &&
+          !howWeKnow.includes(place.sourceLabel) && (
+            <p>
+              <strong>Verification source:</strong>{" "}
+              {place.sourceUrl ? (
+                <a href={place.sourceUrl} target="_blank" rel="noreferrer">
+                  {place.sourceLabel}
+                </a>
+              ) : (
+                place.sourceLabel
+              )}
+            </p>
+          )}
       </section>
 
       {place.productsDetail && (
@@ -126,9 +155,31 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         </p>
       )}
 
-      {place.organicDetails && (
+      {place.brand && place.categories.includes("organic_grocery") && (
+        <p>
+          <strong>Chain or network:</strong> {place.brand}
+        </p>
+      )}
+      {place.venueType && place.categories.includes("organic_grocery") && (
+        <p>
+          <strong>Store type:</strong> {place.venueType}
+        </p>
+      )}
+      {place.organicDetails && place.organicDetails !== place.venueType && (
         <p>
           <strong>Organic details:</strong> {place.organicDetails}
+        </p>
+      )}
+      {place.sourceLabel && (
+        <p>
+          <strong>Verification source:</strong>{" "}
+          {place.sourceUrl ? (
+            <a href={place.sourceUrl} target="_blank" rel="noreferrer">
+              {place.sourceLabel}
+            </a>
+          ) : (
+            place.sourceLabel
+          )}
         </p>
       )}
 
@@ -140,7 +191,9 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
                 item !== place.productsDetail &&
                 item !== place.fulfillment &&
                 item !== "Raw dairy, grass-fed meat, and corn- and soy-free foods" &&
-                item !== "Multi-category farm",
+                item !== "Multi-category farm" &&
+                item !== place.venueType &&
+                item !== place.brand,
             )
             .map((item) => (
               <li key={item}>{item}</li>

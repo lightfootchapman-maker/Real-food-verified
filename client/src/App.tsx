@@ -60,7 +60,7 @@ function liveMatches(place: Place, category: CategoryId, query: string, includeM
   if (category !== "all" && !place.categories.includes(category)) return false;
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return [place.name, place.city, place.region, place.country, place.address, place.notes, ...(place.highlights || [])]
+  return [place.name, place.brand, place.venueType, place.city, place.region, place.country, place.address, place.notes, place.sourceLabel, ...(place.highlights || [])]
     .join(" ")
     .toLowerCase()
     .includes(q);

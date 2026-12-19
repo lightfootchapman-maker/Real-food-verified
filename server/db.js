@@ -11,6 +11,8 @@ const usVerifiedPath = path.join(root, "server/data/us-verified.json");
 const enrichmentPath = path.join(root, "server/data/curated-us-enrichment.json");
 const farmsPath = path.join(root, "server/data/us-farms.json");
 const farmEnrichmentPath = path.join(root, "server/data/curated-farm-enrichment.json");
+const grocersPath = path.join(root, "server/data/us-grocers.json");
+const grocerEnrichmentPath = path.join(root, "server/data/curated-grocer-enrichment.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 
@@ -78,6 +80,7 @@ ensureColumn("places", "source_url", "TEXT");
 ensureColumn("places", "phone", "TEXT");
 ensureColumn("places", "products_detail", "TEXT");
 ensureColumn("places", "fulfillment", "TEXT");
+ensureColumn("places", "source_label", "TEXT");
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -118,6 +121,7 @@ function rowToPlace(row) {
     phone: row.phone || "",
     productsDetail: row.products_detail || "",
     fulfillment: row.fulfillment || "",
+    sourceLabel: row.source_label || "",
   };
 }
 
@@ -132,8 +136,8 @@ const insertPlace = db.prepare(`
     highlights, website, notes, market_days, featured, source, created_at,
     verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
     organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url,
-    phone, products_detail, fulfillment
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    phone, products_detail, fulfillment, source_label
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 function writePlace(place, source, createdAt) {
@@ -168,6 +172,7 @@ function writePlace(place, source, createdAt) {
     place.phone || "",
     place.productsDetail || "",
     place.fulfillment || "",
+    place.sourceLabel || "",
   );
 }
 
@@ -328,6 +333,66 @@ function applyFarmEnrichment() {
   return enrichments.length;
 }
 
+export function seedUsGrocers() {
+  if (!fs.existsSync(grocersPath)) {
+    console.warn("US grocery dataset missing at", grocersPath);
+    return 0;
+  }
+  const places = JSON.parse(fs.readFileSync(grocersPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM places WHERE source = 'us-grocer'").run();
+    for (const place of places) writePlace(place, "us-grocer", now);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  applyGrocerEnrichment();
+  refreshPlaceCache();
+  return places.length;
+}
+
+function applyGrocerEnrichment() {
+  if (!fs.existsSync(grocerEnrichmentPath)) return 0;
+  const enrichments = JSON.parse(fs.readFileSync(grocerEnrichmentPath, "utf8"));
+  const now = new Date().toISOString();
+  db.exec("BEGIN");
+  try {
+    for (const extra of enrichments) {
+      const current = getPlace(extra.id);
+      if (!current) continue;
+      const categories = [...new Set([...(current.categories || []), ...(extra.extraCategories || [])])];
+      writePlace(
+        {
+          ...current,
+          categories,
+          lat: extra.lat ?? current.lat,
+          lon: extra.lon ?? current.lon,
+          address: extra.address || current.address,
+          brand: extra.brand || current.brand,
+          venueType: extra.venueType || current.venueType,
+          zip: extra.zip || current.zip,
+          website: extra.website || current.website,
+          sourceUrl: extra.sourceUrl || current.sourceUrl,
+          sourceLabel: extra.sourceLabel || current.sourceLabel,
+          organicStatus: extra.organicStatus || current.organicStatus,
+          organicDetails: extra.organicDetails || current.organicDetails,
+          verificationNote: extra.verificationNote || current.verificationNote,
+        },
+        current.source,
+        current.createdAt || now,
+      );
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return enrichments.length;
+}
+
 export function listPlaces() {
   if (!placeCache) refreshPlaceCache();
   return placeCache;
@@ -361,6 +426,7 @@ function placeMatchesQuery(place, q) {
     place.phone,
     place.productsDetail,
     place.fulfillment,
+    place.sourceLabel,
     ...(place.highlights || []),
   ]
     .join(" ")
