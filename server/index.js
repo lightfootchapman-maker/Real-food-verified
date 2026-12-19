@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   addComment,
+  addCorrection,
   addPlace,
   getPlace,
   getUserPreferences,
@@ -373,6 +374,26 @@ app.post("/api/places/:id/comments", requireUser, (req, res) => {
     avatarUrl: req.user.avatarUrl,
   });
   res.status(201).json({ comment, comments: listComments(placeId) });
+});
+
+app.post("/api/places/:id/corrections", requireUser, (req, res) => {
+  const placeId = req.params.id;
+  const place = getPlace(placeId);
+  if (!place && !placeId.startsWith("osm-")) {
+    return res.status(404).json({ error: "Spot not found." });
+  }
+  const role = req.body?.role === "owner" ? "owner" : "visitor";
+  const note = String(req.body?.note || "").trim();
+  if (note.length < 8) return res.status(400).json({ error: "Describe the correction or update in a short note." });
+  if (note.length > 800) return res.status(400).json({ error: "That correction is too long." });
+  const correction = addCorrection({
+    placeId,
+    userId: req.user.id,
+    author: req.user.name,
+    role,
+    note,
+  });
+  res.status(201).json({ correction });
 });
 
 app.get("/api/geocode", async (req, res) => {

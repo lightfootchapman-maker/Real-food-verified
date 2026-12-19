@@ -119,6 +119,9 @@ export function ProfileScreen({
             ? `Plus preview is active${memberPlan ? ` · ${memberPlan}` : ""}. You can add a restaurant or spot.`
             : "Browsing, maps, scanning, and saving stay open. Adding a restaurant or spot requires Real Food Verified Plus."}
         </p>
+        <p className="renewal-terms">
+          Renews monthly at $3.99 / annually at $25 — cancel anytime in one click in Profile, no hidden fees.
+        </p>
         <div className="plan-grid profile-plans">
           {plans.map((item) => (
             <div key={item.id} className={`plan-card ${item.id === "annual" ? "is-active" : ""}`}>
@@ -136,7 +139,7 @@ export function ProfileScreen({
             </button>
           ) : isMember ? (
             <button type="button" className="btn btn-ghost" onClick={onEndMembership}>
-              End Plus preview
+              Cancel Subscription
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={onSubscribe}>

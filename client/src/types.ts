@@ -48,6 +48,7 @@ export type Place = {
   refinedSugarFree?: string;
   sourceUrl?: string;
   sourceLabel?: string;
+  lastVerified?: string;
   phone?: string;
   productsDetail?: string;
   fulfillment?: string;
@@ -70,6 +71,7 @@ export type MapPlace = Pick<
   | "venueType"
   | "refinedSugarFree"
   | "distanceKm"
+  | "verificationTags"
 >;
 
 export type PlaceCounts = Record<CategoryId, number>;

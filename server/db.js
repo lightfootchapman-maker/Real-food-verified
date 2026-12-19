@@ -82,6 +82,10 @@ ensureColumn("places", "phone", "TEXT");
 ensureColumn("places", "products_detail", "TEXT");
 ensureColumn("places", "fulfillment", "TEXT");
 ensureColumn("places", "source_label", "TEXT");
+ensureColumn("places", "last_verified", "TEXT");
+db.prepare(
+  "UPDATE places SET last_verified = created_at WHERE source = 'community' AND (last_verified IS NULL OR last_verified = '')",
+).run();
 ensureColumn("places", "submitted_by", "TEXT");
 ensureColumn("comments", "user_id", "TEXT");
 ensureColumn("comments", "avatar_url", "TEXT");
@@ -113,6 +117,15 @@ db.exec(`
     user_id TEXT PRIMARY KEY,
     prefs TEXT NOT NULL,
     updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS corrections (
+    id TEXT PRIMARY KEY,
+    place_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    author TEXT NOT NULL,
+    role TEXT NOT NULL,
+    note TEXT NOT NULL,
+    created_at TEXT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS user_subscriptions (
     user_id TEXT PRIMARY KEY,
@@ -164,6 +177,7 @@ function rowToPlace(row) {
     productsDetail: row.products_detail || "",
     fulfillment: row.fulfillment || "",
     sourceLabel: row.source_label || "",
+    lastVerified: row.last_verified || "",
   });
 }
 
@@ -178,11 +192,20 @@ const insertPlace = db.prepare(`
     highlights, website, notes, market_days, featured, source, created_at,
     verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
     organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url,
-    phone, products_detail, fulfillment, source_label
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    phone, products_detail, fulfillment, source_label, last_verified
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
+function datesBySource(source) {
+  return new Map(
+    db.prepare("SELECT id, created_at, last_verified FROM places WHERE source = ?").all(source).map((row) => [row.id, row]),
+  );
+}
+
 function writePlace(place, source, createdAt) {
+  const existing = db.prepare("SELECT created_at, last_verified FROM places WHERE id = ?").get(place.id);
+  const recordedAt = existing?.created_at || createdAt;
+  const lastVerified = place.lastVerified || existing?.last_verified || "";
   insertPlace.run(
     place.id,
     place.name,
@@ -199,7 +222,7 @@ function writePlace(place, source, createdAt) {
     place.marketDays || "",
     place.featured ? 1 : 0,
     source,
-    createdAt,
+    recordedAt,
     JSON.stringify(place.verificationTags || []),
     place.verificationNote || "",
     place.brand || "",
@@ -215,6 +238,7 @@ function writePlace(place, source, createdAt) {
     place.productsDetail || "",
     place.fulfillment || "",
     place.sourceLabel || "",
+    lastVerified,
   );
 }
 
@@ -299,8 +323,12 @@ export function seedUsVerified() {
   const now = new Date().toISOString();
   db.exec("BEGIN");
   try {
+    const previous = datesBySource("us-verified");
     db.prepare("DELETE FROM places WHERE source = 'us-verified'").run();
-    for (const place of places) writePlace(place, "us-verified", now);
+    for (const place of places) {
+      const prior = previous.get(place.id);
+      writePlace({ ...place, lastVerified: prior?.last_verified || "" }, "us-verified", prior?.created_at || now);
+    }
     db.exec("COMMIT");
   } catch (err) {
     db.exec("ROLLBACK");
@@ -319,8 +347,12 @@ export function seedUsFarms() {
   const now = new Date().toISOString();
   db.exec("BEGIN");
   try {
+    const previous = datesBySource("us-farm");
     db.prepare("DELETE FROM places WHERE source = 'us-farm'").run();
-    for (const place of places) writePlace(place, "us-farm", now);
+    for (const place of places) {
+      const prior = previous.get(place.id);
+      writePlace({ ...place, lastVerified: prior?.last_verified || "" }, "us-farm", prior?.created_at || now);
+    }
     db.exec("COMMIT");
   } catch (err) {
     db.exec("ROLLBACK");
@@ -384,8 +416,12 @@ export function seedUsGrocers() {
   const now = new Date().toISOString();
   db.exec("BEGIN");
   try {
+    const previous = datesBySource("us-grocer");
     db.prepare("DELETE FROM places WHERE source = 'us-grocer'").run();
-    for (const place of places) writePlace(place, "us-grocer", now);
+    for (const place of places) {
+      const prior = previous.get(place.id);
+      writePlace({ ...place, lastVerified: prior?.last_verified || "" }, "us-grocer", prior?.created_at || now);
+    }
     db.exec("COMMIT");
   } catch (err) {
     db.exec("ROLLBACK");
@@ -598,6 +634,7 @@ export function compactPlace(place) {
     venueType: place.venueType || "",
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
+    verificationTags: place.verificationTags || [],
   };
 }
 
@@ -729,6 +766,7 @@ export function addPlace(input) {
       featured: false,
       verificationTags: input.verificationTags || [],
       verificationNote: input.verificationNote || "",
+      lastVerified: createdAt,
     },
     "community",
     createdAt,
@@ -762,6 +800,15 @@ export function addComment({ placeId, author, body, userId, avatarUrl }) {
     "INSERT INTO comments (id, place_id, author, body, created_at, user_id, avatar_url) VALUES (?, ?, ?, ?, ?, ?, ?)",
   ).run(id, placeId, author, body, createdAt, userId || "", avatarUrl || "");
   return listComments(placeId).find((comment) => comment.id === id);
+}
+
+export function addCorrection({ placeId, userId, author, role, note }) {
+  const id = `correction-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const createdAt = new Date().toISOString();
+  db.prepare(
+    "INSERT INTO corrections (id, place_id, user_id, author, role, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run(id, placeId, userId, author, role, note, createdAt);
+  return { id, placeId, userId, author, role, note, createdAt };
 }
 
 export function seedComments() {

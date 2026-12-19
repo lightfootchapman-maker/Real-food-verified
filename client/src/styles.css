@@ -426,6 +426,12 @@ a { color: var(--cinnamon-deep); }
 
 .highlight-list { padding-left: 18px; }
 .fine-print { font-size: 0.85rem; }
+.renewal-terms {
+  margin: 0;
+  font-weight: 700;
+  color: var(--espresso);
+}
+.correction-form { margin-top: 4px; }
 
 .modal-backdrop {
   position: fixed;

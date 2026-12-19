@@ -75,6 +75,9 @@ export function SubscriptionModal({ onClose, onSubscribed }: Props) {
             </button>
           ))}
         </div>
+        <p className="renewal-terms">
+          Renews monthly at $3.99 / annually at $25 — cancel anytime in one click in Profile, no hidden fees.
+        </p>
         <p className="fine-print">{note}</p>
         {error && <p className="form-error">{error}</p>}
         <button type="button" className="btn btn-primary" onClick={subscribe} disabled={busy}>

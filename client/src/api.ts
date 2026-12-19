@@ -191,6 +191,17 @@ export async function postComment(placeId: string, body: string) {
   return data.comments;
 }
 
+export async function submitCorrection(placeId: string, input: { role: "visitor" | "owner"; note: string }) {
+  return parse<{ correction: { id: string } }>(
+    await fetch(`/api/places/${encodeURIComponent(placeId)}/corrections`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
 export type AuthConfig = {
   googleReady: boolean;
   demoFallback: boolean;

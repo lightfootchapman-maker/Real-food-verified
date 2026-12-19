@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { fetchHome, formatDistance, type HomeSections } from "../api";
 import { placeIconKind, type IconKind } from "../categories";
 import { PlaceIcon } from "../icons";
+import { evidenceLevel } from "../evidence";
 import type { FoodPreferences } from "../preferences";
 import type { CategoryId, Place } from "../types";
 import { LogoSlot } from "./LogoSlot";
@@ -29,12 +30,6 @@ type Props = {
   onOpenPlace: (place: Place) => void;
 };
 
-function evidenceLabel(source: string) {
-  if (source === "osm") return "Unverified";
-  if (source === "community") return "Community Reported";
-  return "RFV Verified";
-}
-
 function Rail({
   title,
   places,
@@ -56,7 +51,7 @@ function Rail({
             <span>{[place.city, place.region].filter(Boolean).join(", ") || place.country}</span>
             <small>
               {place.distanceKm != null ? `${formatDistance(place.distanceKm)} · ` : ""}
-              {evidenceLabel(place.source)}
+              {evidenceLevel(place)}
             </small>
           </button>
         ))}

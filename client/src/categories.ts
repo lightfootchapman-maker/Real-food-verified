@@ -1,3 +1,4 @@
+import { evidenceLevel } from "./evidence";
 import type { CategoryId, Place, PlaceCategory } from "./types";
 
 export const CATEGORIES: {
@@ -126,7 +127,7 @@ export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "se
   return categoryColor(place.categories[0] || "seed_oil_free");
 }
 
-export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights">) {
+export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags">) {
   const badges: { key: string; label: string; className: string }[] = [];
   if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") {
     badges.push({ key: "certified-sof", label: "Certified 100% Seed Oil Free", className: "badge-seed_oil_free" });
@@ -170,10 +171,7 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   }
   if (place.featured) badges.push({ key: "featured", label: "Featured", className: "badge-featured" });
   if (place.source === "osm") badges.push({ key: "live", label: "Live nearby", className: "badge-live" });
-  if (place.source === "community") badges.push({ key: "community", label: "Verified Contributor", className: "badge-community" });
-  if (place.source === "us-verified") badges.push({ key: "us", label: "US Verified", className: "badge-community" });
-  if (place.source === "us-farm") badges.push({ key: "farm", label: "Verified Farm", className: "badge-community" });
-  if (place.source === "us-grocer") badges.push({ key: "grocer", label: "Verified Grocery", className: "badge-community" });
+  badges.push({ key: "evidence", label: evidenceLevel(place), className: "badge-verify" });
   if (place.categories.includes("raw_dairy") && place.categories.includes("grass_fed_meat") && place.categories.includes("corn_soy_free")) {
     badges.push({ key: "triple", label: "Raw Dairy + Meat + Corn & Soy Free", className: "badge-featured" });
   }

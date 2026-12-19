@@ -37,6 +37,8 @@ The official Real Food Verified mark lives at `client/public/real-food-verified-
 
 Cooking fats and raw dairy availability change. Treat listings as a starting point and confirm before you visit.
 
+Each spot shows whether the information is Business Confirmed, Community Reported, or Public Directory / Unverified, plus the source and last-verified date. Visitors and business owners can use Submit a Correction / Update Info.
+
 ## Accounts
 
 Browsing, search, scanning, and the map stay open without an account. Saving collections to an account, syncing food preferences, commenting, and managing Real Food Verified Plus use **Continue with Google**.
@@ -47,7 +49,7 @@ If those keys are missing, Continue with Google uses a clearly labeled preview G
 
 ## Membership
 
-Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires Real Food Verified Plus at $3.99/month or $25/year. The annual plan saves about 48% compared with paying monthly, about $2.08/mo.
+Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires Real Food Verified Plus at $3.99/month or $25/year. The annual plan saves about 48% compared with paying monthly, about $2.08/mo. Plus renews monthly at $3.99 or annually at $25, and it can be canceled anytime in one click in Profile, with no hidden fees.
 
 Preview mode uses demo membership so the paywall and unlocked submission flow can be tested without payment keys. Membership is stored on the signed-in account. The API rejects unauthenticated `POST /api/places` requests. Stripe checkout is scaffolded at `POST /api/billing/checkout` and stays inactive until `STRIPE_SECRET_KEY` is set.
 

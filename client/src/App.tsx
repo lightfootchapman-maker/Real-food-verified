@@ -18,6 +18,7 @@ import {
   type AuthConfig,
 } from "./api";
 import { CATEGORIES, placeIconKind } from "./categories";
+import { evidenceLevel } from "./evidence";
 import { PlaceIcon } from "./icons";
 import { AddSpotModal } from "./components/AddSpotModal";
 import { BottomNav } from "./components/BottomNav";
@@ -538,7 +539,7 @@ export default function App() {
     setMemberToken(null);
     setMemberPlan(null);
     setAdding(false);
-    setStatus("Plus preview ended. Adding a spot now opens the membership screen.");
+    setStatus("Subscription canceled. Adding a spot now opens the membership screen.");
   }
 
   function showOnMap(place: Place) {
@@ -697,7 +698,7 @@ export default function App() {
                       <strong>{preview.name}</strong>
                       <span>
                         {preview.distanceKm != null ? `${(preview.distanceKm * 0.621371).toFixed(1)} mi · ` : ""}
-                        {preview.source === "osm" ? "Unverified" : preview.source === "community" ? "Community Reported" : "RFV Verified"}
+                        {evidenceLevel(preview)}
                       </span>
                       <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || preview.categories[0]}</small>
                     </button>

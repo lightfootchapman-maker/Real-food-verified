@@ -136,7 +136,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
         </label>
         <fieldset className="verify-box">
           <legend>How do you know?</legend>
-          <p className="fine-print">Required. Tell other scouts what you actually checked.</p>
+          <p className="fine-print">Required. Tell other Real Food Verified members what you actually checked.</p>
           <div className="tag-grid">
             {VERIFY_OPTIONS.map((option) => (
               <button

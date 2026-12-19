@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
-import { fetchComments, formatDistance, mapsLinks, postComment } from "../api";
+import { fetchComments, formatDistance, mapsLinks, postComment, submitCorrection } from "../api";
+import { evidenceLevel, evidenceSource, formatEvidenceDate } from "../evidence";
 import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 
 type Props = {
@@ -17,15 +18,6 @@ type Props = {
 
 function tagLabel(id: string) {
   return VERIFY_OPTIONS.find((option) => option.id === id)?.label ?? id;
-}
-
-function evidenceLevel(place: Place) {
-  if (place.source === "osm") return "Unverified";
-  if (place.source === "community") return "Community Reported";
-  if (place.source === "curated" || place.source === "us-verified" || place.source === "us-farm" || place.source === "us-grocer") {
-    return "RFV Verified";
-  }
-  return "Pending Review";
 }
 
 function isRestaurant(place: Place) {
@@ -57,8 +49,10 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [reporting, setReporting] = useState(false);
-  const [reportNote, setReportNote] = useState("");
+  const [correcting, setCorrecting] = useState(false);
+  const [correctionRole, setCorrectionRole] = useState<"visitor" | "owner">("visitor");
+  const [correctionNote, setCorrectionNote] = useState("");
+  const [correctionStatus, setCorrectionStatus] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +87,7 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
     }
   }
 
-  async function onReport(e: FormEvent) {
+  async function onCorrection(e: FormEvent) {
     e.preventDefault();
     if (!signedIn) {
       onSignIn();
@@ -101,12 +95,12 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
     }
     setError("");
     try {
-      const next = await postComment(place.id, `Report: ${reportNote}`);
-      setComments(next);
-      setReportNote("");
-      setReporting(false);
+      await submitCorrection(place.id, { role: correctionRole, note: correctionNote });
+      setCorrectionNote("");
+      setCorrecting(false);
+      setCorrectionStatus("Thanks. Your correction was sent for review.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send that report.");
+      setError(err instanceof Error ? err.message : "Could not send that correction.");
     }
   }
 
@@ -117,6 +111,9 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
   const leadIcon = placeIconKind(place);
   const extraIcons = farmProductIcons(place).filter((kind) => kind !== leadIcon);
   const evidence = evidenceLevel(place);
+  const source = evidenceSource(place);
+  const lastVerified = formatEvidenceDate(place.lastVerified);
+  const recorded = formatEvidenceDate(place.createdAt);
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
@@ -133,7 +130,6 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
         </button>
       </div>
       <div className="badge-row">
-        <span className="badge badge-verify">{evidence}</span>
         {placeBadges(place).map((badge) => (
           <span key={badge.key} className={`badge ${badge.className}`}>
             {badge.label}
@@ -210,6 +206,24 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
         <p>
           <strong>Evidence level:</strong> {evidence}
         </p>
+        <p>
+          <strong>Source:</strong>{" "}
+          {place.sourceUrl ? (
+            <a href={place.sourceUrl} target="_blank" rel="noreferrer">
+              {source}
+            </a>
+          ) : (
+            source
+          )}
+        </p>
+        <p>
+          <strong>Last verified:</strong> {lastVerified || "Not recorded"}
+        </p>
+        {recorded && !lastVerified && (
+          <p>
+            <strong>Listing recorded:</strong> {recorded}
+          </p>
+        )}
         {place.verificationTags && place.verificationTags.length > 0 && (
           <div className="badge-row">
             {place.verificationTags.map((tag) => (
@@ -220,18 +234,6 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
           </div>
         )}
         <p>{howWeKnow}</p>
-        {(place.sourceLabel || place.sourceUrl) && (
-          <p>
-            <strong>Verification source:</strong>{" "}
-            {place.sourceUrl ? (
-              <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-                {place.sourceLabel || place.sourceUrl}
-              </a>
-            ) : (
-              place.sourceLabel
-            )}
-          </p>
-        )}
         {place.cookingOils && !howWeKnow.includes(place.cookingOils) && !isRestaurant(place) && (
           <p>
             <strong>Cooking oils:</strong> {place.cookingOils}
@@ -294,28 +296,50 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
         </button>
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-secondary"
           onClick={() => {
             if (!signedIn) onSignIn();
-            else setReporting((open) => !open);
+            else setCorrecting((open) => !open);
           }}
         >
-          Report
+          Submit a Correction / Update Info
         </button>
       </div>
 
-      {reporting && signedIn && (
-        <form className="comment-form" onSubmit={onReport}>
+      {correctionStatus && <p className="fine-print">{correctionStatus}</p>}
+
+      {correcting && signedIn && (
+        <form className="comment-form correction-form" onSubmit={onCorrection}>
+          <p className="fine-print">Visitors and restaurant or farm owners can flag inaccurate info.</p>
+          <label className="check">
+            <input
+              type="radio"
+              name="correction-role"
+              checked={correctionRole === "visitor"}
+              onChange={() => setCorrectionRole("visitor")}
+            />
+            I am a visitor or member
+          </label>
+          <label className="check">
+            <input
+              type="radio"
+              name="correction-role"
+              checked={correctionRole === "owner"}
+              onChange={() => setCorrectionRole("owner")}
+            />
+            I am the restaurant or business owner
+          </label>
           <textarea
-            value={reportNote}
-            onChange={(e) => setReportNote(e.target.value)}
+            value={correctionNote}
+            onChange={(e) => setCorrectionNote(e.target.value)}
             rows={3}
             required
             minLength={8}
-            placeholder="What changed, or what looks inaccurate?"
+            placeholder="What is inaccurate, or what should be updated?"
           />
+          {error && <p className="form-error">{error}</p>}
           <button type="submit" className="btn btn-secondary">
-            Send report
+            Send correction
           </button>
         </form>
       )}
@@ -346,14 +370,14 @@ export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onC
               required
               placeholder="What to order, a recent oil check, or a market tip"
             />
-            {error && <p className="form-error">{error}</p>}
+            {error && !correcting && <p className="form-error">{error}</p>}
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? "Posting…" : "Post comment"}
             </button>
           </form>
         ) : (
           <div className="account-banner">
-            <p>Sign in with Google to comment or report an update. Your name comes from your account.</p>
+            <p>Sign in with Google to comment or submit a correction. Your name comes from your account.</p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
               Continue with Google
             </button>
