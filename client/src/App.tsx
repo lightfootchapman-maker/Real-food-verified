@@ -9,17 +9,25 @@ import {
   haversineKm,
   searchPlaces,
 } from "./api";
-import { CATEGORIES } from "./categories";
+import { CATEGORIES, placeIconKind } from "./categories";
+import { PlaceIcon } from "./icons";
 import { AddSpotModal } from "./components/AddSpotModal";
+import { BottomNav } from "./components/BottomNav";
 import { CategorySwitcher } from "./components/CategorySwitcher";
+import { DiscoverScreen } from "./components/DiscoverScreen";
 import { LogoSlot } from "./components/LogoSlot";
 import { MapView } from "./components/MapView";
+import { Onboarding } from "./components/Onboarding";
 import { PlaceCard } from "./components/PlaceCard";
 import { PlaceDetail } from "./components/PlaceDetail";
+import { ProfileScreen } from "./components/ProfileScreen";
+import { SavedScreen } from "./components/SavedScreen";
+import { ScanScreen } from "./components/ScanScreen";
 import { SubscriptionModal } from "./components/SubscriptionModal";
-import type { CategoryId, MapBounds, MapPlace, Place, PlaceCounts, SortMode, ViewMode } from "./types";
+import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
+import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
+import type { AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
 
-const SAVE_KEY = "real-food-verified-saved";
 const TOKEN_KEY = "real-food-verified-token";
 const EMPTY_COUNTS: PlaceCounts = {
   all: 0,
@@ -27,6 +35,7 @@ const EMPTY_COUNTS: PlaceCounts = {
   seed_oil_free: 0,
   maybe: 0,
   raw_dairy: 0,
+  farm: 0,
   organic_grocery: 0,
   farmers_market: 0,
   bakery: 0,
@@ -39,13 +48,15 @@ const EMPTY_COUNTS: PlaceCounts = {
   multi_category: 0,
 };
 
-function loadSaved() {
-  try {
-    return new Set<string>(JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"));
-  } catch {
-    return new Set<string>();
-  }
-}
+const RADIUS_OPTIONS: { id: RadiusMiles; label: string }[] = [
+  { id: 5, label: "5 miles" },
+  { id: 10, label: "10 miles" },
+  { id: 25, label: "25 miles" },
+  { id: 50, label: "50 miles" },
+  { id: 100, label: "100 miles" },
+  { id: 250, label: "250 miles" },
+  { id: "nationwide", label: "Nationwide" },
+];
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 860px)").matches);
@@ -60,7 +71,15 @@ function useIsMobile() {
 
 function liveMatches(place: Place, category: CategoryId, query: string, includeMaybe: boolean) {
   if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-  if (category !== "all" && !place.categories.includes(category)) return false;
+  if (category === "farm") {
+    const farmLike =
+      place.source === "us-farm" ||
+      place.venueType === "Farm" ||
+      place.categories.includes("raw_dairy") ||
+      place.categories.includes("grass_fed_meat") ||
+      place.categories.includes("corn_soy_free");
+    if (!farmLike) return false;
+  } else if (category !== "all" && !place.categories.includes(category)) return false;
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return [place.name, place.brand, place.venueType, place.city, place.region, place.country, place.address, place.notes, place.sourceLabel, ...(place.highlights || [])]
@@ -71,6 +90,7 @@ function liveMatches(place: Place, category: CategoryId, query: string, includeM
 
 export default function App() {
   const mobile = useIsMobile();
+  const [tab, setTab] = useState<AppTab>("discover");
   const [feedPlaces, setFeedPlaces] = useState<Place[]>([]);
   const [mapPlaces, setMapPlaces] = useState<MapPlace[]>([]);
   const [mapClusters, setMapClusters] = useState<{ id: string; lat: number; lon: number; count: number }[]>([]);
@@ -86,25 +106,29 @@ export default function App() {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [placeSearch, setPlaceSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("featured");
-  const [view, setView] = useState<ViewMode>("split");
+  const [view, setView] = useState<ViewMode>("map");
+  const [radius, setRadius] = useState<RadiusMiles>("nationwide");
   const [selected, setSelected] = useState<Place | null>(null);
-  const [saved, setSaved] = useState<Set<string>>(loadSaved);
+  const [preview, setPreview] = useState<Place | null>(null);
+  const [savedState, setSavedState] = useState<SavedState>(loadSavedState);
+  const [prefs, setPrefs] = useState<FoodPreferences>(loadPreferences);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [origin, setOrigin] = useState<{ lat: number; lon: number; label: string } | null>(null);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
-  const [status, setStatus] = useState("Loading the world map…");
+  const [status, setStatus] = useState("Loading Real Food Verified…");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [paywall, setPaywall] = useState(false);
   const [memberToken, setMemberToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [memberPlan, setMemberPlan] = useState<string | null>(null);
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom?: number; token: number } | null>(null);
-  const [carouselOpen, setCarouselOpen] = useState(false);
   const feedRef = useRef<HTMLElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingMore = useRef(false);
   const isMember = Boolean(memberToken && memberPlan);
   const originPoint = origin || userLocation;
+  const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
+  const radiusMiles = radius === "nationwide" ? null : radius;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 220);
@@ -129,12 +153,15 @@ export default function App() {
   }, [memberToken]);
 
   useEffect(() => {
-    localStorage.setItem(SAVE_KEY, JSON.stringify([...saved]));
-  }, [saved]);
+    persistSavedState(savedState);
+  }, [savedState]);
+
+  useEffect(() => {
+    savePreferences(prefs);
+  }, [prefs]);
 
   useEffect(() => {
     if (mobile && view === "split") setView("map");
-    if (!mobile && view !== "split" && view !== "map" && view !== "feed") setView("split");
   }, [mobile, view]);
 
   const queryBase = useMemo(
@@ -145,8 +172,9 @@ export default function App() {
       sort,
       lat: originPoint?.lat,
       lon: originPoint?.lon,
+      radiusMiles,
     }),
-    [debouncedQuery, category, includeMaybe, sort, originPoint],
+    [debouncedQuery, category, includeMaybe, sort, originPoint, radiusMiles],
   );
 
   useEffect(() => {
@@ -193,7 +221,7 @@ export default function App() {
   }, [page, queryBase]);
 
   useEffect(() => {
-    if (!bounds) return;
+    if (!bounds || tab !== "map") return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       fetchMapPlaces({ ...queryBase, bounds, zoom: mapZoom })
@@ -208,7 +236,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [bounds, mapZoom, queryBase]);
+  }, [bounds, mapZoom, queryBase, tab]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -224,7 +252,7 @@ export default function App() {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, feedPlaces.length, view]);
+  }, [hasMore, feedPlaces.length, view, tab]);
 
   const visibleLive = useMemo(() => {
     return livePlaces
@@ -232,8 +260,9 @@ export default function App() {
       .map((place) => ({
         ...place,
         distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, place.lat, place.lon) : undefined,
-      }));
-  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint]);
+      }))
+      .filter((place) => radiusMiles == null || place.distanceKm == null || place.distanceKm <= radiusMiles * 1.60934);
+  }, [livePlaces, category, debouncedQuery, includeMaybe, originPoint, radiusMiles]);
 
   const visibleFeed = useMemo(() => {
     const byId = new Map<string, Place>();
@@ -259,16 +288,15 @@ export default function App() {
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
   async function openPlace(place: MapPlace | Place) {
-    if ("address" in place && place.address != null && "highlights" in place) {
-      setSelected(place as Place);
-      return;
-    }
+    const complete = "marketDays" in place || "cookingOils" in place;
     try {
-      const full = await fetchPlace(place.id);
-      setSelected({
+      const full = complete ? (place as Place) : await fetchPlace(place.id);
+      const next = {
         ...full,
-        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm,
-      });
+        distanceKm: originPoint ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon) : place.distanceKm ?? full.distanceKm,
+      };
+      if (tab === "map" && view !== "feed") setPreview(next);
+      else setSelected(next);
     } catch {
       setStatus("Could not open that spot.");
     }
@@ -313,34 +341,63 @@ export default function App() {
     );
   }
 
-  async function onCitySearch(e: FormEvent) {
-    e.preventDefault();
-    const q = placeSearch.trim();
-    if (!q) return;
+  async function searchLocation(q: string) {
     setBusy(true);
     setStatus(`Searching for ${q}…`);
     try {
       const results = await searchPlaces(q);
       if (!results.length) {
-        setStatus(`No map match for “${q}”. Try a city or country name.`);
+        setQuery(q);
+        setTab("map");
+        setStatus(`No map match for “${q}”. Showing name matches instead.`);
         return;
       }
       const hit = results[0];
       const countrySearch = !hit.city || hit.label.toLowerCase() === hit.country.toLowerCase();
       await runDiscover(hit.lat, hit.lon, hit.label, countrySearch ? 4 : 11, !countrySearch);
+      setTab("map");
     } catch {
-      setStatus("City search is unavailable right now.");
+      setQuery(q);
+      setTab("map");
+      setStatus("City search is unavailable right now. Showing name matches.");
     } finally {
       setBusy(false);
     }
   }
 
-  function toggleSave(id: string) {
-    setSaved((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  async function onCitySearch(e: FormEvent) {
+    e.preventDefault();
+    const q = placeSearch.trim();
+    if (!q) return;
+    await searchLocation(q);
+  }
+
+  function toggleSave(place: Place | string) {
+    const id = typeof place === "string" ? place : place.id;
+    const categories = typeof place === "string" ? [] : place.categories;
+    setSavedState((prev) => {
+      const ids = prev.ids.includes(id) ? prev.ids.filter((item) => item !== id) : [...prev.ids, id];
+      const collections = { ...prev.collections };
+      if (!prev.ids.includes(id)) {
+        const name = suggestedCollection(categories);
+        collections[name] = [...new Set([...(collections[name] || []), id])];
+      } else {
+        for (const name of Object.keys(collections)) {
+          collections[name] = collections[name].filter((item) => item !== id);
+        }
+      }
+      return { ids, collections };
+    });
+  }
+
+  function assignCollection(placeId: string, collection: string) {
+    setSavedState((prev) => {
+      const collections = { ...prev.collections };
+      for (const name of Object.keys(collections)) {
+        collections[name] = collections[name].filter((id) => id !== placeId);
+      }
+      if (collection) collections[collection] = [...(collections[collection] || []), placeId];
+      return { ...prev, collections };
     });
   }
 
@@ -360,197 +417,247 @@ export default function App() {
     setMemberToken(null);
     setMemberPlan(null);
     setAdding(false);
-    setStatus("Demo membership ended. Adding a spot now opens the subscription screen.");
+    setStatus("Plus preview ended. Adding a spot now opens the membership screen.");
   }
 
   function showOnMap(place: Place) {
-    setSelected(mobile ? null : place);
-    setView(mobile ? "map" : view === "feed" ? "split" : view);
+    setSelected(null);
+    setPreview(null);
+    setTab("map");
+    setView(mobile ? "map" : "split");
     setFlyTo({ lat: place.lat, lon: place.lon, zoom: 14, token: Date.now() });
   }
 
-  const showMap = view === "map" || view === "split";
-  const showFeed = view === "feed" || view === "split";
-  const mapOnlyMobile = mobile && view === "map";
+  function openCategory(next: CategoryId) {
+    setCategory(next);
+    setTab("map");
+    setView(mobile ? "map" : "split");
+  }
+
+  function changeRadius(next: RadiusMiles) {
+    if (next !== "nationwide" && !originPoint) {
+      setStatus("Choose Near Me or search a city before using a mile radius.");
+      locateMe();
+      return;
+    }
+    setRadius(next);
+  }
+
+  const showMap = tab === "map" && (view === "map" || view === "split");
+  const showFeed = tab === "map" && (view === "feed" || view === "split");
   const resultCount = category === "all" ? counts.all : counts[category];
+  const locationLabel = origin?.label || (userLocation ? "Near you" : "Set location");
 
   return (
-    <div className={`app view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
+    <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
       <header className="topbar">
         <div className="brand">
           <LogoSlot />
           <div>
-            <p className="brand-kicker">Worldwide real food map</p>
+            <p className="brand-kicker">Real Food. Real Transparency.</p>
             <h1>Real Food Verified</h1>
           </div>
         </div>
-        <form className="city-search" onSubmit={onCitySearch}>
-          <label className="sr-only" htmlFor="city-search">
-            Search a city or country
-          </label>
-          <input
-            id="city-search"
-            value={placeSearch}
-            onChange={(e) => setPlaceSearch(e.target.value)}
-            placeholder="Jump to a city or country"
-          />
-          <button type="submit" className="btn btn-secondary" disabled={busy}>
-            Search
-          </button>
-        </form>
+        {!mobile && (
+          <nav className="desktop-nav" aria-label="Primary">
+            {(["discover", "map", "scan", "saved", "profile"] as AppTab[]).map((item) => (
+              <button key={item} type="button" className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>
+                {item[0].toUpperCase() + item.slice(1)}
+              </button>
+            ))}
+          </nav>
+        )}
         <div className="top-actions">
           <button type="button" className="btn btn-primary" onClick={locateMe} disabled={busy}>
             Near Me
           </button>
-          {isMember ? (
-            <button type="button" className="btn btn-ghost" onClick={() => void endMembership()}>
-              Member · {memberPlan}
-            </button>
-          ) : (
-            <button type="button" className="btn btn-ghost" onClick={() => setPaywall(true)}>
-              Subscribe
-            </button>
-          )}
           <button type="button" className="btn btn-secondary" onClick={requestAddSpot}>
             Add a Spot
           </button>
         </div>
       </header>
 
-      <CategorySwitcher value={category} counts={counts} onChange={setCategory} />
+      {tab === "discover" && (
+        <DiscoverScreen
+          locationLabel={locationLabel}
+          origin={originPoint}
+          prefs={prefs}
+          onSearch={(value) => void searchLocation(value)}
+          onLocate={locateMe}
+          onOpenCategory={openCategory}
+          onOpenPlace={(place) => void openPlace(place)}
+        />
+      )}
 
-      <div className="toolbar">
-        <label className="feed-search">
-          <span className="sr-only">Filter places</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names, cities, fats, markets…" />
-        </label>
-        <label className="sort">
-          Sort
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-            <option value="featured">Featured / Curated</option>
-            <option value="nearest" disabled={!origin && !userLocation}>
-              Nearest
-            </option>
-            <option value="az">A–Z</option>
-          </select>
-        </label>
-        <label className="maybe-toggle">
-          <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
-          Show Maybe spots
-        </label>
-        <div className="view-toggle" role="group" aria-label="View mode">
-          {mobile ? (
-            <>
-              <button type="button" className={view === "map" ? "is-active" : ""} onClick={() => setView("map")}>
+      {tab === "map" && (
+        <>
+          <CategorySwitcher value={category} counts={counts} onChange={setCategory} />
+          <div className="toolbar">
+            <form className="city-search" onSubmit={onCitySearch}>
+              <label className="sr-only" htmlFor="city-search">
+                Search a city or country
+              </label>
+              <input
+                id="city-search"
+                value={placeSearch}
+                onChange={(e) => setPlaceSearch(e.target.value)}
+                placeholder="Find real food near you"
+              />
+              <button type="submit" className="btn btn-secondary" disabled={busy}>
+                Search
+              </button>
+            </form>
+            <label className="feed-search">
+              <span className="sr-only">Filter places</span>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names, cities, fats, markets…" />
+            </label>
+            <label className="sort radius-picker">
+              Radius
+              <select value={String(radius)} onChange={(e) => changeRadius(e.target.value === "nationwide" ? "nationwide" : (Number(e.target.value) as RadiusMiles))}>
+                {RADIUS_OPTIONS.map((option) => (
+                  <option key={String(option.id)} value={String(option.id)}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="sort">
+              Sort
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+                <option value="featured">Featured / Curated</option>
+                <option value="nearest" disabled={!origin && !userLocation}>
+                  Nearest
+                </option>
+                <option value="az">A–Z</option>
+              </select>
+            </label>
+            <label className="maybe-toggle">
+              <input type="checkbox" checked={includeMaybe} onChange={(e) => setIncludeMaybe(e.target.checked)} />
+              Show Maybe spots
+            </label>
+            <div className="view-toggle" role="group" aria-label="Map or list">
+              <button type="button" className={view !== "feed" ? "is-active" : ""} onClick={() => setView(mobile ? "map" : "split")}>
                 Map
               </button>
               <button type="button" className={view === "feed" ? "is-active" : ""} onClick={() => setView("feed")}>
-                Scroll Feed
+                List
               </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className={view === "split" ? "is-active" : ""} onClick={() => setView("split")}>
-                Split View
-              </button>
-              <button type="button" className={view === "map" ? "is-active" : ""} onClick={() => setView("map")}>
-                Map Only
-              </button>
-              <button type="button" className={view === "feed" ? "is-active" : ""} onClick={() => setView("feed")}>
-                Scroll Feed
-              </button>
-            </>
-          )}
-        </div>
-        <p className="result-count">
-          {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
-          {origin ? ` · ${origin.label}` : ""}
-          {feedTotal !== resultCount ? ` · ${feedTotal.toLocaleString()} in this list` : ""}
-        </p>
-      </div>
-
-      <p className="status-line" role="status">
-        {busy ? "Working…" : status}
-      </p>
-
-      <main className="stage">
-        {showMap && (
-          <section className="map-pane">
-            <MapView
-              places={visibleMap}
-              clusters={mapClusters}
-              selectedId={selected?.id ?? null}
-              category={category}
-              userLocation={userLocation}
-              flyTo={flyTo}
-              onSelect={(place) => void openPlace(place)}
-              onBoundsChange={(nextBounds, zoom) => {
-                setBounds(nextBounds);
-                setMapZoom(zoom);
-              }}
-            />
-            {mapOnlyMobile && carouselOpen && visibleMap.length > 0 && (
-              <div className="map-carousel">
-                <div className="map-carousel-head">
-                  <strong>
-                    {(visibleMap.length + mapClusters.reduce((sum, cluster) => sum + cluster.count, 0)).toLocaleString()} {activeLabel}
-                  </strong>
-                  <button type="button" className="text-btn" onClick={() => setCarouselOpen(false)}>
-                    Hide
-                  </button>
-                </div>
-                <div className="map-carousel-track">
-                  {visibleMap.slice(0, 16).map((place) => (
-                    <button key={place.id} type="button" className="carousel-card" onClick={() => void openPlace(place)}>
-                      <span>{place.name}</span>
-                      <small>{place.city || place.country}</small>
+            </div>
+            <p className="result-count">
+              {resultCount.toLocaleString()} {activeLabel === "All" ? "spots" : activeLabel.toLowerCase()}
+              {origin ? ` · ${origin.label}` : ""}
+              {radius !== "nationwide" ? ` · within ${radius} miles` : ""}
+              {feedTotal !== resultCount ? ` · ${feedTotal.toLocaleString()} in this list` : ""}
+            </p>
+          </div>
+          <p className="status-line" role="status">
+            {busy ? "Working…" : status}
+          </p>
+          <main className="stage">
+            {showMap && (
+              <section className="map-pane">
+                <MapView
+                  places={visibleMap}
+                  clusters={mapClusters}
+                  selectedId={preview?.id ?? selected?.id ?? null}
+                  category={category}
+                  userLocation={userLocation}
+                  flyTo={flyTo}
+                  onSelect={(place) => void openPlace(place)}
+                  onBoundsChange={(nextBounds, zoom) => {
+                    setBounds(nextBounds);
+                    setMapZoom(zoom);
+                  }}
+                />
+                {preview && (
+                  <article className="map-preview">
+                    <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
+                      <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
+                      <strong>{preview.name}</strong>
+                      <span>
+                        {preview.distanceKm != null ? `${(preview.distanceKm * 0.621371).toFixed(1)} mi · ` : ""}
+                        {preview.source === "osm" ? "Unverified" : preview.source === "community" ? "Community Reported" : "RFV Verified"}
+                      </span>
+                      <small>{preview.seedOilFreeLevel || preview.organicStatus || preview.venueType || preview.categories[0]}</small>
                     </button>
-                  ))}
-                </div>
-              </div>
+                    <button type="button" className="icon-btn" onClick={() => setPreview(null)} aria-label="Close preview">
+                      ×
+                    </button>
+                  </article>
+                )}
+              </section>
             )}
-            {mapOnlyMobile && !carouselOpen && (
-              <button type="button" className="carousel-reopen" onClick={() => setCarouselOpen(true)}>
-                Show nearby cards
-              </button>
+            {showFeed && (
+              <section className="feed-pane" aria-label="Scroll-through places" ref={feedRef}>
+                {visibleFeed.length === 0 ? (
+                  <div className="empty-feed">
+                    <h2>No spots in this view</h2>
+                    <p>Try All, another category, a wider radius, or a city search.</p>
+                  </div>
+                ) : (
+                  <>
+                    {visibleFeed.map((place) => (
+                      <PlaceCard
+                        key={place.id}
+                        place={place}
+                        category={category}
+                        saved={saved.has(place.id)}
+                        onOpen={() => void openPlace(place)}
+                        onShowMap={() => showOnMap(place)}
+                        onToggleSave={() => toggleSave(place)}
+                      />
+                    ))}
+                    {hasMore && <div ref={sentinelRef} className="feed-sentinel">Loading more spots…</div>}
+                  </>
+                )}
+              </section>
             )}
-          </section>
-        )}
+          </main>
+        </>
+      )}
 
-        {showFeed && (
-          <section className="feed-pane" aria-label="Scroll-through places" ref={feedRef}>
-            {visibleFeed.length === 0 ? (
-              <div className="empty-feed">
-                <h2>No spots in this view</h2>
-                <p>Try All, another category, or a wider city search.</p>
-              </div>
-            ) : (
-              <>
-                {visibleFeed.map((place) => (
-                  <PlaceCard
-                    key={place.id}
-                    place={place}
-                    category={category}
-                    saved={saved.has(place.id)}
-                    onOpen={() => void openPlace(place)}
-                    onShowMap={() => showOnMap(place)}
-                    onToggleSave={() => toggleSave(place.id)}
-                  />
-                ))}
-                {hasMore && <div ref={sentinelRef} className="feed-sentinel">Loading more spots…</div>}
-              </>
-            )}
-          </section>
-        )}
-      </main>
+      {tab === "scan" && <ScanScreen />}
+      {tab === "saved" && (
+        <SavedScreen
+          saved={savedState}
+          onOpenPlace={(place) => void openPlace(place)}
+          onToggleSave={(place) => toggleSave(place)}
+          onAssignCollection={assignCollection}
+        />
+      )}
+      {tab === "profile" && (
+        <ProfileScreen
+          prefs={prefs}
+          isMember={isMember}
+          memberPlan={memberPlan}
+          onChangePrefs={setPrefs}
+          onSubscribe={() => setPaywall(true)}
+          onEndMembership={() => void endMembership()}
+          onAddSpot={requestAddSpot}
+        />
+      )}
+
+      {mobile && <BottomNav tab={tab} onChange={setTab} />}
+
+      {selected && (
+        <button type="button" className="detail-backdrop" aria-label="Close details" onClick={() => setSelected(null)} />
+      )}
 
       {selected && (
         <PlaceDetail
           place={selected}
           saved={saved.has(selected.id)}
           onClose={() => setSelected(null)}
-          onToggleSave={() => toggleSave(selected.id)}
+          onToggleSave={() => toggleSave(selected)}
           onShowMap={() => showOnMap(selected)}
+        />
+      )}
+
+      {!prefs.onboarded && (
+        <Onboarding
+          prefs={prefs}
+          onChange={setPrefs}
+          onDone={() => setPrefs((current) => ({ ...current, onboarded: true }))}
         />
       )}
 
@@ -563,7 +670,7 @@ export default function App() {
             setMemberPlan(plan);
             setPaywall(false);
             setAdding(true);
-            setStatus("Demo membership is active. You can add a restaurant or spot.");
+            setStatus("Real Food Verified Plus preview is active. You can add a restaurant or spot.");
           }}
         />
       )}

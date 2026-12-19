@@ -9,6 +9,8 @@ import {
   listComments,
   clusterMapPlaces,
   compactPlace,
+  getPlacesByIds,
+  homeSections,
   listPlaces,
   queryPlaces,
   readCache,
@@ -28,6 +30,7 @@ import {
   startDemoSubscription,
 } from "./billing.js";
 import { discoverNearby, geocode, haversineKm } from "./geo.js";
+import { classifyIngredients, highlightIngredients, lookupBarcode } from "./scan.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -71,6 +74,7 @@ function readPlaceQuery(req) {
     sort: String(req.query.sort || "featured"),
     lat: req.query.lat,
     lon: req.query.lon,
+    radiusMiles: req.query.radiusMiles,
     bounds: hasBounds ? { north, south, east, west } : null,
   };
 }
@@ -115,6 +119,40 @@ app.get("/api/places", (req, res) => {
 app.get("/api/places/summary", (req, res) => {
   const result = queryPlaces(readPlaceQuery(req));
   res.json({ total: result.total, counts: result.counts });
+});
+
+app.get("/api/home", (req, res) => {
+  res.json(homeSections({ lat: req.query.lat, lon: req.query.lon }));
+});
+
+app.get("/api/places/lookup", (req, res) => {
+  const ids = String(req.query.ids || "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .slice(0, 200);
+  res.json({ places: getPlacesByIds(ids) });
+});
+
+app.get("/api/scan/barcode", async (req, res) => {
+  try {
+    res.json(await lookupBarcode(req.query.code));
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || "Could not check that barcode." });
+  }
+});
+
+app.post("/api/scan/ingredients", (req, res) => {
+  const classified = classifyIngredients(req.body?.ingredients);
+  res.json({
+    found: Boolean(classified.ingredientsText),
+    source: "Ingredient list",
+    note: classified.ingredientsText
+      ? "Classification uses only the ingredient list you provided and the listed avoided seed oils."
+      : "Paste an ingredient list to check it.",
+    ...classified,
+    highlightedIngredients: highlightIngredients(classified.ingredientsText, classified.matchedOils),
+  });
 });
 
 app.get("/api/billing/config", (_req, res) => {

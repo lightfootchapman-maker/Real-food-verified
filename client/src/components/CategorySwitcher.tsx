@@ -12,6 +12,7 @@ const CHIP_ICONS: Partial<Record<CategoryId, IconKind>> = {
   organic: "plate-organic",
   seed_oil_free: "plate-seed-oil",
   raw_dairy: "raw-milk",
+  farm: "beef",
   grass_fed_beef: "beef",
   grass_fed_meat: "beef",
   pork: "pork",

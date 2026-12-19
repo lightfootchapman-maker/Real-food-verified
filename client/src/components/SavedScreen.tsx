@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState } from "react";
+import { lookupPlaces } from "../api";
+import { placeIconKind } from "../categories";
+import { PlaceIcon } from "../icons";
+import type { SavedState } from "../savedStore";
+import type { Place } from "../types";
+
+type Props = {
+  saved: SavedState;
+  onOpenPlace: (place: Place) => void;
+  onToggleSave: (place: Place) => void;
+  onAssignCollection: (placeId: string, collection: string) => void;
+};
+
+export function SavedScreen({ saved, onOpenPlace, onToggleSave, onAssignCollection }: Props) {
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [collection, setCollection] = useState("All saved");
+  const [region, setRegion] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    lookupPlaces(saved.ids)
+      .then((rows) => {
+        if (!cancelled) setPlaces(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setPlaces([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [saved.ids]);
+
+  const regions = useMemo(
+    () => [...new Set(places.map((place) => place.region || place.city).filter(Boolean))].sort(),
+    [places],
+  );
+
+  const visible = places.filter((place) => {
+    if (collection !== "All saved" && !(saved.collections[collection] || []).includes(place.id)) return false;
+    if (region && place.region !== region && place.city !== region) return false;
+    return true;
+  });
+
+  return (
+    <div className="saved-screen">
+      <p className="brand-kicker">Your lists</p>
+      <h1>Saved</h1>
+      <div className="saved-filters">
+        <label>
+          Collection
+          <select value={collection} onChange={(e) => setCollection(e.target.value)}>
+            <option>All saved</option>
+            {Object.keys(saved.collections).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          City or state
+          <select value={region} onChange={(e) => setRegion(e.target.value)}>
+            <option value="">All places</option>
+            {regions.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="fine-print">Save a restaurant, farm, or grocery store to see it here.</p>
+      ) : (
+        <div className="saved-list">
+          {visible.map((place) => (
+            <article key={place.id} className="saved-card">
+              <button type="button" className="saved-card-main" onClick={() => onOpenPlace(place)}>
+                <PlaceIcon kind={placeIconKind(place)} size={24} />
+                <span>
+                  <strong>{place.name}</strong>
+                  <small>{[place.city, place.region].filter(Boolean).join(", ")}</small>
+                </span>
+              </button>
+              <label>
+                Collection
+                <select
+                  value={Object.keys(saved.collections).find((name) => saved.collections[name].includes(place.id)) || ""}
+                  onChange={(e) => onAssignCollection(place.id, e.target.value)}
+                >
+                  <option value="">No collection</option>
+                  {Object.keys(saved.collections).map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="btn btn-ghost" onClick={() => onToggleSave(place)}>
+                Remove
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

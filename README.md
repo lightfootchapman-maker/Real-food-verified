@@ -1,6 +1,6 @@
 # Real Food Verified
 
-Real Food Verified is a worldwide map and scroll-through guide for seed-oil-free kitchens, organic restaurants, raw dairies, farmers markets, and organic grocery stores.
+Real Food Verified is a mobile-first discovery app for seed-oil-free kitchens, organic restaurants, raw dairies, farms, farmers markets, and organic grocery stores. The slogan is Real Food. Real Transparency.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ npm run build
 npm start
 ```
 
-The app serves on [http://127.0.0.1:8787](http://127.0.0.1:8787).
+The app serves on [http://127.0.0.1:8787](http://127.0.0.1:8787). The main screens are Discover, Map, Scan, Saved, and Profile. Scan checks a barcode or a pasted ingredient list for the listed seed oils and does not invent product data.
 
 For development with hot reload:
 

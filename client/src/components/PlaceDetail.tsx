@@ -16,6 +16,38 @@ function tagLabel(id: string) {
   return VERIFY_OPTIONS.find((option) => option.id === id)?.label ?? id;
 }
 
+function evidenceLevel(place: Place) {
+  if (place.source === "osm") return "Unverified";
+  if (place.source === "community") return "Community Reported";
+  if (place.source === "curated" || place.source === "us-verified" || place.source === "us-farm" || place.source === "us-grocer") {
+    return "RFV Verified";
+  }
+  return "Pending Review";
+}
+
+function isRestaurant(place: Place) {
+  return (
+    place.source === "us-verified" ||
+    place.categories.includes("seed_oil_free") ||
+    place.categories.includes("organic") ||
+    place.categories.includes("maybe") ||
+    place.categories.includes("bakery") ||
+    place.venueType === "Restaurant" ||
+    place.venueType === "Bakery"
+  );
+}
+
+function isFarmProfile(place: Place) {
+  return (
+    place.source === "us-farm" ||
+    place.venueType === "Farm" ||
+    place.categories.includes("raw_dairy") ||
+    place.categories.includes("grass_fed_beef") ||
+    place.categories.includes("chicken") ||
+    place.categories.includes("pork")
+  );
+}
+
 export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: Props) {
   const links = mapsLinks(place);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -23,6 +55,8 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reportNote, setReportNote] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -53,24 +87,32 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
     }
   }
 
+  async function onReport(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    try {
+      const next = await postComment(place.id, author || "Guest", `Report: ${reportNote}`);
+      setComments(next);
+      setReportNote("");
+      setReporting(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send that report.");
+    }
+  }
+
   const howWeKnow = (
     place.verificationNote ||
     "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go."
   );
   const leadIcon = placeIconKind(place);
   const extraIcons = farmProductIcons(place).filter((kind) => kind !== leadIcon);
+  const evidence = evidenceLevel(place);
 
   return (
     <aside className="detail-drawer" role="dialog" aria-labelledby="place-title">
       <div className="detail-head">
         <div>
-          <p className="eyebrow">
-            {place.source === "osm"
-              ? "Live nearby find"
-              : place.source === "community"
-                ? "Verified Contributor"
-                : "Real food spot"}
-          </p>
+          <p className="eyebrow">{evidence}</p>
           <h2 id="place-title">
             <PlaceIcon kind={leadIcon} size={26} />
             {place.name}
@@ -81,6 +123,7 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         </button>
       </div>
       <div className="badge-row">
+        <span className="badge badge-verify">{evidence}</span>
         {placeBadges(place).map((badge) => (
           <span key={badge.key} className={`badge ${badge.className}`}>
             {badge.label}
@@ -95,9 +138,68 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         </div>
       )}
       {place.distanceKm != null && <p className="detail-distance">{formatDistance(place.distanceKm)} away</p>}
+      <p className="detail-address">{place.address || [place.city, place.region, place.country].filter(Boolean).join(", ")}</p>
+      {place.marketDays && (
+        <p>
+          <strong>Days / hours:</strong> {place.marketDays}
+        </p>
+      )}
+      {isRestaurant(place) && (
+        <section className="kitchen-section">
+          <p className="eyebrow">What&apos;s in Their Kitchen?</p>
+          <p>
+            <strong>Cooking fats and oils:</strong> {place.cookingOils || "Not listed for this restaurant."}
+          </p>
+          {place.seedOilFreeLevel && (
+            <p>
+              <strong>Seed oil classification:</strong> {place.seedOilFreeLevel}
+            </p>
+          )}
+          <p>
+            <strong>Organic details:</strong> {place.organicDetails || place.organicStatus || "Organic sourcing is not itemized for this listing."}
+          </p>
+          {place.refinedSugarFree && (
+            <p>
+              <strong>Refined sugar:</strong> {place.refinedSugarFree}
+            </p>
+          )}
+          <p className="fine-print">
+            Menu items are shown only when the listing includes them. This profile does not invent dishes or kitchen practices.
+          </p>
+        </section>
+      )}
+
+      {isFarmProfile(place) && (
+        <section className="farm-section">
+          <p className="eyebrow">Farm and dairy details</p>
+          {place.categories.includes("raw_dairy") && (
+            <p className="safety-note">
+              Raw milk notice: unpasteurized milk can contain harmful pathogens, even when it comes from a careful farm. Real Food Verified listing or testing information is not a guarantee of safety. Check local rules before buying or drinking raw milk.
+            </p>
+          )}
+          {place.productsDetail && (
+            <p>
+              <strong>Products and animal foods:</strong> {place.productsDetail}
+            </p>
+          )}
+          {place.fulfillment && (
+            <p>
+              <strong>Pickup, delivery, and fulfillment:</strong> {place.fulfillment}
+            </p>
+          )}
+          {place.phone && (
+            <p>
+              <strong>Farm contact:</strong> <a href={`tel:${place.phone}`}>{place.phone}</a>
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="how-we-know">
         <p className="eyebrow">How We Know</p>
+        <p>
+          <strong>Evidence level:</strong> {evidence}
+        </p>
         {place.verificationTags && place.verificationTags.length > 0 && (
           <div className="badge-row">
             {place.verificationTags.map((tag) => (
@@ -108,7 +210,19 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
           </div>
         )}
         <p>{howWeKnow}</p>
-        {place.cookingOils && !howWeKnow.includes(place.cookingOils) && (
+        {(place.sourceLabel || place.sourceUrl) && (
+          <p>
+            <strong>Verification source:</strong>{" "}
+            {place.sourceUrl ? (
+              <a href={place.sourceUrl} target="_blank" rel="noreferrer">
+                {place.sourceLabel || place.sourceUrl}
+              </a>
+            ) : (
+              place.sourceLabel
+            )}
+          </p>
+        )}
+        {place.cookingOils && !howWeKnow.includes(place.cookingOils) && !isRestaurant(place) && (
           <p>
             <strong>Cooking oils:</strong> {place.cookingOils}
           </p>
@@ -118,80 +232,17 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
             <strong>Notes:</strong> {place.notes}
           </p>
         )}
-        {place.categories.includes("organic_grocery") && place.brand && !howWeKnow.includes(place.brand) && (
+        {place.categories.includes("organic_grocery") && place.brand && (
           <p>
             <strong>Chain or network:</strong> {place.brand}
           </p>
         )}
-        {place.categories.includes("organic_grocery") && place.venueType && !howWeKnow.includes(place.venueType) && (
+        {place.categories.includes("organic_grocery") && place.venueType && (
           <p>
             <strong>Store type:</strong> {place.venueType}
           </p>
         )}
-        {place.categories.includes("organic_grocery") && place.address && !howWeKnow.includes(place.address) && (
-          <p>
-            <strong>Address:</strong> {place.address}
-          </p>
-        )}
-        {place.categories.includes("organic_grocery") &&
-          place.sourceLabel &&
-          !howWeKnow.includes(place.sourceLabel) && (
-            <p>
-              <strong>Verification source:</strong>{" "}
-              {place.sourceUrl ? (
-                <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-                  {place.sourceLabel}
-                </a>
-              ) : (
-                place.sourceLabel
-              )}
-            </p>
-          )}
       </section>
-
-      {place.productsDetail && (
-        <p>
-          <strong>Products:</strong> {place.productsDetail}
-        </p>
-      )}
-      {place.fulfillment && (
-        <p>
-          <strong>Fulfillment:</strong> {place.fulfillment}
-        </p>
-      )}
-      {place.phone && (
-        <p>
-          <strong>Phone:</strong> <a href={`tel:${place.phone}`}>{place.phone}</a>
-        </p>
-      )}
-
-      {place.brand && place.categories.includes("organic_grocery") && (
-        <p>
-          <strong>Chain or network:</strong> {place.brand}
-        </p>
-      )}
-      {place.venueType && place.categories.includes("organic_grocery") && (
-        <p>
-          <strong>Store type:</strong> {place.venueType}
-        </p>
-      )}
-      {place.organicDetails && place.organicDetails !== place.venueType && (
-        <p>
-          <strong>Organic details:</strong> {place.organicDetails}
-        </p>
-      )}
-      {place.sourceLabel && (
-        <p>
-          <strong>Verification source:</strong>{" "}
-          {place.sourceUrl ? (
-            <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-              {place.sourceLabel}
-            </a>
-          ) : (
-            place.sourceLabel
-          )}
-        </p>
-      )}
 
       {place.highlights.length > 0 && (
         <ul className="highlight-list">
@@ -210,27 +261,19 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
             ))}
         </ul>
       )}
-      {place.marketDays && (
-        <p>
-          <strong>Days / hours:</strong> {place.marketDays}
-        </p>
-      )}
-      <p className="detail-address">{place.address || [place.city, place.country].filter(Boolean).join(", ")}</p>
+
       <div className="detail-actions">
         <a className="btn btn-primary" href={links.google} target="_blank" rel="noreferrer">
-          Google Maps
+          Directions
         </a>
-        <a className="btn btn-secondary" href={links.apple} target="_blank" rel="noreferrer">
-          Apple Maps
-        </a>
+        {place.phone && (
+          <a className="btn btn-secondary" href={`tel:${place.phone}`}>
+            Call
+          </a>
+        )}
         {place.website && (
           <a className="btn btn-ghost" href={place.website} target="_blank" rel="noreferrer">
             Website
-          </a>
-        )}
-        {place.sourceUrl && (
-          <a className="btn btn-ghost" href={place.sourceUrl} target="_blank" rel="noreferrer">
-            Source
           </a>
         )}
         <button type="button" className="btn btn-ghost" onClick={onShowMap}>
@@ -239,7 +282,26 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
           {saved ? "Saved" : "Save"}
         </button>
+        <button type="button" className="btn btn-ghost" onClick={() => setReporting((open) => !open)}>
+          Report
+        </button>
       </div>
+
+      {reporting && (
+        <form className="comment-form" onSubmit={onReport}>
+          <textarea
+            value={reportNote}
+            onChange={(e) => setReportNote(e.target.value)}
+            rows={3}
+            required
+            minLength={8}
+            placeholder="What changed, or what looks inaccurate?"
+          />
+          <button type="submit" className="btn btn-secondary">
+            Send report
+          </button>
+        </form>
+      )}
 
       <section className="comments">
         <p className="eyebrow">Comments</p>

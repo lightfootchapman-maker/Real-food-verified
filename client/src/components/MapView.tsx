@@ -173,9 +173,9 @@ export function MapView({ places, clusters, selectedId, category, userLocation, 
     if (userLocation) {
       userMarkerRef.current = L.circleMarker([userLocation.lat, userLocation.lon], {
         radius: 9,
-        color: "#2C1A12",
+        color: "#30221C",
         weight: 2,
-        fillColor: "#FAF4EC",
+        fillColor: "#FAF4E8",
         fillOpacity: 1,
       }).addTo(map);
     }

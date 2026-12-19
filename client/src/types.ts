@@ -4,6 +4,7 @@ export type CategoryId =
   | "seed_oil_free"
   | "maybe"
   | "raw_dairy"
+  | "farm"
   | "organic_grocery"
   | "farmers_market"
   | "bakery"
@@ -97,6 +98,8 @@ export const VERIFY_OPTIONS = [
 ] as const;
 
 export type ViewMode = "split" | "map" | "feed";
+export type AppTab = "discover" | "map" | "scan" | "saved" | "profile";
+export type RadiusMiles = 5 | 10 | 25 | 50 | 100 | 250 | "nationwide";
 export type SortMode = "nearest" | "featured" | "az";
 
 export type GeoHit = {

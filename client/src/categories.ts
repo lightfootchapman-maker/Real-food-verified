@@ -6,17 +6,18 @@ export const CATEGORIES: {
   short: string;
   color: string;
 }[] = [
-  { id: "all", label: "All", short: "All", color: "#A0522D" },
+  { id: "all", label: "All", short: "All", color: "#A65D3B" },
   { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#2F6B3A" },
   { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
   { id: "maybe", label: "Maybe Seed Oil Free", short: "Maybe", color: "#C47B2B" },
-  { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
+  { id: "raw_dairy", label: "Raw Milk", short: "Raw Milk", color: "#C4A574" },
+  { id: "farm", label: "Local Farms", short: "Farms", color: "#A65D3B" },
   { id: "grass_fed_beef", label: "Grass-Fed Beef", short: "Beef", color: "#8B5A2B" },
   { id: "pork", label: "Pork", short: "Pork", color: "#E7A0A8" },
   { id: "chicken", label: "Chicken", short: "Chicken", color: "#D4A017" },
   { id: "grass_fed_meat", label: "Grass-Fed Meat", short: "Grass-Fed", color: "#8B5E3C" },
   { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
-  { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A0522D" },
+  { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A65D3B" },
   { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#2F6B3A" },
   { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
   { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#B5653B" },
@@ -41,7 +42,7 @@ export function categoryLabel(id: PlaceCategory) {
 }
 
 export function categoryColor(id: PlaceCategory) {
-  return CATEGORIES.find((c) => c.id === id)?.color ?? "#A0522D";
+  return CATEGORIES.find((c) => c.id === id)?.color ?? "#A65D3B";
 }
 
 const ORGANIC_STATUSES = new Set(["Certified Organic", "Organic Ingredients", "Partially Organic"]);

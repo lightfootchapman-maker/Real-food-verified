@@ -11,6 +11,7 @@ export type PlaceQuery = {
   zoom?: number;
   page?: number;
   pageSize?: number;
+  radiusMiles?: number | null;
 };
 
 function placeParams(query: PlaceQuery, mode: "feed" | "map") {
@@ -24,6 +25,7 @@ function placeParams(query: PlaceQuery, mode: "feed" | "map") {
     params.set("lat", String(query.lat));
     params.set("lon", String(query.lon));
   }
+  if (query.radiusMiles) params.set("radiusMiles", String(query.radiusMiles));
   if (query.zoom != null) params.set("zoom", String(query.zoom));
   if (query.bounds) {
     params.set("north", String(query.bounds.north));
@@ -177,6 +179,60 @@ export async function postComment(placeId: string, author: string, body: string)
   return data.comments;
 }
 
+export type HomeSections = {
+  restaurants: Place[];
+  farms: Place[];
+  recent: Place[];
+  ranches: Place[];
+  farmToTable: Place[];
+  delivery: Place[];
+};
+
+export async function fetchHome(lat?: number, lon?: number) {
+  const params = new URLSearchParams();
+  if (lat != null && lon != null) {
+    params.set("lat", String(lat));
+    params.set("lon", String(lon));
+  }
+  return parse<HomeSections>(await fetch(`/api/home?${params}`));
+}
+
+export async function lookupPlaces(ids: string[]) {
+  if (!ids.length) return [];
+  const data = await parse<{ places: Place[] }>(await fetch(`/api/places/lookup?ids=${encodeURIComponent(ids.join(","))}`));
+  return data.places;
+}
+
+export type ScanResult = {
+  found: boolean;
+  barcode?: string;
+  productName?: string;
+  brand?: string;
+  imageUrl?: string;
+  organic?: boolean;
+  classification: "Seed Oil-Free" | "Contains Listed Seed Oils" | "Insufficient Information";
+  matchedOils: string[];
+  ingredientsText: string;
+  highlightedIngredients?: string;
+  source: string;
+  sourceUrl?: string;
+  note: string;
+};
+
+export async function scanBarcode(code: string) {
+  return parse<ScanResult>(await fetch(`/api/scan/barcode?code=${encodeURIComponent(code)}`));
+}
+
+export async function scanIngredients(ingredients: string) {
+  return parse<ScanResult>(
+    await fetch("/api/scan/ingredients", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ingredients }),
+    }),
+  );
+}
+
 export function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number) {
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dLat = toRad(bLat - aLat);
@@ -189,9 +245,10 @@ export function haversineKm(aLat: number, aLon: number, bLat: number, bLon: numb
 
 export function formatDistance(km?: number) {
   if (km == null || Number.isNaN(km)) return "";
-  if (km < 1) return `${Math.round(km * 1000)} m`;
-  if (km < 10) return `${km.toFixed(1)} km`;
-  return `${Math.round(km)} km`;
+  const miles = km * 0.621371;
+  if (miles < 0.1) return `${Math.round(miles * 5280)} ft`;
+  if (miles < 10) return `${miles.toFixed(1)} mi`;
+  return `${Math.round(miles)} mi`;
 }
 
 export function mapsLinks(place: Place) {

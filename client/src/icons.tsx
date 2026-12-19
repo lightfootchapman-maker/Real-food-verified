@@ -1,6 +1,6 @@
 import type { IconKind } from "./categories";
 
-const STROKE = "#2C1A12";
+const STROKE = "#30221C";
 
 function svg(body: string) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -72,7 +72,7 @@ export const ICON_MARKUP: Record<IconKind, string> = {
     <path d="M7.2 14.2v11.2M24.8 14.2v11.2" stroke="${STROKE}" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M6.2 25.4h19.6" stroke="${STROKE}" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M10.4 25.4v-5.2h11.2v5.2" fill="#F3E7D7" stroke="${STROKE}" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M10.4 20.2h11.2" stroke="#A0522D" stroke-width="1.4"/>
+    <path d="M10.4 20.2h11.2" stroke="#A65D3B" stroke-width="1.4"/>
   `),
 };
 

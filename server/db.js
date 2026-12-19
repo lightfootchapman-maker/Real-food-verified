@@ -450,6 +450,8 @@ export function queryPlaces(options = {}) {
   const originLat = Number(options.lat);
   const originLon = Number(options.lon);
   const hasOrigin = Number.isFinite(originLat) && Number.isFinite(originLon);
+  const radiusMiles = Number(options.radiusMiles);
+  const radiusKm = Number.isFinite(radiusMiles) && radiusMiles > 0 ? radiusMiles * 1.60934 : null;
   const bounds = options.bounds || null;
 
   const searched = listPlaces().filter((place) => placeMatchesQuery(place, q));
@@ -463,6 +465,7 @@ export function queryPlaces(options = {}) {
     farmers_market: 0,
     bakery: 0,
     refined_sugar_free: 0,
+    farm: 0,
     grass_fed_meat: 0,
     grass_fed_beef: 0,
     pork: 0,
@@ -472,9 +475,11 @@ export function queryPlaces(options = {}) {
   };
   for (const place of searched) {
     const isMaybe = place.categories.includes("maybe");
-    if (isMaybe) counts.maybe += 1;
     if (!includeMaybe && isMaybe) continue;
+    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) continue;
+    if (isMaybe) counts.maybe += 1;
     counts.all += 1;
+    if (isFarmPlace(place) && counts.farm != null) counts.farm += 1;
     for (const cat of place.categories) {
       if (cat !== "maybe" && counts[cat] != null) counts[cat] += 1;
     }
@@ -482,7 +487,10 @@ export function queryPlaces(options = {}) {
 
   let matched = searched.filter((place) => {
     if (!includeMaybe && place.categories.includes("maybe") && category !== "maybe") return false;
-    if (category && !place.categories.includes(category)) return false;
+    if (category === "farm") {
+      if (!isFarmPlace(place)) return false;
+    } else if (category && !place.categories.includes(category)) return false;
+    if (radiusKm != null && hasOrigin && haversineKm(originLat, originLon, place.lat, place.lon) > radiusKm) return false;
     if (!inBounds(place, bounds)) return false;
     return true;
   });
@@ -550,6 +558,108 @@ export function compactPlace(place) {
     refinedSugarFree: place.refinedSugarFree || "",
     distanceKm: place.distanceKm,
   };
+}
+
+function isFarmPlace(place) {
+  return (
+    place.source === "us-farm" ||
+    place.venueType === "Farm" ||
+    place.categories.includes("raw_dairy") ||
+    place.categories.includes("grass_fed_meat") ||
+    place.categories.includes("corn_soy_free")
+  );
+}
+
+function placeText(place) {
+  return [place.name, place.notes, place.productsDetail, place.fulfillment, ...(place.highlights || [])].join(" ");
+}
+
+export function homeSections(options = {}) {
+  const originLat = Number(options.lat);
+  const originLon = Number(options.lon);
+  const hasOrigin = Number.isFinite(originLat) && Number.isFinite(originLon);
+  const withDistance = listPlaces().map((place) => ({
+    ...place,
+    distanceKm: hasOrigin ? haversineKm(originLat, originLon, place.lat, place.lon) : undefined,
+  }));
+  const byDistance = (a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9) || a.name.localeCompare(b.name);
+  const restaurantRank = (place) => (place.categories.includes("seed_oil_free") || place.categories.includes("organic") ? 0 : 1);
+  const restaurants = withDistance
+    .filter((place) => place.categories.includes("seed_oil_free") || place.categories.includes("organic") || place.source === "us-verified")
+    .sort((a, b) => restaurantRank(a) - restaurantRank(b) || (hasOrigin ? byDistance(a, b) : Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name)))
+    .slice(0, 12);
+  const farms = withDistance.filter(isFarmPlace).sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name)).slice(0, 12);
+  const verifiedPool = (predicate) =>
+    withDistance
+      .filter((place) => place.source !== "osm" && place.source !== "community" && predicate(place))
+      .sort(hasOrigin ? byDistance : (a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
+  const recent = [];
+  const recentGroups = [
+    verifiedPool((place) => place.categories.includes("seed_oil_free") || place.categories.includes("organic")),
+    verifiedPool(isFarmPlace),
+    verifiedPool((place) => place.categories.includes("organic_grocery")),
+  ];
+  for (let index = 0; recent.length < 12; index += 1) {
+    let added = false;
+    for (const group of recentGroups) {
+      if (group[index] && !recent.some((place) => place.id === group[index].id)) {
+        recent.push(group[index]);
+        added = true;
+      }
+      if (recent.length === 12) break;
+    }
+    if (!added) break;
+  }
+  const ranches = withDistance
+    .filter((place) => place.categories.includes("grass_fed_beef"))
+    .sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name))
+    .slice(0, 12);
+  const farmToTable = withDistance
+    .filter((place) => /farm[- ]to[- ]table/i.test(placeText(place)))
+    .sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name))
+    .slice(0, 12);
+  const delivery = withDistance
+    .filter((place) => /deliver|ship/i.test(place.fulfillment || ""))
+    .sort(hasOrigin ? byDistance : (a, b) => a.name.localeCompare(b.name))
+    .slice(0, 12);
+  return {
+    restaurants: restaurants.map(compactHomePlace),
+    farms: farms.map(compactHomePlace),
+    recent: recent.map(compactHomePlace),
+    ranches: ranches.map(compactHomePlace),
+    farmToTable: farmToTable.map(compactHomePlace),
+    delivery: delivery.map(compactHomePlace),
+  };
+}
+
+function compactHomePlace(place) {
+  return {
+    id: place.id,
+    name: place.name,
+    categories: place.categories,
+    lat: place.lat,
+    lon: place.lon,
+    address: place.address,
+    city: place.city,
+    region: place.region,
+    country: place.country,
+    highlights: place.highlights || [],
+    website: place.website || "",
+    notes: place.notes || "",
+    featured: place.featured,
+    source: place.source,
+    seedOilFreeLevel: place.seedOilFreeLevel || "",
+    organicStatus: place.organicStatus || "",
+    venueType: place.venueType || "",
+    refinedSugarFree: place.refinedSugarFree || "",
+    distanceKm: place.distanceKm,
+    createdAt: place.createdAt,
+  };
+}
+
+export function getPlacesByIds(ids) {
+  const wanted = new Set(ids);
+  return listPlaces().filter((place) => wanted.has(place.id));
 }
 
 export function getPlace(id) {
