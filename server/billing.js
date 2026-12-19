@@ -1,5 +1,14 @@
 import crypto from "node:crypto";
-import { createSubscriber, getSubscriber, isActiveSubscriber, setSubscriberStatus } from "./db.js";
+import {
+  createSubscriber,
+  getSubscriber,
+  getUserSubscription,
+  isActiveSubscriber,
+  isUserSubscribed,
+  setSubscriberStatus,
+  setUserSubscription,
+} from "./db.js";
+import { readSessionUser } from "./auth.js";
 
 export const PLANS = {
   monthly: {
@@ -39,28 +48,50 @@ export function readToken(req) {
 }
 
 export function requireSubscriber(req, res, next) {
+  const user = readSessionUser(req);
+  if (user && isUserSubscribed(user.id)) {
+    req.user = user;
+    req.subscriber = getUserSubscription(user.id);
+    next();
+    return;
+  }
   const token = readToken(req);
   if (!isActiveSubscriber(token)) {
-    return res.status(402).json({
-      error: "An active Real Food Verified subscription is required to add a spot.",
-      code: "subscription_required",
+    return res.status(user ? 402 : 401).json({
+      error: user
+        ? "An active Real Food Verified subscription is required to add a spot."
+        : "Sign in with Google to manage Real Food Verified Plus.",
+      code: user ? "subscription_required" : "auth_required",
     });
   }
   req.subscriber = getSubscriber(token);
   next();
 }
 
-export function startDemoSubscription(plan) {
+export function startDemoSubscription(plan, user) {
   if (!PLANS[plan]) {
     const err = new Error("Choose a monthly or annual plan.");
     err.status = 400;
     throw err;
   }
+  if (user) {
+    const subscription = setUserSubscription(user.id, { plan, status: "active", provider: "demo" });
+    return { token: "", plan: subscription.plan, status: subscription.status, provider: subscription.provider };
+  }
   const token = `rfv_${crypto.randomBytes(18).toString("hex")}`;
   return createSubscriber({ token, plan, provider: "demo" });
 }
 
-export function cancelDemoSubscription(token) {
+export function cancelDemoSubscription(token, user) {
+  if (user) {
+    const current = getUserSubscription(user.id);
+    if (!current) {
+      const err = new Error("No membership found for this account.");
+      err.status = 404;
+      throw err;
+    }
+    return setUserSubscription(user.id, { plan: current.plan, status: "canceled", provider: current.provider });
+  }
   const sub = getSubscriber(token);
   if (!sub) {
     const err = new Error("No membership found for this session.");
@@ -68,6 +99,26 @@ export function cancelDemoSubscription(token) {
     throw err;
   }
   return setSubscriberStatus(token, "canceled");
+}
+
+export function subscriptionStatus(req) {
+  const user = readSessionUser(req);
+  if (user) {
+    const sub = getUserSubscription(user.id);
+    return {
+      active: Boolean(sub && sub.status === "active"),
+      plan: sub?.plan || null,
+      provider: sub?.provider || null,
+      mode: billingMode(),
+    };
+  }
+  const subscriber = getSubscriber(readToken(req));
+  return {
+    active: Boolean(subscriber && subscriber.status === "active"),
+    plan: subscriber?.plan || null,
+    provider: subscriber?.provider || null,
+    mode: billingMode(),
+  };
 }
 
 export async function createStripeCheckout(_plan) {

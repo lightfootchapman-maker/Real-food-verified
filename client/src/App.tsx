@@ -2,12 +2,20 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   cancelDemoSubscription,
   discoverNearby,
+  fetchAccount,
+  fetchAuthConfig,
   fetchBillingStatus,
   fetchFeed,
   fetchMapPlaces,
   fetchPlace,
   haversineKm,
+  logoutAccount,
+  migrateAccount,
+  saveAccountPreferences,
+  saveAccountSaved,
   searchPlaces,
+  startDemoSignIn,
+  type AuthConfig,
 } from "./api";
 import { CATEGORIES, placeIconKind } from "./categories";
 import { PlaceIcon } from "./icons";
@@ -23,12 +31,14 @@ import { PlaceDetail } from "./components/PlaceDetail";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { SavedScreen } from "./components/SavedScreen";
 import { ScanScreen } from "./components/ScanScreen";
+import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
 import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
 import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
-import type { AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
+import type { AccountUser, AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
 
 const TOKEN_KEY = "real-food-verified-token";
+const DEMO_KEY = "real-food-verified-demo-key";
 const EMPTY_COUNTS: PlaceCounts = {
   all: 0,
   organic: 0,
@@ -121,11 +131,18 @@ export default function App() {
   const [paywall, setPaywall] = useState(false);
   const [memberToken, setMemberToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [memberPlan, setMemberPlan] = useState<string | null>(null);
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [signInError, setSignInError] = useState("");
+  const [signInBusy, setSignInBusy] = useState(false);
+  const [accountReady, setAccountReady] = useState(false);
+  const hydratingAccount = useRef(false);
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom?: number; token: number } | null>(null);
   const feedRef = useRef<HTMLElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingMore = useRef(false);
-  const isMember = Boolean(memberToken && memberPlan);
+  const isMember = Boolean(memberPlan);
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
   const radiusMiles = radius === "nationwide" ? null : radius;
@@ -136,6 +153,20 @@ export default function App() {
   }, [query]);
 
   useEffect(() => {
+    fetchAuthConfig()
+      .then(setAuthConfig)
+      .catch(() => setAuthConfig({ googleReady: false, demoFallback: true, callbackUrl: "", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] }));
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") === "preview") setSignInOpen(true);
+    if (params.get("authError")) setSignInError(params.get("authError") || "Google sign-in failed.");
+    if (params.get("signedIn") || params.get("auth") || params.get("authError")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    void hydrateAccount();
+  }, []);
+
+  useEffect(() => {
+    if (user) return;
     if (!memberToken) {
       setMemberPlan(null);
       return;
@@ -150,15 +181,25 @@ export default function App() {
         }
       })
       .catch(() => undefined);
-  }, [memberToken]);
+  }, [memberToken, user]);
 
   useEffect(() => {
     persistSavedState(savedState);
-  }, [savedState]);
+    if (!user || !accountReady || hydratingAccount.current) return;
+    const timer = window.setTimeout(() => {
+      void saveAccountSaved(savedState).catch(() => undefined);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [savedState, user, accountReady]);
 
   useEffect(() => {
     savePreferences(prefs);
-  }, [prefs]);
+    if (!user || !accountReady || hydratingAccount.current) return;
+    const timer = window.setTimeout(() => {
+      void saveAccountPreferences(prefs).catch(() => undefined);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [prefs, user, accountReady]);
 
   useEffect(() => {
     if (mobile && view === "split") setView("map");
@@ -402,12 +443,92 @@ export default function App() {
   }
 
   function requestAddSpot() {
+    if (!user) {
+      setSignInOpen(true);
+      return;
+    }
     if (isMember) setAdding(true);
     else setPaywall(true);
   }
 
+  async function hydrateAccount() {
+    hydratingAccount.current = true;
+    try {
+      const account = await fetchAccount();
+      if (!account.user) {
+        setUser(null);
+        setAccountReady(true);
+        return;
+      }
+      const migrated = await migrateAccount(loadSavedState(), loadPreferences());
+      const nextSaved = {
+        ids: migrated.saved.ids,
+        collections: { ...loadSavedState().collections, ...migrated.saved.collections },
+      };
+      const nextPrefs = migrated.preferences
+        ? { ...loadPreferences(), ...migrated.preferences, onboarded: true }
+        : loadPreferences();
+      setUser(account.user);
+      setSavedState(nextSaved);
+      setPrefs(nextPrefs);
+      setMemberPlan(migrated.subscription?.active ? migrated.subscription.plan : null);
+      setAccountReady(true);
+      setStatus(`Signed in as ${account.user.name}.`);
+      await saveAccountSaved(nextSaved);
+      await saveAccountPreferences(nextPrefs);
+    } catch {
+      setAccountReady(true);
+    } finally {
+      window.setTimeout(() => {
+        hydratingAccount.current = false;
+      }, 400);
+    }
+  }
+
+  function openSignIn() {
+    setSignInError("");
+    setSignInOpen(true);
+  }
+
+  async function continueWithGoogle() {
+    setSignInBusy(true);
+    setSignInError("");
+    try {
+      const config = authConfig || (await fetchAuthConfig());
+      setAuthConfig(config);
+      if (config.googleReady) {
+        window.location.href = "/api/auth/google";
+        return;
+      }
+      let demoKey = localStorage.getItem(DEMO_KEY);
+      if (!demoKey) {
+        demoKey = crypto.randomUUID();
+        localStorage.setItem(DEMO_KEY, demoKey);
+      }
+      await startDemoSignIn(demoKey);
+      setSignInOpen(false);
+      await hydrateAccount();
+    } catch (err) {
+      setSignInError(err instanceof Error ? err.message : "Could not sign in.");
+    } finally {
+      setSignInBusy(false);
+    }
+  }
+
+  async function signOut() {
+    try {
+      await logoutAccount();
+    } catch {
+      // Local sign-out should still clear the visible account.
+    }
+    setUser(null);
+    setMemberPlan(null);
+    setAdding(false);
+    setStatus("Signed out. Browsing stays open, and saved spots remain on this device.");
+  }
+
   async function endMembership() {
-    if (!memberToken) return;
+    if (!user && !memberToken) return;
     try {
       await cancelDemoSubscription(memberToken);
     } catch {
@@ -620,6 +741,8 @@ export default function App() {
       {tab === "saved" && (
         <SavedScreen
           saved={savedState}
+          signedIn={Boolean(user)}
+          onSignIn={openSignIn}
           onOpenPlace={(place) => void openPlace(place)}
           onToggleSave={(place) => toggleSave(place)}
           onAssignCollection={assignCollection}
@@ -628,10 +751,14 @@ export default function App() {
       {tab === "profile" && (
         <ProfileScreen
           prefs={prefs}
+          user={user}
+          googleReady={Boolean(authConfig?.googleReady)}
           isMember={isMember}
           memberPlan={memberPlan}
           onChangePrefs={setPrefs}
-          onSubscribe={() => setPaywall(true)}
+          onSignIn={openSignIn}
+          onSignOut={() => void signOut()}
+          onSubscribe={() => (user ? setPaywall(true) : openSignIn())}
           onEndMembership={() => void endMembership()}
           onAddSpot={requestAddSpot}
         />
@@ -647,6 +774,9 @@ export default function App() {
         <PlaceDetail
           place={selected}
           saved={saved.has(selected.id)}
+          signedIn={Boolean(user)}
+          accountName={user?.name}
+          onSignIn={openSignIn}
           onClose={() => setSelected(null)}
           onToggleSave={() => toggleSave(selected)}
           onShowMap={() => showOnMap(selected)}
@@ -661,12 +791,24 @@ export default function App() {
         />
       )}
 
+      {signInOpen && (
+        <SignInModal
+          googleReady={Boolean(authConfig?.googleReady)}
+          error={signInError}
+          busy={signInBusy}
+          onClose={() => setSignInOpen(false)}
+          onContinue={() => void continueWithGoogle()}
+        />
+      )}
+
       {paywall && (
         <SubscriptionModal
           onClose={() => setPaywall(false)}
           onSubscribed={(token, plan) => {
-            localStorage.setItem(TOKEN_KEY, token);
-            setMemberToken(token);
+            if (token) {
+              localStorage.setItem(TOKEN_KEY, token);
+              setMemberToken(token);
+            }
             setMemberPlan(plan);
             setPaywall(false);
             setAdding(true);
@@ -675,9 +817,9 @@ export default function App() {
         />
       )}
 
-      {adding && memberToken && (
+      {adding && (user || memberToken) && (
         <AddSpotModal
-          token={memberToken}
+          token={memberToken || ""}
           onClose={() => setAdding(false)}
           onCreated={(place) => {
             setFeedPlaces((prev) => [place, ...prev]);

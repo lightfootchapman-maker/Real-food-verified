@@ -4,7 +4,7 @@ import { submitPlace } from "../api";
 import { VERIFY_OPTIONS, type Place, type PlaceCategory } from "../types";
 
 type Props = {
-  token: string;
+  token?: string;
   onClose: () => void;
   onCreated: (place: Place) => void;
 };
@@ -61,7 +61,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
           verificationTags,
           verificationNote,
         },
-        token,
+        token || "",
       );
       onCreated(place);
     } catch (err) {

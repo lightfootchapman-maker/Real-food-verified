@@ -7,12 +7,14 @@ import type { Place } from "../types";
 
 type Props = {
   saved: SavedState;
+  signedIn: boolean;
+  onSignIn: () => void;
   onOpenPlace: (place: Place) => void;
   onToggleSave: (place: Place) => void;
   onAssignCollection: (placeId: string, collection: string) => void;
 };
 
-export function SavedScreen({ saved, onOpenPlace, onToggleSave, onAssignCollection }: Props) {
+export function SavedScreen({ saved, signedIn, onSignIn, onOpenPlace, onToggleSave, onAssignCollection }: Props) {
   const [places, setPlaces] = useState<Place[]>([]);
   const [collection, setCollection] = useState("All saved");
   const [region, setRegion] = useState("");
@@ -46,6 +48,14 @@ export function SavedScreen({ saved, onOpenPlace, onToggleSave, onAssignCollecti
     <div className="saved-screen">
       <p className="brand-kicker">Your lists</p>
       <h1>Saved</h1>
+      {!signedIn && (
+        <div className="account-banner">
+          <p>Saved spots stay on this device until you sign in. Continue with Google to keep collections on your account.</p>
+          <button type="button" className="btn btn-primary" onClick={onSignIn}>
+            Continue with Google
+          </button>
+        </div>
+      )}
       <div className="saved-filters">
         <label>
           Collection

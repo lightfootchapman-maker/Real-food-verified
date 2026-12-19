@@ -87,6 +87,17 @@ export type Comment = {
   author: string;
   body: string;
   createdAt: string;
+  userId?: string;
+  avatarUrl?: string;
+};
+
+export type AccountUser = {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl: string;
+  provider: string;
+  preview: boolean;
 };
 
 export const VERIFY_OPTIONS = [

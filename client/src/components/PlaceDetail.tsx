@@ -7,6 +7,9 @@ import { VERIFY_OPTIONS, type Comment, type Place } from "../types";
 type Props = {
   place: Place;
   saved: boolean;
+  signedIn: boolean;
+  accountName?: string;
+  onSignIn: () => void;
   onClose: () => void;
   onToggleSave: () => void;
   onShowMap: () => void;
@@ -48,10 +51,9 @@ function isFarmProfile(place: Place) {
   );
 }
 
-export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: Props) {
+export function PlaceDetail({ place, saved, signedIn, accountName, onSignIn, onClose, onToggleSave, onShowMap }: Props) {
   const links = mapsLinks(place);
   const [comments, setComments] = useState<Comment[]>([]);
-  const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -74,10 +76,14 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
 
   async function onComment(e: FormEvent) {
     e.preventDefault();
+    if (!signedIn) {
+      onSignIn();
+      return;
+    }
     setError("");
     setSaving(true);
     try {
-      const next = await postComment(place.id, author, body);
+      const next = await postComment(place.id, body);
       setComments(next);
       setBody("");
     } catch (err) {
@@ -89,9 +95,13 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
 
   async function onReport(e: FormEvent) {
     e.preventDefault();
+    if (!signedIn) {
+      onSignIn();
+      return;
+    }
     setError("");
     try {
-      const next = await postComment(place.id, author || "Guest", `Report: ${reportNote}`);
+      const next = await postComment(place.id, `Report: ${reportNote}`);
       setComments(next);
       setReportNote("");
       setReporting(false);
@@ -282,12 +292,19 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
         <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
           {saved ? "Saved" : "Save"}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setReporting((open) => !open)}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => {
+            if (!signedIn) onSignIn();
+            else setReporting((open) => !open);
+          }}
+        >
           Report
         </button>
       </div>
 
-      {reporting && (
+      {reporting && signedIn && (
         <form className="comment-form" onSubmit={onReport}>
           <textarea
             value={reportNote}
@@ -319,20 +336,29 @@ export function PlaceDetail({ place, saved, onClose, onToggleSave, onShowMap }: 
             ))}
           </ul>
         )}
-        <form className="comment-form" onSubmit={onComment}>
-          <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Your name" />
-          <textarea
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            rows={3}
-            required
-            placeholder="What to order, a recent oil check, or a market tip"
-          />
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? "Posting…" : "Post comment"}
-          </button>
-        </form>
+        {signedIn ? (
+          <form className="comment-form" onSubmit={onComment}>
+            <p className="fine-print">Commenting as {accountName}</p>
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={3}
+              required
+              placeholder="What to order, a recent oil check, or a market tip"
+            />
+            {error && <p className="form-error">{error}</p>}
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? "Posting…" : "Post comment"}
+            </button>
+          </form>
+        ) : (
+          <div className="account-banner">
+            <p>Sign in with Google to comment or report an update. Your name comes from your account.</p>
+            <button type="button" className="btn btn-primary" onClick={onSignIn}>
+              Continue with Google
+            </button>
+          </div>
+        )}
       </section>
 
       <p className="fine-print">

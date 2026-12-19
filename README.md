@@ -37,10 +37,18 @@ The official Real Food Verified mark lives at `client/public/real-food-verified-
 
 Cooking fats and raw dairy availability change. Treat listings as a starting point and confirm before you visit.
 
+## Accounts
+
+Browsing, search, scanning, and the map stay open without an account. Saving collections to an account, syncing food preferences, commenting, and managing Real Food Verified Plus use **Continue with Google**.
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to turn on real Google OAuth. The callback URL is derived from the request host: `https://YOUR_HOST/api/auth/google/callback`. Add that exact URL as an authorized redirect URI in the Google Cloud console.
+
+If those keys are missing, Continue with Google uses a clearly labeled preview Google account so the signed-in flow can still be tested. Guest saved spots are merged into the account on sign-in.
+
 ## Membership
 
 Browsing, search, filters, Near Me, and the scroll feed are open to everyone. Adding a restaurant or spot requires an active Real Food Verified subscription.
 
-Preview mode uses demo membership (`POST /api/billing/demo-subscribe`) so the paywall and unlocked submission flow can be tested without payment keys. The API rejects unauthenticated `POST /api/places` requests. Stripe checkout is scaffolded at `POST /api/billing/checkout` and stays inactive until `STRIPE_SECRET_KEY` is set.
+Preview mode uses demo membership so the paywall and unlocked submission flow can be tested without payment keys. Membership is stored on the signed-in account. The API rejects unauthenticated `POST /api/places` requests. Stripe checkout is scaffolded at `POST /api/billing/checkout` and stays inactive until `STRIPE_SECRET_KEY` is set.
 
 Subscriber submissions must include a **How do you know?** verification: at least one source tag and a note about what was checked. Every spot detail view shows a **How We Know** note and a persisted comments thread.

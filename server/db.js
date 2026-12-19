@@ -82,6 +82,47 @@ ensureColumn("places", "phone", "TEXT");
 ensureColumn("places", "products_detail", "TEXT");
 ensureColumn("places", "fulfillment", "TEXT");
 ensureColumn("places", "source_label", "TEXT");
+ensureColumn("places", "submitted_by", "TEXT");
+ensureColumn("comments", "user_id", "TEXT");
+ensureColumn("comments", "avatar_url", "TEXT");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    google_sub TEXT UNIQUE,
+    email TEXT NOT NULL,
+    name TEXT NOT NULL,
+    avatar_url TEXT,
+    provider TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS user_saved (
+    user_id TEXT NOT NULL,
+    place_id TEXT NOT NULL,
+    collection TEXT,
+    PRIMARY KEY (user_id, place_id)
+  );
+  CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id TEXT PRIMARY KEY,
+    prefs TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS user_subscriptions (
+    user_id TEXT PRIMARY KEY,
+    plan TEXT NOT NULL,
+    status TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+`);
 
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_places_lat_lon ON places(lat, lon);
@@ -692,6 +733,9 @@ export function addPlace(input) {
     "community",
     createdAt,
   );
+  if (input.submittedBy) {
+    db.prepare("UPDATE places SET submitted_by = ? WHERE id = ?").run(input.submittedBy, id);
+  }
   refreshPlaceCache();
   return getPlace(id);
 }
@@ -706,15 +750,17 @@ export function listComments(placeId) {
       author: row.author,
       body: row.body,
       createdAt: row.created_at,
+      userId: row.user_id || "",
+      avatarUrl: row.avatar_url || "",
     }));
 }
 
-export function addComment({ placeId, author, body }) {
+export function addComment({ placeId, author, body, userId, avatarUrl }) {
   const id = `comment-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const createdAt = new Date().toISOString();
   db.prepare(
-    "INSERT INTO comments (id, place_id, author, body, created_at) VALUES (?, ?, ?, ?, ?)",
-  ).run(id, placeId, author, body, createdAt);
+    "INSERT INTO comments (id, place_id, author, body, created_at, user_id, avatar_url) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run(id, placeId, author, body, createdAt, userId || "", avatarUrl || "");
   return listComments(placeId).find((comment) => comment.id === id);
 }
 
@@ -787,5 +833,161 @@ export function setSubscriberStatus(token, status) {
 
 export function isActiveSubscriber(token) {
   const sub = getSubscriber(token);
+  return Boolean(sub && sub.status === "active");
+}
+
+function rowToUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    googleSub: row.google_sub || "",
+    email: row.email,
+    name: row.name,
+    avatarUrl: row.avatar_url || "",
+    provider: row.provider,
+    createdAt: row.created_at,
+  };
+}
+
+export function upsertUser({ googleSub, email, name, avatarUrl, provider }) {
+  const now = new Date().toISOString();
+  const existing = googleSub
+    ? db.prepare("SELECT * FROM users WHERE google_sub = ?").get(googleSub)
+    : null;
+  if (existing) {
+    db.prepare(
+      "UPDATE users SET email = ?, name = ?, avatar_url = ?, provider = ?, updated_at = ? WHERE id = ?",
+    ).run(email, name, avatarUrl || "", provider, now, existing.id);
+    return rowToUser(db.prepare("SELECT * FROM users WHERE id = ?").get(existing.id));
+  }
+  const id = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  db.prepare(
+    `INSERT INTO users (id, google_sub, email, name, avatar_url, provider, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(id, googleSub || null, email, name, avatarUrl || "", provider, now, now);
+  return rowToUser(db.prepare("SELECT * FROM users WHERE id = ?").get(id));
+}
+
+export function getUser(id) {
+  return rowToUser(db.prepare("SELECT * FROM users WHERE id = ?").get(id));
+}
+
+export function createSession(userId, tokenHash, expiresAt) {
+  db.prepare(
+    "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+  ).run(tokenHash, userId, new Date().toISOString(), expiresAt);
+}
+
+export function getSessionUser(tokenHash) {
+  if (!tokenHash) return null;
+  const row = db.prepare("SELECT * FROM sessions WHERE token_hash = ?").get(tokenHash);
+  if (!row) return null;
+  if (row.expires_at < new Date().toISOString()) {
+    db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
+    return null;
+  }
+  return getUser(row.user_id);
+}
+
+export function deleteSession(tokenHash) {
+  if (tokenHash) db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
+}
+
+const DEFAULT_ACCOUNT_COLLECTIONS = [
+  "Restaurants to try",
+  "Local farms",
+  "Raw milk locations",
+  "Weekly groceries",
+];
+
+export function getUserSaved(userId) {
+  const rows = db.prepare("SELECT place_id, collection FROM user_saved WHERE user_id = ?").all(userId);
+  const collections = Object.fromEntries(DEFAULT_ACCOUNT_COLLECTIONS.map((name) => [name, []]));
+  const ids = [];
+  for (const row of rows) {
+    ids.push(row.place_id);
+    const name = row.collection || "";
+    if (!name) continue;
+    if (!collections[name]) collections[name] = [];
+    collections[name].push(row.place_id);
+  }
+  return { ids, collections };
+}
+
+export function saveUserSaved(userId, state) {
+  const ids = [...new Set((state?.ids || []).map((id) => String(id)).filter(Boolean))].slice(0, 500);
+  const collections = state?.collections && typeof state.collections === "object" ? state.collections : {};
+  const collectionFor = new Map();
+  for (const [name, placeIds] of Object.entries(collections)) {
+    if (!Array.isArray(placeIds)) continue;
+    for (const placeId of placeIds) collectionFor.set(String(placeId), String(name).slice(0, 80));
+  }
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM user_saved WHERE user_id = ?").run(userId);
+    const insert = db.prepare("INSERT INTO user_saved (user_id, place_id, collection) VALUES (?, ?, ?)");
+    for (const placeId of ids) insert.run(userId, placeId, collectionFor.get(placeId) || "");
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return getUserSaved(userId);
+}
+
+export function mergeUserSaved(userId, incoming) {
+  const current = getUserSaved(userId);
+  const ids = [...new Set([...(current.ids || []), ...((incoming && incoming.ids) || [])])];
+  const collections = { ...current.collections };
+  for (const [name, placeIds] of Object.entries((incoming && incoming.collections) || {})) {
+    if (!Array.isArray(placeIds)) continue;
+    collections[name] = [...new Set([...(collections[name] || []), ...placeIds])];
+  }
+  return saveUserSaved(userId, { ids, collections });
+}
+
+export function getUserPreferences(userId) {
+  const row = db.prepare("SELECT prefs FROM user_preferences WHERE user_id = ?").get(userId);
+  if (!row) return null;
+  try {
+    return JSON.parse(row.prefs);
+  } catch {
+    return null;
+  }
+}
+
+export function saveUserPreferences(userId, prefs) {
+  db.prepare(
+    `INSERT INTO user_preferences (user_id, prefs, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET prefs = excluded.prefs, updated_at = excluded.updated_at`,
+  ).run(userId, JSON.stringify(prefs || {}), new Date().toISOString());
+  return getUserPreferences(userId);
+}
+
+export function getUserSubscription(userId) {
+  const row = db.prepare("SELECT * FROM user_subscriptions WHERE user_id = ?").get(userId);
+  if (!row) return null;
+  return {
+    userId: row.user_id,
+    plan: row.plan,
+    status: row.status,
+    provider: row.provider,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function setUserSubscription(userId, { plan, status, provider }) {
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO user_subscriptions (user_id, plan, status, provider, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, status = excluded.status, provider = excluded.provider, updated_at = excluded.updated_at`,
+  ).run(userId, plan, status, provider, now, now);
+  return getUserSubscription(userId);
+}
+
+export function isUserSubscribed(userId) {
+  const sub = getUserSubscription(userId);
   return Boolean(sub && sub.status === "active");
 }

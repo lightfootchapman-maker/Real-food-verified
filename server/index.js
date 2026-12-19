@@ -5,8 +5,12 @@ import {
   addComment,
   addPlace,
   getPlace,
-  getSubscriber,
+  getUserPreferences,
+  getUserSaved,
   listComments,
+  mergeUserSaved,
+  saveUserPreferences,
+  saveUserSaved,
   clusterMapPlaces,
   compactPlace,
   getPlacesByIds,
@@ -28,7 +32,17 @@ import {
   readToken,
   requireSubscriber,
   startDemoSubscription,
+  subscriptionStatus,
 } from "./billing.js";
+import {
+  authConfig,
+  clearSession,
+  finishGoogleAuth,
+  publicUser,
+  readSessionUser,
+  startDemoAuth,
+  startGoogleAuth,
+} from "./auth.js";
 import { discoverNearby, geocode, haversineKm } from "./geo.js";
 import { classifyIngredients, highlightIngredients, lookupBarcode } from "./scan.js";
 
@@ -55,7 +69,15 @@ console.log(
 );
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "200kb" }));
+
+function requireUser(req, res, next) {
+  const user = readSessionUser(req);
+  if (!user) return res.status(401).json({ error: "Sign in with Google to continue.", code: "auth_required" });
+  req.user = user;
+  next();
+}
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, name: "Real Food Verified" });
@@ -155,25 +177,69 @@ app.post("/api/scan/ingredients", (req, res) => {
   });
 });
 
+app.get("/api/auth/config", (req, res) => {
+  res.json(authConfig(req));
+});
+
+app.get("/api/auth/me", (req, res) => {
+  const user = readSessionUser(req);
+  if (!user) return res.json({ user: null });
+  res.json({
+    user: publicUser(user),
+    saved: getUserSaved(user.id),
+    preferences: getUserPreferences(user.id),
+    subscription: subscriptionStatus(req),
+  });
+});
+
+app.get("/api/auth/google", (req, res) => {
+  startGoogleAuth(req, res);
+});
+
+app.get("/api/auth/google/callback", (req, res) => {
+  void finishGoogleAuth(req, res);
+});
+
+app.post("/api/auth/demo", (req, res) => {
+  startDemoAuth(req, res);
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  clearSession(req, res);
+  res.json({ ok: true });
+});
+
+app.put("/api/account/saved", requireUser, (req, res) => {
+  res.json({ saved: saveUserSaved(req.user.id, req.body || {}) });
+});
+
+app.post("/api/account/migrate", requireUser, (req, res) => {
+  const saved = mergeUserSaved(req.user.id, req.body?.saved || {});
+  let preferences = getUserPreferences(req.user.id);
+  if (!preferences && req.body?.preferences) {
+    preferences = saveUserPreferences(req.user.id, req.body.preferences);
+  }
+  res.json({ saved, preferences, subscription: subscriptionStatus(req) });
+});
+
+app.put("/api/account/preferences", requireUser, (req, res) => {
+  res.json({ preferences: saveUserPreferences(req.user.id, req.body?.preferences || req.body || {}) });
+});
+
 app.get("/api/billing/config", (_req, res) => {
   res.json(billingConfig());
 });
 
 app.get("/api/billing/status", (req, res) => {
-  const token = readToken(req);
-  const subscriber = getSubscriber(token);
-  res.json({
-    active: Boolean(subscriber && subscriber.status === "active"),
-    plan: subscriber?.plan || null,
-    provider: subscriber?.provider || null,
-    mode: billingConfig().mode,
-  });
+  res.json(subscriptionStatus(req));
 });
 
 app.post("/api/billing/demo-subscribe", (req, res) => {
   try {
+    const user = readSessionUser(req);
+    if (!user) return res.status(401).json({ error: "Sign in with Google to manage Real Food Verified Plus.", code: "auth_required" });
     const plan = String(req.body?.plan || "monthly");
-    const subscriber = startDemoSubscription(plan);
+    const subscriber = startDemoSubscription(plan, user);
     res.status(201).json({
       token: subscriber.token,
       plan: subscriber.plan,
@@ -188,7 +254,8 @@ app.post("/api/billing/demo-subscribe", (req, res) => {
 
 app.post("/api/billing/demo-cancel", (req, res) => {
   try {
-    const subscriber = cancelDemoSubscription(readToken(req));
+    const user = readSessionUser(req);
+    const subscriber = cancelDemoSubscription(readToken(req), user);
     res.json({ active: false, status: subscriber.status });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
@@ -264,6 +331,7 @@ app.post("/api/places", requireSubscriber, async (req, res) => {
       marketDays,
       verificationTags,
       verificationNote,
+      submittedBy: req.user?.id || "",
     });
     res.status(201).json({ place });
   } catch (err) {
@@ -286,19 +354,24 @@ app.get("/api/places/:id/comments", (req, res) => {
   res.json({ comments: listComments(req.params.id) });
 });
 
-app.post("/api/places/:id/comments", (req, res) => {
+app.post("/api/places/:id/comments", requireUser, (req, res) => {
   const placeId = req.params.id;
   const place = getPlace(placeId);
   if (!place && !placeId.startsWith("osm-")) {
     return res.status(404).json({ error: "Spot not found." });
   }
-  const author = String(req.body?.author || "").trim() || "Guest";
   const body = String(req.body?.body || "").trim();
   if (body.length < 4) return res.status(400).json({ error: "Write a short comment or tip." });
-  if (author.length > 60 || body.length > 800) {
+  if (body.length > 800) {
     return res.status(400).json({ error: "That comment is too long." });
   }
-  const comment = addComment({ placeId, author, body });
+  const comment = addComment({
+    placeId,
+    author: req.user.name,
+    body,
+    userId: req.user.id,
+    avatarUrl: req.user.avatarUrl,
+  });
   res.status(201).json({ comment, comments: listComments(placeId) });
 });
 

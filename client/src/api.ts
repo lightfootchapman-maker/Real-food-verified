@@ -48,6 +48,8 @@ async function parse<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+const withCookies: RequestInit = { credentials: "include" };
+
 export async function fetchFeed(query: PlaceQuery) {
   return parse<{
     places: Place[];
@@ -103,14 +105,15 @@ export async function submitPlace(
     verificationTags: string[];
     verificationNote: string;
   },
-  token: string,
+  token?: string,
 ) {
   const data = await parse<{ place: Place }>(
     await fetch("/api/places", {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(input),
     }),
@@ -137,6 +140,7 @@ export async function fetchBillingConfig() {
 export async function fetchBillingStatus(token: string | null) {
   return parse<{ active: boolean; plan: string | null; provider: string | null; mode: string }>(
     await fetch("/api/billing/status", {
+      credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
   );
@@ -146,17 +150,19 @@ export async function startDemoSubscription(plan: "monthly" | "annual") {
   return parse<{ token: string; plan: string; status: string; provider: string; mode: string }>(
     await fetch("/api/billing/demo-subscribe", {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ plan }),
     }),
   );
 }
 
-export async function cancelDemoSubscription(token: string) {
+export async function cancelDemoSubscription(token: string | null) {
   return parse<{ active: boolean; status: string }>(
     await fetch("/api/billing/demo-cancel", {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
   );
 }
@@ -168,15 +174,90 @@ export async function fetchComments(placeId: string) {
   return data.comments;
 }
 
-export async function postComment(placeId: string, author: string, body: string) {
+export async function postComment(placeId: string, body: string) {
   const data = await parse<{ comments: Comment[] }>(
     await fetch(`/api/places/${encodeURIComponent(placeId)}/comments`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ author, body }),
+      body: JSON.stringify({ body }),
     }),
   );
   return data.comments;
+}
+
+export type AuthConfig = {
+  googleReady: boolean;
+  demoFallback: boolean;
+  callbackUrl: string;
+  env: string[];
+};
+
+export async function fetchAuthConfig() {
+  return parse<AuthConfig>(await fetch("/api/auth/config", withCookies));
+}
+
+export async function fetchAccount() {
+  return parse<{
+    user: import("./types").AccountUser | null;
+    saved?: { ids: string[]; collections: Record<string, string[]> };
+    preferences?: Record<string, boolean> | null;
+    subscription?: { active: boolean; plan: string | null; provider: string | null; mode: string };
+  }>(await fetch("/api/auth/me", withCookies));
+}
+
+export async function startDemoSignIn(demoKey: string) {
+  return parse<{ user: import("./types").AccountUser; demoKey: string; preview: boolean }>(
+    await fetch("/api/auth/demo", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ demoKey }),
+    }),
+  );
+}
+
+export async function logoutAccount() {
+  return parse<{ ok: boolean }>(
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
+  );
+}
+
+export async function migrateAccount(saved: { ids: string[]; collections: Record<string, string[]> }, preferences: object) {
+  return parse<{
+    saved: { ids: string[]; collections: Record<string, string[]> };
+    preferences: Record<string, boolean> | null;
+    subscription: { active: boolean; plan: string | null };
+  }>(
+    await fetch("/api/account/migrate", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ saved, preferences }),
+    }),
+  );
+}
+
+export async function saveAccountSaved(saved: { ids: string[]; collections: Record<string, string[]> }) {
+  return parse<{ saved: { ids: string[]; collections: Record<string, string[]> } }>(
+    await fetch("/api/account/saved", {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(saved),
+    }),
+  );
+}
+
+export async function saveAccountPreferences(preferences: object) {
+  return parse<{ preferences: Record<string, boolean> }>(
+    await fetch("/api/account/preferences", {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preferences }),
+    }),
+  );
 }
 
 export type HomeSections = {
