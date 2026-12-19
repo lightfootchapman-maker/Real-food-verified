@@ -146,6 +146,9 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) {
     badges.push({ key: "maybe", label: "Maybe Seed Oil Free", className: "badge-maybe" });
   }
+  if (place.seedOilFreeLevel === "Unverified") {
+    badges.push({ key: "seed-unverified", label: "Seed Oil Status: Unverified", className: "badge-verify" });
+  }
   if (place.organicStatus && place.organicStatus !== "Not Specified") {
     badges.push({ key: "organic-status", label: place.organicStatus, className: "badge-organic" });
   } else if (place.categories.includes("organic")) {

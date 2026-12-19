@@ -43,16 +43,15 @@
     "cookingOils": "Beef Tallow, Butter, Olive Oil, Coconut Oil",
     "organicStatus": "Organic Ingredients",
     "organicDetails": "We are LA's first Regenerative Kitchen & Brewery supporting local regenerative and organic farmers who make it their life's mission to partner with nature to regenerate the...",
-    "seedOilFreeLevel": "Maybe",
+    "seedOilFreeLevel": "Unverified",
     "refinedSugarFree": "Not Specified",
     "sourceUrl": "https://localfats.com/map/sage-regenerative-kitchen-brewery-echo-park-los-angeles-ca",
     "website": "https://sageregenkitchen.com",
     "notes": "Maybe: Uses Beef Tallow, Butter, Olive Oil, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed.",
     "extraCategories": [
-      "maybe",
       "organic"
     ],
-    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow, Butter, Olive Oil, Coconut Oil. We are LA's first Regenerative Kitchen & Brewery supporting local regenerative and organic farmers who make it their life's mission to partner with nature to regenerate the... Maybe: Uses Beef Tallow, Butter, Olive Oil, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. Source: https://localfats.com/map/sage-regenerative-kitchen-brewery-echo-park-los-angeles-ca"
+    "verificationNote": "Seed oil status: Unverified. Cooking oils: Beef Tallow, Butter, Olive Oil, Coconut Oil. We are LA's first Regenerative Kitchen & Brewery supporting local regenerative and organic farmers who make it their life's mission to partner with nature to regenerate the... Maybe: Uses Beef Tallow, Butter, Olive Oil, Coconut Oil for frying or select dishes, but full-kitchen 100% seed-oil-free status across all sauces/dressings is not confirmed. Source: https://localfats.com/map/sage-regenerative-kitchen-brewery-echo-park-los-angeles-ca"
   },
   {
     "id": "curated-018",
@@ -380,5 +379,23 @@
       "seed_oil_free"
     ],
     "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil. Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil Source: https://localfats.com/map/true-food-kitchen-seaholm-residences-austin-tx"
+  },
+  {
+    "id": "curated-164",
+    "brand": "Cafe Gratitude",
+    "venueType": "Restaurant",
+    "zip": "90004",
+    "cookingOils": "Not Specified",
+    "organicStatus": "Organic Ingredients",
+    "organicDetails": "Official website states 100% organic plant-based meals.",
+    "seedOilFreeLevel": "Unverified",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://www.cafegratitude.com/pages/locations",
+    "website": "https://www.cafegratitude.com/",
+    "notes": "Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site.",
+    "extraCategories": [
+      "organic"
+    ],
+    "verificationNote": "Seed oil status: Unverified. Cooking oils: Not Specified. Official website states 100% organic plant-based meals. Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site. Source: https://www.cafegratitude.com/pages/locations"
   }
 ]

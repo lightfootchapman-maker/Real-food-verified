@@ -278,23 +278,61 @@ export async function fetchAuthConfig() {
 }
 
 export async function fetchAccount() {
-  return parse<{
+  const data = await parse<{
     user: import("./types").AccountUser | null;
     saved?: { ids: string[]; collections: Record<string, string[]> };
     preferences?: Record<string, boolean> | null;
     subscription?: BillingStatus;
   }>(await apiFetch("/api/auth/me", withCookies));
+  if (data.user) {
+    const { writeLocalAccount } = await import("./accountAuth");
+    writeLocalAccount({
+      id: data.user.id,
+      email: data.user.email,
+      name: data.user.name,
+      avatarUrl: data.user.avatarUrl || "",
+      provider: data.user.provider || "email",
+      preview: Boolean(data.user.preview),
+    });
+    return data;
+  }
+  const { readLocalAccount } = await import("./accountAuth");
+  const local = readLocalAccount();
+  return local ? { ...data, user: local } : data;
 }
 
-export async function startEmailSignIn(email: string) {
-  return parse<{ user: import("./types").AccountUser }>(
+export async function startEmailSignIn(email: string, name?: string) {
+  const result = await parse<{ user: import("./types").AccountUser }>(
     await apiFetch("/api/auth/email", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, name }),
     }),
   );
+  const { writeLocalAccount } = await import("./accountAuth");
+  writeLocalAccount({
+    id: result.user.id,
+    email: result.user.email,
+    name: result.user.name,
+    avatarUrl: result.user.avatarUrl || "",
+    provider: result.user.provider || "email",
+    preview: Boolean(result.user.preview),
+  });
+  return result;
+}
+
+export async function startLocalGoogleSignIn(user: import("./types").AccountUser) {
+  const { writeLocalAccount } = await import("./accountAuth");
+  writeLocalAccount({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatarUrl: user.avatarUrl || "",
+    provider: user.provider || "google",
+    preview: false,
+  });
+  return { user };
 }
 
 export async function fetchVerifications() {
@@ -351,9 +389,12 @@ export async function startDemoSignIn(demoKey: string) {
 }
 
 export async function logoutAccount() {
-  return parse<{ ok: boolean }>(
+  const result = await parse<{ ok: boolean }>(
     await apiFetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   );
+  const { writeLocalAccount } = await import("./accountAuth");
+  writeLocalAccount(null);
+  return result;
 }
 
 export async function migrateAccount(saved: { ids: string[]; collections: Record<string, string[]> }, preferences: object) {

@@ -335,13 +335,14 @@ export async function handleOffline(path: string, init?: RequestInit) {
     const body = await bodyOf(init);
     const email = String(body.email || "").trim().toLowerCase();
     if (!email || !email.includes("@")) return error("Enter a valid email address.", 400);
+    const name = String(body.name || "").trim() || email.split("@")[0];
     const user = {
       id: `email-${email}`,
       email,
-      name: email.split("@")[0],
+      name,
       avatarUrl: "",
       provider: "email",
-      preview: true,
+      preview: false,
     };
     writeUser(user);
     return json({ user });

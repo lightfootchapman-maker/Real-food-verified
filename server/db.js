@@ -352,6 +352,7 @@ function applyCuratedEnrichment() {
       if (!current) continue;
       const categories = [...new Set([...(current.categories || []), ...(extra.extraCategories || [])])].filter((cat) => {
         if (extra.seedOilFreeLevel === "Maybe") return cat !== "seed_oil_free";
+        if (extra.seedOilFreeLevel === "Unverified") return cat !== "seed_oil_free" && cat !== "maybe";
         if (extra.seedOilFreeLevel === "Certified 100% Seed Oil Free" || extra.seedOilFreeLevel === "100% Seed Oil Free") {
           return cat !== "maybe";
         }

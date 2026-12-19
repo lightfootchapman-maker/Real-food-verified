@@ -193,10 +193,11 @@ export function startEmailAuth(req, res) {
     res.status(400).json({ error: "Enter a valid email address." });
     return;
   }
+  const name = String(req.body?.name || "").trim() || email.split("@")[0];
   const user = upsertUser({
     googleSub: `email:${email}`,
     email,
-    name: email.split("@")[0],
+    name,
     avatarUrl: "",
     provider: "email",
   });
@@ -212,6 +213,6 @@ export function publicUser(user) {
     name: user.name,
     avatarUrl: user.avatarUrl,
     provider: user.provider,
-    preview: user.provider === "demo" || user.provider === "email",
+    preview: user.provider === "demo",
   };
 }

@@ -20,10 +20,11 @@ import {
   requestPlaceVerification,
   resolveVerificationRequest,
   setPlaceVerified,
-  startDemoSignIn,
   startEmailSignIn,
+  startLocalGoogleSignIn,
   type AuthConfig,
 } from "./api";
+import { canUseGoogleIdentity, isNativeAppShell, signInWithGoogleIdentity } from "./accountAuth";
 import { CATEGORIES, categoryLabel, placeIconKind } from "./categories";
 import { evidenceLevel } from "./evidence";
 import { PlaceIcon } from "./icons";
@@ -61,7 +62,6 @@ import {
 import type { AccountUser, AppTab, CategoryId, MapBounds, MapPlace, Place, PlaceCounts, RadiusMiles, SortMode, ViewMode } from "./types";
 
 const TOKEN_KEY = "real-food-verified-token";
-const DEMO_KEY = "real-food-verified-demo-key";
 const EMPTY_COUNTS: PlaceCounts = {
   all: 0,
   organic: 0,
@@ -186,6 +186,7 @@ export default function App() {
   const loadingMore = useRef(false);
   const isMember = Boolean(memberPlan);
   const isOwner = isOwnerEmail(user?.email);
+  const googleReady = canUseGoogleIdentity() || (Boolean(authConfig?.googleReady) && Boolean(window.__RFV_HAS_API__) && !isNativeAppShell());
   const originPoint = origin || userLocation;
   const saved = useMemo(() => new Set(savedState.ids), [savedState.ids]);
   const verifiedIdList = useMemo(() => [...verifiedIds], [verifiedIds]);
@@ -615,8 +616,11 @@ export default function App() {
     }
   }
 
-  async function signInWithEmail(email: string) {
-    await startEmailSignIn(email);
+  async function signInWithEmail(email: string, name: string) {
+    const trimmed = email.trim();
+    if (!trimmed.includes("@")) throw new Error("Enter a valid email address.");
+    await startEmailSignIn(trimmed, name.trim());
+    setSignInOpen(false);
     await hydrateAccount();
     await refreshVerifications();
   }
@@ -691,20 +695,21 @@ export default function App() {
     try {
       const config = authConfig || (await fetchAuthConfig());
       setAuthConfig(config);
-      if (config.googleReady) {
+      if (canUseGoogleIdentity()) {
+        const googleUser = await signInWithGoogleIdentity();
+        await startLocalGoogleSignIn(googleUser);
+        setSignInOpen(false);
+        await hydrateAccount();
+        await refreshVerifications();
+        return;
+      }
+      if (config.googleReady && window.__RFV_HAS_API__ && !isNativeAppShell()) {
         window.location.href = apiUrl("/api/auth/google");
         return;
       }
-      let demoKey = localStorage.getItem(DEMO_KEY);
-      if (!demoKey) {
-        demoKey = crypto.randomUUID();
-        localStorage.setItem(DEMO_KEY, demoKey);
-      }
-      await startDemoSignIn(demoKey);
-      setSignInOpen(false);
-      await hydrateAccount();
+      setSignInError("Google sign-in cannot finish in this app yet. Continue with the email on your Google account.");
     } catch (err) {
-      setSignInError(err instanceof Error ? err.message : "Could not sign in.");
+      setSignInError(err instanceof Error ? err.message : "Could not sign in. Continue with email instead.");
     } finally {
       setSignInBusy(false);
     }
@@ -991,7 +996,7 @@ export default function App() {
         <ProfileScreen
           prefs={prefs}
           user={user}
-          googleReady={Boolean(authConfig?.googleReady)}
+          googleReady={googleReady}
           isMember={isMember}
           memberPlan={memberPlan}
           trialEndsAt={memberTrialEndsAt}
@@ -1051,7 +1056,7 @@ export default function App() {
 
       {signInOpen && (
         <SignInModal
-          googleReady={Boolean(authConfig?.googleReady)}
+          googleReady={googleReady}
           error={signInError}
           busy={signInBusy}
           onClose={() => {
@@ -1059,6 +1064,7 @@ export default function App() {
             setResumeTrendingSubmit(false);
           }}
           onContinue={() => void continueWithGoogle()}
+          onEmailSignIn={signInWithEmail}
         />
       )}
 

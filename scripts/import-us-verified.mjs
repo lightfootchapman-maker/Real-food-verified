@@ -5,6 +5,7 @@ import zipcodes from "zipcodes";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourcePath = path.join(root, "server/data/us-seed-oil-free-restaurants.json");
+const organicPath = path.join(root, "server/data/us-organic-restaurants.json");
 const curatedPath = path.join(root, "server/data/curated.json");
 const outPath = path.join(root, "server/data/us-verified.json");
 
@@ -87,6 +88,113 @@ function seedRank(level) {
   return 0;
 }
 
+function confirmedSeedOilFree(level) {
+  return level === "Certified 100% Seed Oil Free" || level === "100% Seed Oil Free" || level === "Certified";
+}
+
+function needsUnverifiedSeedOil(record) {
+  if (record.app_pin_category === "Organic (Not Seed Oil Free)") return true;
+  return !confirmedSeedOilFree(record.seed_oil_free_level);
+}
+
+function scrubScout(value) {
+  return String(value || "")
+    .replace(/seed oil scout/gi, "")
+    .replace(/\bSOS\b/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function addressKey(record) {
+  return `${normalize(record.name)}|${normalize(record.full_address || record.street_address || record.address)}`;
+}
+
+function cityKey(record) {
+  return `${normalize(record.name)}|${normalize(record.city)}|${normalize(record.state || record.region)}`;
+}
+
+function mergeOrganicRestaurants(seedOilRows, organicRows) {
+  const byAddress = new Map();
+  const byCity = new Map();
+  seedOilRows.forEach((record, index) => {
+    const address = addressKey(record);
+    if (address.split("|")[1]) byAddress.set(address, index);
+    const city = cityKey(record);
+    const list = byCity.get(city) || [];
+    list.push(index);
+    byCity.set(city, list);
+  });
+
+  const merged = seedOilRows.map((record) => ({ ...record }));
+  let upgraded = 0;
+  let added = 0;
+
+  for (const organic of organicRows) {
+    let index = -1;
+    const address = addressKey(organic);
+    if (address.split("|")[1] && byAddress.has(address)) index = byAddress.get(address);
+    if (index < 0) {
+      const candidates = byCity.get(cityKey(organic)) || [];
+      if (candidates.length === 1) index = candidates[0];
+      else if (candidates.length > 1) {
+        const street = normalize(organic.street_address || organic.full_address);
+        const streetMatch = candidates.find((candidate) => {
+          const existingStreet = normalize(merged[candidate].street_address || merged[candidate].full_address);
+          return street && existingStreet && (existingStreet.includes(street) || street.includes(existingStreet));
+        });
+        if (streetMatch != null) index = streetMatch;
+      }
+    }
+
+    const organicStatus = organic.organic_status || "Organic Ingredients";
+    const unverified = needsUnverifiedSeedOil(organic);
+    if (index >= 0) {
+      const current = merged[index];
+      const keepConfirmed = confirmedSeedOilFree(current.seed_oil_free_level);
+      merged[index] = {
+        ...current,
+        organic_status: organicStatus,
+        organic_details: scrubScout(organic.organic_details || current.organic_details),
+        cooking_oils: current.cooking_oils || organic.cooking_oils || "",
+        website: current.website || organic.website || "",
+        source_url: current.source_url || organic.source_url || "",
+        notes: scrubScout(current.notes || organic.notes || ""),
+        seed_oil_free_level: keepConfirmed
+          ? current.seed_oil_free_level
+          : unverified
+            ? "Unverified"
+            : organic.seed_oil_free_level || current.seed_oil_free_level,
+        app_pin_category: keepConfirmed ? current.app_pin_category || organic.app_pin_category : organic.app_pin_category,
+        organic: true,
+      };
+      upgraded += 1;
+      continue;
+    }
+
+    const next = {
+      ...organic,
+      organic_status: organicStatus,
+      organic_details: scrubScout(organic.organic_details),
+      notes: scrubScout(organic.notes),
+      seed_oil_free_level: confirmedSeedOilFree(organic.seed_oil_free_level)
+        ? organic.seed_oil_free_level
+        : unverified
+          ? "Unverified"
+          : organic.seed_oil_free_level,
+      organic: true,
+    };
+    const nextIndex = merged.length;
+    merged.push(next);
+    const nextAddress = addressKey(next);
+    if (nextAddress.split("|")[1]) byAddress.set(nextAddress, nextIndex);
+    const nextCity = cityKey(next);
+    byCity.set(nextCity, [...(byCity.get(nextCity) || []), nextIndex]);
+    added += 1;
+  }
+
+  return { merged, upgraded, added };
+}
+
 function zip5(value) {
   const digits = String(value || "").replace(/\D/g, "");
   if (digits.length === 5) return digits;
@@ -128,7 +236,10 @@ function categoriesFor(record) {
     categories.push("seed_oil_free");
   }
   if (record.seed_oil_free_level === "Maybe") categories.push("maybe");
-  if (["Certified Organic", "Organic Ingredients", "Partially Organic"].includes(record.organic_status)) {
+  if (
+    record.organic === true ||
+    ["Certified Organic", "Organic Ingredients", "Partially Organic"].includes(record.organic_status)
+  ) {
     categories.push("organic");
   }
   if (record.category === "Bakery") categories.push("bakery");
@@ -140,7 +251,8 @@ function categoriesFor(record) {
 
 function highlightsFor(record) {
   const highlights = [];
-  if (record.seed_oil_free_level) highlights.push(record.seed_oil_free_level);
+  if (record.seed_oil_free_level === "Unverified") highlights.push("Seed Oil Status: Unverified");
+  else if (record.seed_oil_free_level) highlights.push(record.seed_oil_free_level);
   if (record.organic_status && record.organic_status !== "Not Specified") highlights.push(record.organic_status);
   if (record.category === "Bakery") highlights.push("Bakery");
   if (record.refined_sugar_free === "Yes") highlights.push("Refined Sugar Free");
@@ -153,6 +265,8 @@ function verificationNote(record) {
   const parts = [];
   if (record.seed_oil_free_level === "Maybe") {
     parts.push("Maybe Seed Oil Free.");
+  } else if (record.seed_oil_free_level === "Unverified") {
+    parts.push("Seed oil status: Unverified.");
   } else if (record.seed_oil_free_level) {
     parts.push(`${record.seed_oil_free_level}.`);
   }
@@ -186,6 +300,9 @@ function overlapsCurated(record, curated) {
   const address = normalize(record.street_address || record.full_address);
   const number = streetNumber(record.street_address || record.full_address);
   return curated.find((place) => {
+    const curatedCats = place.categories || [];
+    const curatedIsMarketOrGrocer = curatedCats.includes("farmers_market") || curatedCats.includes("organic_grocery");
+    if (curatedIsMarketOrGrocer && normalize(place.name) !== normalize(record.name)) return false;
     if (!namesMatch(place.name, record.name)) return false;
     const placeCity = normalize(place.city);
     const placeAddress = normalize(place.address);
@@ -197,7 +314,10 @@ function overlapsCurated(record, curated) {
   });
 }
 
-const source = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
+const seedOilSource = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
+const organicSource = fs.existsSync(organicPath) ? JSON.parse(fs.readFileSync(organicPath, "utf8")) : [];
+const organicMerge = mergeOrganicRestaurants(seedOilSource, organicSource);
+const source = organicMerge.merged;
 const curated = JSON.parse(fs.readFileSync(curatedPath, "utf8"));
 const previousPlaces = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, "utf8")) : [];
 const previousByKey = new Map(
@@ -287,6 +407,10 @@ console.log(
   JSON.stringify(
     {
       source: source.length,
+      seedOilSource: seedOilSource.length,
+      organicSource: organicSource.length,
+      organicUpgraded: organicMerge.upgraded,
+      organicAdded: organicMerge.added,
       imported: imported.length,
       skippedOverlaps: skipped.length,
       accounted: imported.length + skipped.length,

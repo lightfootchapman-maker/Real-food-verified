@@ -19,7 +19,7 @@ type Props = {
   onSubscribe: () => void;
   onEndMembership: () => void;
   onAddSpot: () => void;
-  onEmailSignIn: (email: string) => Promise<void>;
+  onEmailSignIn: (email: string, name: string) => Promise<void>;
   pendingRequests: VerificationRequest[];
   onApproveRequest: (request: VerificationRequest) => void;
   onRejectRequest: (request: VerificationRequest) => void;
@@ -47,6 +47,7 @@ export function ProfileScreen({
   onOpenRequestPlace,
 }: Props) {
   const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
   const owner = isOwnerEmail(user?.email);
@@ -86,7 +87,7 @@ export function ProfileScreen({
                   {user.provider === "email"
                     ? "Signed in with email"
                     : user.preview
-                      ? "Preview Google account. Real Google sign-in activates when OAuth keys are added."
+                      ? "Preview account"
                       : "Signed in with Google"}
                 </p>
                 {owner && <p className="owner-badge">Owner Account</p>}
@@ -101,11 +102,11 @@ export function ProfileScreen({
             <h2>Your account</h2>
             <p className="fine-print">
               {googleReady
-                ? "Continue with Google to keep saved collections, preferences, comments, and Plus on your account."
-                : "Google OAuth keys are not configured yet. Continue with a preview Google account to test the signed-in flow."}
+                ? "Sign in with Google, or continue with the email on your Google account."
+                : "Google sign-in cannot finish in this app yet. Continue with the email on your Google account and a display name. Your session stays on this device."}
             </p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
-              Continue with Google
+              Sign in with Google
             </button>
             <form
               className="email-signin"
@@ -113,25 +114,35 @@ export function ProfileScreen({
                 event.preventDefault();
                 setEmailBusy(true);
                 setEmailError("");
-                void onEmailSignIn(email)
+                void onEmailSignIn(email, displayName)
                   .catch((err) => setEmailError(err instanceof Error ? err.message : "Could not sign in."))
                   .finally(() => setEmailBusy(false));
               }}
             >
               <label>
-                Profile email sign-in
+                Display name
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  placeholder="Your name"
+                  autoComplete="name"
+                />
+              </label>
+              <label>
+                Google account email
                 <input
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@email.com"
+                  placeholder="you@gmail.com"
                   autoComplete="email"
                   required
                 />
               </label>
               {emailError && <p className="form-error">{emailError}</p>}
               <button type="submit" className="btn btn-secondary" disabled={emailBusy}>
-                {emailBusy ? "Signing in…" : "Sign in with email"}
+                {emailBusy ? "Signing in…" : "Continue with Email"}
               </button>
             </form>
           </>
@@ -178,7 +189,7 @@ export function ProfileScreen({
         </p>
         {!user && (
           <button type="button" className="btn btn-secondary" onClick={onSignIn}>
-            Continue with Google to sync preferences
+            Sign in to sync preferences
           </button>
         )}
         <div className="pref-grid">
@@ -223,7 +234,7 @@ export function ProfileScreen({
         <div className="scan-actions">
           {!user ? (
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
-              Continue with Google to manage Plus
+              Sign in to manage Plus
             </button>
           ) : isMember ? (
             <button type="button" className="btn btn-ghost" onClick={onEndMembership}>

@@ -181,7 +181,13 @@ export function PlaceDetail({
           </p>
           {place.seedOilFreeLevel && (
             <p>
-              <strong>Seed oil classification:</strong> {place.seedOilFreeLevel}
+              <strong>{place.seedOilFreeLevel === "Unverified" ? "Seed oil status:" : "Seed oil classification:"}</strong>{" "}
+              {place.seedOilFreeLevel}
+            </p>
+          )}
+          {place.organicStatus && place.organicStatus !== "Not Specified" && (
+            <p>
+              <strong>Organic:</strong> {place.organicStatus}
             </p>
           )}
           <p>
