@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --cinnamon: #a65d3b;
   --cinnamon-deep: #8a4c30;
   --cinnamon-soft: #b56b48;
@@ -20,7 +21,10 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: radial-gradient(circle at top, #fffaf3, var(--cream) 42%, #f0e4d2); }
-button, input, select, textarea { font: inherit; }
+button, input, select, textarea {
+  font: inherit;
+  color: var(--espresso);
+}
 a { color: var(--cinnamon-deep); }
 .sr-only {
   position: absolute;
@@ -120,7 +124,9 @@ a { color: var(--cinnamon-deep); }
 .btn {
   border-radius: 999px;
   padding: 10px 14px;
+  font-size: 1rem;
   font-weight: 700;
+  color: var(--espresso);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -273,10 +279,12 @@ a { color: var(--cinnamon-deep); }
 }
 
 .place-card {
+  flex-shrink: 0;
   border: 1px solid var(--tan);
   background: #fffdf9;
   border-radius: 16px;
-  padding: 12px;
+  padding: 14px;
+  color: var(--espresso);
 }
 
 .place-card-main {
@@ -286,7 +294,20 @@ a { color: var(--cinnamon-deep); }
   border: 0;
   padding: 0;
   cursor: pointer;
-  color: inherit;
+  color: var(--espresso);
+}
+
+.place-card h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--espresso);
+}
+
+.place-meta,
+.place-highlight {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--espresso-soft);
 }
 
 .place-card-top, .detail-head, .map-carousel-head {
@@ -296,7 +317,7 @@ a { color: var(--cinnamon-deep); }
   align-items: flex-start;
 }
 
-.place-meta, .place-highlight, .detail-address, .detail-notes, .fine-print {
+.detail-address, .detail-notes, .fine-print {
   color: var(--muted);
 }
 
@@ -307,7 +328,8 @@ a { color: var(--cinnamon-deep); }
 .badge {
   border-radius: 999px;
   padding: 3px 8px;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
   font-weight: 700;
   background: var(--cream-deep);
   color: var(--espresso);
@@ -643,7 +665,24 @@ a { color: var(--cinnamon-deep); }
   .stage { grid-template-columns: 1fr; padding: 0 10px 12px; }
   .map-pane, .map-canvas { min-height: 0; height: 100%; }
   .feed-pane { height: auto; max-height: none; flex: 1; }
-  .view-feed .stage { overflow: hidden; }
+  .app.view-feed.is-mobile {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .view-feed.is-mobile .stage {
+    overflow: visible;
+    flex: none;
+    min-height: auto;
+  }
+  .view-feed.is-mobile .feed-pane {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    flex: none;
+    gap: 12px;
+    padding-bottom: 100px;
+  }
   .view-map.is-mobile {
     height: 100dvh;
     overflow: hidden;
@@ -667,7 +706,6 @@ a { color: var(--cinnamon-deep); }
     gap: 4px 8px;
     padding: 6px 8px;
   }
-  .feed-pane { max-height: calc(100dvh - 240px); }
   .detail-drawer {
     left: 8px;
     right: 8px;
@@ -766,7 +804,16 @@ a { color: var(--cinnamon-deep); }
   text-align: left;
   color: var(--espresso);
 }
-.discover-card span, .discover-card small, .saved-card small { color: var(--muted); }
+.discover-card strong, .saved-card strong, .product-card h3, .trending-spot-main strong {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--espresso);
+}
+.discover-card span, .discover-card small, .saved-card small, .saved-card span, .product-card p, .product-card small, .trending-spot-main small {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--espresso-soft);
+}
 .trending-entry {
   width: 100%;
   margin: 4px 0 16px;
@@ -829,10 +876,9 @@ a { color: var(--cinnamon-deep); }
   border: 0;
   background: transparent;
   text-align: left;
-  color: inherit;
+  color: var(--espresso);
 }
 .trending-spot-main span { display: grid; }
-.trending-spot-main small { color: var(--muted); }
 
 .scan-form, .profile-card, .saved-filters { display: grid; gap: 10px; margin-top: 16px; }
 .saved-filters { grid-template-columns: 1fr 1fr; }
@@ -864,7 +910,7 @@ a { color: var(--cinnamon-deep); }
   border: 0;
   background: transparent;
   text-align: left;
-  color: inherit;
+  color: var(--espresso);
 }
 .profile-card { padding: 16px; margin-top: 16px; }
 .account-card { gap: 12px; }

@@ -320,7 +320,7 @@ export default function App() {
           setPage((current) => current + 1);
         }
       },
-      { root, rootMargin: "240px" },
+      { root: null, rootMargin: "240px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
