@@ -28,26 +28,32 @@ function tagLabel(id: string) {
   return VERIFY_OPTIONS.find((option) => option.id === id)?.label ?? id;
 }
 
+function placeCategories(place: Place) {
+  return Array.isArray(place.categories) ? place.categories : [];
+}
+
 function isRestaurant(place: Place) {
+  const categories = placeCategories(place);
   return (
     place.source === "us-verified" ||
-    place.categories.includes("seed_oil_free") ||
-    place.categories.includes("organic") ||
-    place.categories.includes("maybe") ||
-    place.categories.includes("bakery") ||
+    categories.includes("seed_oil_free") ||
+    categories.includes("organic") ||
+    categories.includes("maybe") ||
+    categories.includes("bakery") ||
     place.venueType === "Restaurant" ||
     place.venueType === "Bakery"
   );
 }
 
 function isFarmProfile(place: Place) {
+  const categories = placeCategories(place);
   return (
     place.source === "us-farm" ||
     place.venueType === "Farm" ||
-    place.categories.includes("raw_dairy") ||
-    place.categories.includes("grass_fed_beef") ||
-    place.categories.includes("chicken") ||
-    place.categories.includes("pork")
+    categories.includes("raw_dairy") ||
+    categories.includes("grass_fed_beef") ||
+    categories.includes("chicken") ||
+    categories.includes("pork")
   );
 }
 
@@ -206,7 +212,13 @@ export function PlaceDetail({
           {place.seedOilFreeLevel && (
             <p>
               <strong>{verified ? "Seed oil classification:" : "Listed seed oil claim:"}</strong>{" "}
-              {displayDirectoryText(verified ? place.seedOilFreeLevel : `${place.seedOilFreeLevel} · awaiting RFV verification`)}
+              {displayDirectoryText(
+                place.communityReported
+                  ? "Community Reported · Unverified"
+                  : verified
+                    ? place.seedOilFreeLevel
+                    : `${place.seedOilFreeLevel} · awaiting RFV verification`,
+              )}
             </p>
           )}
           {place.organicStatus && place.organicStatus !== "Not Specified" && (
@@ -231,7 +243,7 @@ export function PlaceDetail({
       {isFarmProfile(place) && (
         <section className="farm-section">
           <p className="eyebrow">Farm and dairy details</p>
-          {place.categories.includes("raw_dairy") && (
+          {placeCategories(place).includes("raw_dairy") && (
             <p className="safety-note">
               Raw milk notice: unpasteurized milk can contain harmful pathogens, even when it comes from a careful farm. Real Food Verified listing or testing information is not a guarantee of safety. Check local rules before buying or drinking raw milk.
             </p>
@@ -322,21 +334,21 @@ export function PlaceDetail({
             <strong>Notes:</strong> {displayDirectoryText(place.notes)}
           </p>
         )}
-        {place.categories.includes("organic_grocery") && place.brand && (
+        {placeCategories(place).includes("organic_grocery") && place.brand && (
           <p>
             <strong>Chain or network:</strong> {place.brand}
           </p>
         )}
-        {place.categories.includes("organic_grocery") && place.venueType && (
+        {placeCategories(place).includes("organic_grocery") && place.venueType && (
           <p>
             <strong>Store type:</strong> {place.venueType}
           </p>
         )}
       </section>
 
-      {place.highlights.length > 0 && (
+      {(place.highlights || []).length > 0 && (
         <ul className="highlight-list">
-          {place.highlights
+          {(place.highlights || [])
             .filter(
               (item) =>
                 item !== place.productsDetail &&

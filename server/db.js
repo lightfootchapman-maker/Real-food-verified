@@ -114,6 +114,7 @@ ensureColumn("places", "source_label", "TEXT");
 ensureColumn("places", "last_verified", "TEXT");
 ensureColumn("places", "corn_soy_free_eggs", "INTEGER");
 ensureColumn("places", "game_meat_standards", "TEXT");
+ensureColumn("places", "community_reported", "INTEGER");
 ensureColumn("subscribers", "trial_ends_at", "TEXT");
 db.prepare(
   "UPDATE places SET last_verified = created_at WHERE source = 'community' AND (last_verified IS NULL OR last_verified = '')",
@@ -237,6 +238,7 @@ function rowToPlace(row) {
     lastVerified: row.last_verified || "",
     cornSoyFreeEggs: Boolean(row.corn_soy_free_eggs),
     gameMeatStandards: row.game_meat_standards || "",
+    communityReported: Boolean(row.community_reported),
   });
 }
 
@@ -270,8 +272,8 @@ const insertPlace = db.prepare(`
     highlights, website, notes, market_days, featured, source, created_at,
     verification_tags, verification_note, brand, venue_type, zip, cooking_oils,
     organic_status, organic_details, seed_oil_free_level, refined_sugar_free, source_url,
-    phone, products_detail, fulfillment, source_label, last_verified, corn_soy_free_eggs, game_meat_standards
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    phone, products_detail, fulfillment, source_label, last_verified, corn_soy_free_eggs, game_meat_standards, community_reported
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 function datesBySource(source) {
@@ -319,6 +321,7 @@ function writePlace(place, source, createdAt) {
     lastVerified,
     place.cornSoyFreeEggs ? 1 : 0,
     place.gameMeatStandards || "",
+    place.communityReported ? 1 : 0,
   );
 }
 
@@ -765,6 +768,7 @@ export function compactPlace(place) {
     cookingOils: place.cookingOils || "",
     cornSoyFreeEggs: Boolean(place.cornSoyFreeEggs),
     photoUrl: place.photoUrl || "",
+    communityReported: Boolean(place.communityReported),
   };
 }
 
@@ -863,6 +867,7 @@ function compactHomePlace(place) {
     rfvVerified: Boolean(place.rfvVerified),
     phone: place.phone || "",
     cookingOils: place.cookingOils || "",
+    communityReported: Boolean(place.communityReported),
   };
 }
 

@@ -1,5 +1,23 @@
 [
   {
+    "id": "curated-164",
+    "brand": "Cafe Gratitude",
+    "venueType": "Restaurant",
+    "zip": "90004",
+    "cookingOils": "Not Specified",
+    "organicStatus": "Organic Ingredients",
+    "organicDetails": "Official website states 100% organic plant-based meals.",
+    "seedOilFreeLevel": "Unverified",
+    "refinedSugarFree": "Not Specified",
+    "sourceUrl": "https://www.cafegratitude.com/pages/locations",
+    "website": "https://www.cafegratitude.com/",
+    "notes": "Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site.",
+    "extraCategories": [
+      "organic"
+    ],
+    "verificationNote": "Seed oil status: Unverified. Cooking oils: Not Specified. Official website states 100% organic plant-based meals. Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site. Source: https://www.cafegratitude.com/pages/locations"
+  },
+  {
     "id": "curated-017",
     "brand": "Independent",
     "venueType": "Restaurant",
@@ -27,13 +45,13 @@
     "organicDetails": "",
     "seedOilFreeLevel": "100% Seed Oil Free",
     "refinedSugarFree": "Not Specified",
-    "sourceUrl": "https://republiquela.com/",
+    "sourceUrl": "",
     "website": "https://republiquela.com/",
-    "notes": "Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow).",
+    "notes": "romantic-restaurants list says Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow).",
     "extraCategories": [
       "seed_oil_free"
     ],
-    "verificationNote": "100% Seed Oil Free. Cooking oils: Butter, Olive Oil, Duck Fat, Clarified Butter. Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow). Source: https://republiquela.com/"
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Butter, Olive Oil, Duck Fat, Clarified Butter. romantic-restaurants list says Republique's pastries use European butter and savory dishes use olive oil, duck fat, and clarified butter. Duplicate listing merged: https://localfats.com/map/republique-los-angeles lists it as Maybe (Beef Tallow)."
   },
   {
     "id": "curated-021",
@@ -172,13 +190,13 @@
     "organicDetails": "",
     "seedOilFreeLevel": "Maybe",
     "refinedSugarFree": "Not Specified",
-    "sourceUrl": "https://www.auchevalnyc.com/",
+    "sourceUrl": "",
     "website": "https://www.auchevalnyc.com/",
-    "notes": "Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed.",
+    "notes": "Maybe: NYC list says the fryer is filled with beef tallow (chicken, fries, nachos), but own review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed.",
     "extraCategories": [
       "maybe"
     ],
-    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow (fryer). Maybe: The fryer is filled with beef tallow (chicken, fries, nachos), but a review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed. Source: https://www.auchevalnyc.com/"
+    "verificationNote": "Maybe Seed Oil Free. Cooking oils: Beef Tallow (fryer). Maybe: NYC list says the fryer is filled with beef tallow (chicken, fries, nachos), but own review rates Au Cheval 3.2/5 ('Dine Cautiously'), so other kitchen oils are not confirmed."
   },
   {
     "id": "curated-008",
@@ -318,13 +336,13 @@
     "organicDetails": "",
     "seedOilFreeLevel": "100% Seed Oil Free",
     "refinedSugarFree": "Not Specified",
-    "sourceUrl": "https://www.supperrestaurant.com/",
+    "sourceUrl": "",
     "website": "https://www.supperrestaurant.com/",
-    "notes": "Rated 5/5: the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil.",
+    "notes": "NYC list (rated 5/5) says the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil.",
     "extraCategories": [
       "seed_oil_free"
     ],
-    "verificationNote": "100% Seed Oil Free. Cooking oils: Grass-Fed Butter, Extra Virgin Olive Oil. Rated 5/5: the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil. Source: https://www.supperrestaurant.com/"
+    "verificationNote": "100% Seed Oil Free. Cooking oils: Grass-Fed Butter, Extra Virgin Olive Oil. NYC list (rated 5/5) says the Italian fare at Supper is cooked exclusively in grass-fed butter and extra virgin olive oil."
   },
   {
     "id": "curated-049",
@@ -379,23 +397,5 @@
       "seed_oil_free"
     ],
     "verificationNote": "100% Seed Oil Free. Cooking oils: Olive Oil, Avocado Oil. Gluten Free Options; Grass-fed grass-finished beef; 100% EVOO as primary cooking oil Source: https://localfats.com/map/true-food-kitchen-seaholm-residences-austin-tx"
-  },
-  {
-    "id": "curated-164",
-    "brand": "Cafe Gratitude",
-    "venueType": "Restaurant",
-    "zip": "90004",
-    "cookingOils": "Not Specified",
-    "organicStatus": "Organic Ingredients",
-    "organicDetails": "Official website states 100% organic plant-based meals.",
-    "seedOilFreeLevel": "Unverified",
-    "refinedSugarFree": "Not Specified",
-    "sourceUrl": "https://www.cafegratitude.com/pages/locations",
-    "website": "https://www.cafegratitude.com/",
-    "notes": "Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site.",
-    "extraCategories": [
-      "organic"
-    ],
-    "verificationNote": "Seed oil status: Unverified. Cooking oils: Not Specified. Official website states 100% organic plant-based meals. Organic plant-based restaurant; full-kitchen seed-oil-free policy is not published on official site. Source: https://www.cafegratitude.com/pages/locations"
   }
 ]

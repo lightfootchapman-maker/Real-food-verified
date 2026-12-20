@@ -526,23 +526,23 @@ export default function App() {
 
   const activeLabel = CATEGORIES.find((c) => c.id === category)?.label ?? "All";
 
-  async function openPlace(place: MapPlace | Place) {
+  async function openPlace(place: MapPlace | Place, openDetail = false) {
     const complete = "highlights" in place && "notes" in place;
     try {
       const full = complete ? (place as Place) : await fetchPlace(place.id);
       const next = markVerified(
         {
           ...full,
-          distanceKm: originPoint
+          distanceKm: place.distanceKm ?? (originPoint
             ? haversineKm(originPoint.lat, originPoint.lon, full.lat, full.lon)
             : bounds
               ? haversineKm((bounds.north + bounds.south) / 2, (bounds.east + bounds.west) / 2, full.lat, full.lon)
-              : place.distanceKm ?? full.distanceKm,
+              : full.distanceKm),
         },
         verifiedIds,
         pendingIds,
       );
-      if (tab === "map" && view !== "feed") setPreview(next);
+      if (!openDetail && tab === "map" && view !== "feed") setPreview(next);
       else setSelected(next);
     } catch {
       setStatus("Could not open that spot.");
@@ -1290,7 +1290,7 @@ export default function App() {
                 {mapError && <p className="map-status-chip is-error">{mapError}</p>}
                 {preview && !mobile && (
                   <article className="map-preview">
-                    <button type="button" className="map-preview-main" onClick={() => setSelected(preview)}>
+                    <button type="button" className="map-preview-main" onClick={() => void openPlace(preview, true)}>
                       <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
                       <strong>{preview.name}</strong>
                       <span>{cityDistanceLine(preview)}</span>
@@ -1335,7 +1335,7 @@ export default function App() {
                             <Bookmark size={16} aria-hidden="true" />
                             {saved.has(preview.id) ? "Saved" : "Save"}
                           </button>
-                          <button type="button" className="btn btn-ghost" onClick={() => setSelected(preview)}>
+                          <button type="button" className="btn btn-ghost" onClick={() => void openPlace(preview, true)}>
                             View full details
                           </button>
                         </div>

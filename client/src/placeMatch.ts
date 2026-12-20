@@ -137,11 +137,11 @@ export function matchesFoodStandard(place: MatchPlace, standard: FoodStandard) {
   return place.refinedSugarFree === "Yes" || place.categories.includes("refined_sugar_free");
 }
 
-export function verificationTier(place: Pick<Place, "source" | "verificationTags" | "rfvVerified">): VerificationTier {
+export function verificationTier(place: Pick<Place, "source" | "verificationTags" | "rfvVerified" | "communityReported" | "seedOilFreeLevel">): VerificationTier {
   if (place.rfvVerified) return "RFV Verified";
   const tags = place.verificationTags || [];
   if (tags.includes("confirmed_owner") || tags.includes("asked_staff")) return "Business Confirmed";
-  if (place.source === "community") return "Community Reported";
+  if (place.communityReported || place.source === "community" || place.seedOilFreeLevel === "Unverified (Community Reported)") return "Community Reported";
   if (place.source === "curated" || place.source === "us-verified" || place.source === "us-farm" || place.source === "us-grocer" || place.source === "osm") {
     return "Public Directory";
   }
@@ -149,7 +149,7 @@ export function verificationTier(place: Pick<Place, "source" | "verificationTags
 }
 
 export function matchesVerificationFilter(
-  place: Pick<Place, "source" | "verificationTags" | "rfvVerified">,
+  place: Pick<Place, "source" | "verificationTags" | "rfvVerified" | "communityReported" | "seedOilFreeLevel">,
   filter: string,
 ) {
   if (!filter || filter === "all") return true;

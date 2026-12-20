@@ -92,17 +92,51 @@ function confirmedSeedOilFree(level) {
   return level === "Certified 100% Seed Oil Free" || level === "100% Seed Oil Free" || level === "Certified";
 }
 
+function isCommunityReported(record) {
+  return (
+    record?.communityReported === true ||
+    record?.app_pin_category === "Unverified (Community Reported)" ||
+    record?.seed_oil_free_level === "Unverified (Community Reported)"
+  );
+}
+
 function needsUnverifiedSeedOil(record) {
+  if (isCommunityReported(record)) return true;
   if (record.app_pin_category === "Organic (Not Seed Oil Free)") return true;
   return !confirmedSeedOilFree(record.seed_oil_free_level);
 }
 
 function scrubScout(value) {
   return String(value || "")
-    .replace(/seed oil scout/gi, "")
+    .replace(/https?:\/\/(?:www\.)?seedoilscout\.com[^\s)"]*/gi, "")
+    .replace(/seed oil scout(?:'s)?/gi, "")
     .replace(/\bSOS\b/g, "")
     .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;:])/g, "$1")
     .trim();
+}
+
+function scrubSourceUrl(value) {
+  const url = String(value || "").trim();
+  if (/seedoilscout\.com/i.test(url)) return "";
+  return url;
+}
+
+function normalizeCommunityRecord(record) {
+  const cleaned = {
+    ...record,
+    notes: scrubScout(record.notes),
+    organic_details: scrubScout(record.organic_details),
+    cooking_oils: scrubScout(record.cooking_oils),
+    source_url: scrubSourceUrl(record.source_url),
+  };
+  if (!isCommunityReported(cleaned)) return cleaned;
+  return {
+    ...cleaned,
+    seed_oil_free_level: "Unverified",
+    app_pin_category: "Unverified (Community Reported)",
+    communityReported: true,
+  };
 }
 
 function addressKey(record) {
@@ -159,12 +193,20 @@ function mergeOrganicRestaurants(seedOilRows, organicRows) {
         website: current.website || organic.website || "",
         source_url: current.source_url || organic.source_url || "",
         notes: scrubScout(current.notes || organic.notes || ""),
-        seed_oil_free_level: keepConfirmed
-          ? current.seed_oil_free_level
-          : unverified
-            ? "Unverified"
-            : organic.seed_oil_free_level || current.seed_oil_free_level,
-        app_pin_category: keepConfirmed ? current.app_pin_category || organic.app_pin_category : organic.app_pin_category,
+        source_url: scrubSourceUrl(current.source_url || organic.source_url || ""),
+        seed_oil_free_level: isCommunityReported(current) || isCommunityReported(organic)
+          ? "Unverified"
+          : keepConfirmed
+            ? current.seed_oil_free_level
+            : unverified
+              ? "Unverified"
+              : organic.seed_oil_free_level || current.seed_oil_free_level,
+        app_pin_category: isCommunityReported(current) || isCommunityReported(organic)
+          ? "Unverified (Community Reported)"
+          : keepConfirmed
+            ? current.app_pin_category || organic.app_pin_category
+            : organic.app_pin_category,
+        communityReported: isCommunityReported(current) || isCommunityReported(organic),
         organic: true,
       };
       upgraded += 1;
@@ -202,11 +244,35 @@ function zip5(value) {
   return "";
 }
 
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function zipFitsRecord(hit, record) {
+  if (!hit?.latitude || !hit?.longitude) return false;
+  if (record.state && hit.state && hit.state !== record.state) return false;
+  const recordCity = normalize(record.city);
+  const zipCity = normalize(hit.city);
+  if (!recordCity || !zipCity || recordCity === zipCity || recordCity.includes(zipCity) || zipCity.includes(recordCity)) {
+    return true;
+  }
+  const cityHits = zipcodes.lookupByName(record.city, record.state) || [];
+  const cityHit = cityHits.find((row) => row.latitude && row.longitude);
+  if (!cityHit) return true;
+  return distanceKm(hit.latitude, hit.longitude, cityHit.latitude, cityHit.longitude) <= 40;
+}
+
 function locate(record) {
   const zip = zip5(record.zip);
   if (zip) {
     const hit = zipcodes.lookup(zip);
-    if (hit?.latitude && hit?.longitude) {
+    if (zipFitsRecord(hit, record)) {
       return { lat: hit.latitude, lon: hit.longitude, method: "zip" };
     }
   }
@@ -229,6 +295,19 @@ function jitter(id, lat, lon) {
 
 function categoriesFor(record) {
   const categories = [];
+  if (isCommunityReported(record) || record.seed_oil_free_level === "Unverified") {
+    if (
+      record.organic === true ||
+      ["Certified Organic", "Organic Ingredients", "Partially Organic"].includes(record.organic_status)
+    ) {
+      categories.push("organic");
+    }
+    if (record.category === "Bakery") categories.push("bakery");
+    if (record.refined_sugar_free === "Yes" || record.refined_sugar_free === "Partial / Options") {
+      categories.push("refined_sugar_free");
+    }
+    return categories;
+  }
   if (
     record.seed_oil_free_level === "Certified 100% Seed Oil Free" ||
     record.seed_oil_free_level === "100% Seed Oil Free"
@@ -251,7 +330,8 @@ function categoriesFor(record) {
 
 function highlightsFor(record) {
   const highlights = [];
-  if (record.seed_oil_free_level === "Unverified") highlights.push("Seed Oil Status: Unverified");
+  if (isCommunityReported(record)) highlights.push("Community Reported · Unverified");
+  else if (record.seed_oil_free_level === "Unverified") highlights.push("Seed Oil Status: Unverified");
   else if (record.seed_oil_free_level) highlights.push(record.seed_oil_free_level);
   if (record.organic_status && record.organic_status !== "Not Specified") highlights.push(record.organic_status);
   if (record.category === "Bakery") highlights.push("Bakery");
@@ -263,7 +343,9 @@ function highlightsFor(record) {
 
 function verificationNote(record) {
   const parts = [];
-  if (record.seed_oil_free_level === "Maybe") {
+  if (isCommunityReported(record)) {
+    parts.push("Community Reported · Unverified.");
+  } else if (record.seed_oil_free_level === "Maybe") {
     parts.push("Maybe Seed Oil Free.");
   } else if (record.seed_oil_free_level === "Unverified") {
     parts.push("Seed oil status: Unverified.");
@@ -314,8 +396,8 @@ function overlapsCurated(record, curated) {
   });
 }
 
-const seedOilSource = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
-const organicSource = fs.existsSync(organicPath) ? JSON.parse(fs.readFileSync(organicPath, "utf8")) : [];
+const seedOilSource = JSON.parse(fs.readFileSync(sourcePath, "utf8")).map(normalizeCommunityRecord);
+const organicSource = fs.existsSync(organicPath) ? JSON.parse(fs.readFileSync(organicPath, "utf8")).map(normalizeCommunityRecord) : [];
 const organicMerge = mergeOrganicRestaurants(seedOilSource, organicSource);
 const source = organicMerge.merged;
 const curated = JSON.parse(fs.readFileSync(curatedPath, "utf8"));
@@ -386,16 +468,17 @@ for (const record of source) {
     zip: zip5(record.zip) || String(record.zip || ""),
     highlights: highlightsFor(record),
     website: record.website || "",
-    notes: record.notes || "",
-    cookingOils: record.cooking_oils || "",
-    organicStatus: record.organic_status || "Not Specified",
-    organicDetails: record.organic_details || "",
-    seedOilFreeLevel: record.seed_oil_free_level || "",
-    refinedSugarFree: record.refined_sugar_free || "Not Specified",
-    sourceUrl: record.source_url || "",
-    featured,
-    source: "us-verified",
-    verificationTags: ["checked_menu"],
+      notes: scrubScout(record.notes),
+      cookingOils: scrubScout(record.cooking_oils),
+      organicStatus: record.organic_status || "Not Specified",
+      organicDetails: scrubScout(record.organic_details),
+      seedOilFreeLevel: isCommunityReported(record) ? "Unverified" : record.seed_oil_free_level || "",
+      refinedSugarFree: record.refined_sugar_free || "Not Specified",
+      sourceUrl: scrubSourceUrl(record.source_url),
+      communityReported: isCommunityReported(record),
+      featured: isCommunityReported(record) ? false : featured,
+      source: "us-verified",
+      verificationTags: isCommunityReported(record) ? [] : ["checked_menu"],
     verificationNote: verificationNote(record),
     coordMethod: point.method,
   });

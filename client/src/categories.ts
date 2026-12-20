@@ -131,10 +131,11 @@ export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "se
   if (tone === "organic") return "#2F6B3A";
   if (tone === "seed-oil") return "#E0B325";
   if (filter !== "all" && filter !== "rfv_verified" && place.categories.includes(filter)) return categoryColor(filter);
-  return categoryColor(place.categories[0] || "seed_oil_free");
+  if (place.seedOilFreeLevel === "Unverified" || place.categories.length === 0) return categoryColor("maybe");
+  return categoryColor(place.categories[0] || "maybe");
 }
 
-export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags" | "cornSoyFreeEggs" | "rfvVerified" | "verificationStatus">) {
+export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "venueType" | "refinedSugarFree" | "featured" | "source" | "highlights" | "verificationTags" | "cornSoyFreeEggs" | "rfvVerified" | "verificationStatus" | "communityReported">) {
   const badges: { key: string; label: string; className: string }[] = [];
   if (place.rfvVerified) {
     badges.push({ key: "rfv-verified", label: "RFV Verified", className: "badge-rfv-verified" });
@@ -149,7 +150,9 @@ export function placeBadges(place: Pick<Place, "categories" | "seedOilFreeLevel"
   if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) {
     badges.push({ key: "maybe", label: "Unconfirmed Seed Oil Status", className: "badge-maybe" });
   }
-  if (place.seedOilFreeLevel === "Unverified") {
+  if (place.communityReported || place.seedOilFreeLevel === "Unverified (Community Reported)") {
+    badges.push({ key: "community-unverified", label: "Community Reported · Unverified", className: "badge-verify" });
+  } else if (place.seedOilFreeLevel === "Unverified") {
     badges.push({ key: "seed-unverified", label: "Seed Oil Status: Unverified", className: "badge-verify" });
   }
   if (place.organicStatus && place.organicStatus !== "Not Specified") {

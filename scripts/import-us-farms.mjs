@@ -41,15 +41,95 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+const STATE_CENTROIDS = {
+  AL: [32.806671, -86.79113],
+  AK: [61.370716, -152.404419],
+  AZ: [33.729759, -111.431221],
+  AR: [34.969704, -92.373123],
+  CA: [36.116203, -119.681564],
+  CO: [39.059811, -105.311104],
+  CT: [41.597782, -72.755371],
+  DE: [39.318523, -75.507141],
+  DC: [38.897438, -77.026817],
+  FL: [27.766279, -81.686783],
+  GA: [33.040619, -83.643074],
+  HI: [21.094318, -157.498337],
+  ID: [44.240459, -114.478828],
+  IL: [40.349457, -88.986137],
+  IN: [39.849426, -86.258278],
+  IA: [42.011539, -93.210526],
+  KS: [38.5266, -96.726486],
+  KY: [37.66814, -84.670067],
+  LA: [31.169546, -91.867805],
+  ME: [44.693947, -69.381927],
+  MD: [39.063946, -76.802101],
+  MA: [42.230171, -71.530106],
+  MI: [43.326618, -84.536095],
+  MN: [45.694454, -93.900192],
+  MS: [32.741646, -89.678696],
+  MO: [38.456085, -92.288368],
+  MT: [46.921925, -110.454353],
+  NE: [41.12537, -98.268082],
+  NV: [38.313515, -117.055374],
+  NH: [43.452492, -71.563896],
+  NJ: [40.298904, -74.521011],
+  NM: [34.840515, -106.248482],
+  NY: [42.165726, -74.948051],
+  NC: [35.630066, -79.806419],
+  ND: [47.528912, -99.784012],
+  OH: [40.388783, -82.764915],
+  OK: [35.565342, -96.928917],
+  OR: [44.572021, -122.070938],
+  PA: [40.590752, -77.209755],
+  RI: [41.680893, -71.51178],
+  SC: [33.856892, -80.945007],
+  SD: [44.299782, -99.438828],
+  TN: [35.747845, -86.692345],
+  TX: [31.054487, -97.563461],
+  UT: [40.150032, -111.862434],
+  VT: [44.045876, -72.710686],
+  VA: [37.769337, -78.169968],
+  WA: [47.400902, -121.490494],
+  WV: [38.491226, -80.954453],
+  WI: [44.268543, -89.616508],
+  WY: [42.755966, -107.30249],
+};
+
+function cityCandidates(record) {
+  const raw = String(record.city || "");
+  const parts = raw.split(/[\/,]/).map((part) => part.trim()).filter(Boolean);
+  return [...new Set([raw, ...parts].filter(Boolean))];
+}
+
+function zipFitsRecord(hit, record) {
+  if (!hit?.latitude || !hit?.longitude) return false;
+  if (record.state && hit.state && hit.state !== record.state) return false;
+  const recordCity = normalize(record.city);
+  const zipCity = normalize(hit.city);
+  if (!recordCity || !zipCity || recordCity === zipCity || recordCity.includes(zipCity) || zipCity.includes(recordCity)) {
+    return true;
+  }
+  for (const city of cityCandidates(record)) {
+    const cityHits = zipcodes.lookupByName(city, record.state) || [];
+    const cityHit = cityHits.find((row) => row.latitude && row.longitude);
+    if (cityHit) return haversineKm(hit.latitude, hit.longitude, cityHit.latitude, cityHit.longitude) <= 40;
+  }
+  return true;
+}
+
 function locateFallback(record) {
   const zip = zip5(record.zip);
   if (zip) {
     const hit = zipcodes.lookup(zip);
-    if (hit?.latitude && hit?.longitude) return { lat: hit.latitude, lon: hit.longitude, method: "zip" };
+    if (zipFitsRecord(hit, record)) return { lat: hit.latitude, lon: hit.longitude, method: "zip" };
   }
-  const cityHits = zipcodes.lookupByName(record.city, record.state) || [];
-  const cityHit = cityHits.find((hit) => hit.latitude && hit.longitude);
-  if (cityHit) return { lat: cityHit.latitude, lon: cityHit.longitude, method: "city" };
+  for (const city of cityCandidates(record)) {
+    const cityHits = zipcodes.lookupByName(city, record.state) || [];
+    const cityHit = cityHits.find((hit) => hit.latitude && hit.longitude);
+    if (cityHit) return { lat: cityHit.latitude, lon: cityHit.longitude, method: "city" };
+  }
+  const centroid = STATE_CENTROIDS[record.state];
+  if (centroid) return { lat: centroid[0], lon: centroid[1], method: "state" };
   return null;
 }
 
@@ -67,6 +147,10 @@ function uniqueList(value) {
   return parts
     .filter((part) => !parts.some((other) => other !== part && other.toLowerCase().startsWith(part.toLowerCase())))
     .join(", ");
+}
+
+function categoryList(record) {
+  return Array.isArray(record?.categories) ? record.categories.filter(Boolean) : [];
 }
 
 function categoriesFor(record) {
@@ -110,7 +194,8 @@ function highlightsFor(record) {
 
 function verificationNote(record) {
   const parts = ["Verified farm directory listing."];
-  if (record.categories?.length) parts.push(`Categories: ${record.categories.join(", ")}.`);
+  const listed = categoryList(record);
+  if (listed.length) parts.push(`Categories: ${listed.join(", ")}.`);
   parts.push("Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.");
   return parts.join(" ");
 }
@@ -173,13 +258,14 @@ const source = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
 const curated = JSON.parse(fs.readFileSync(curatedPath, "utf8"));
 const imported = [];
 const enrichments = [];
-const methods = { exact: 0, zip: 0, city: 0, missing: 0 };
+const methods = { exact: 0, zip: 0, city: 0, state: 0, missing: 0 };
 
 for (const record of source) {
   let lat = record.latitude == null || record.latitude === "" ? NaN : Number(record.latitude);
   let lon = record.longitude == null || record.longitude === "" ? NaN : Number(record.longitude);
   let method = "exact";
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+  const exact = Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  if (!exact) {
     const fallback = locateFallback(record);
     if (!fallback) {
       methods.missing += 1;

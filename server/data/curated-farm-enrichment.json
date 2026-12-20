@@ -11,8 +11,8 @@
     "zip": "17202",
     "website": "https://yourfamilyfarmer.com",
     "phone": "(717) 491-4004",
-    "productsDetail": "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork",
-    "fulfillment": "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping",
+    "productsDetail": "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork; Raw milk/dairy (On Farm Retail); Grass-fed & grass-finished meat; Raw milk/dairy; Raw milk (RAWMI-Listed)",
+    "fulfillment": "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping, Local/regional delivery, Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://yourfamilyfarmer.com/",
     "cornSoyFreeEggs": true,
     "pastureRaisedElk": false,
@@ -30,8 +30,8 @@
     ],
     "highlights": [
       "Raw dairy, grass-fed meat, and corn- and soy-free foods",
-      "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork",
-      "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping"
+      "Raw A2/A2 grass-fed cow milk, raw cheese, butter, cream; 100% grass-fed & grass-finished beef; pasture-raised corn- & soy-free eggs, chicken, and pork; Raw milk/dairy (On Farm Retail); Grass-fed & grass-finished meat; Raw milk/dairy; Raw milk (RAWMI-Listed)",
+      "Regional delivery, On-farm store / pickup, Regional drop points, Nationwide shipping, Local/regional delivery, Contact farm for details, Street address not publicly listed"
     ],
     "featured": true,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy, Grass-Fed Grass-Finished Meat, Pasture-Raised Corn & Soy Free. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -49,8 +49,8 @@
     "zip": "21057",
     "website": "https://prigelfamilycreamery.com",
     "phone": "(410) 510-7488",
-    "productsDetail": "Raw cow milk, Grass-fed/grass-finished meats",
-    "fulfillment": "On-farm pickup (contact farm)",
+    "productsDetail": "Raw cow milk, Grass-fed/grass-finished meats; Raw milk/dairy (On Farm Retail)",
+    "fulfillment": "On-farm pickup (contact farm), On-farm store / pickup, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/prigel-family-creamery-glen-arm-md",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -65,8 +65,8 @@
     ],
     "highlights": [
       "Multi-category farm",
-      "Raw cow milk, Grass-fed/grass-finished meats",
-      "On-farm pickup (contact farm)"
+      "Raw cow milk, Grass-fed/grass-finished meats; Raw milk/dairy (On Farm Retail)",
+      "On-farm pickup (contact farm), On-farm store / pickup, Street address not publicly listed"
     ],
     "featured": true,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy, Grass-Fed Grass-Finished Meat. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -84,8 +84,8 @@
     "zip": "93706",
     "website": "https://rawfarmusa.com",
     "phone": "(559) 846-9732",
-    "productsDetail": "Raw cow milk/butter/cream/cheese/kefir",
-    "fulfillment": "Herdshare / Buying club",
+    "productsDetail": "Raw cow milk/butter/cream/cheese/kefir; Raw milk/dairy (On Farm Retail); Raw milk (RAWMI-Listed)",
+    "fulfillment": "Herdshare / Buying club, On-farm store / pickup, Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/raw-farm-organic-pastures-fresno",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -96,8 +96,8 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk/butter/cream/cheese/kefir",
-      "Herdshare / Buying club"
+      "Raw cow milk/butter/cream/cheese/kefir; Raw milk/dairy (On Farm Retail); Raw milk (RAWMI-Listed)",
+      "Herdshare / Buying club, On-farm store / pickup, Contact farm for details, Street address not publicly listed"
     ],
     "featured": true,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -115,7 +115,7 @@
     "zip": "01035",
     "website": "https://flayvors.com",
     "phone": "(413) 584-2224",
-    "productsDetail": "Raw cow milk/icecream",
+    "productsDetail": "Raw cow milk/icecream; Raw milk/dairy",
     "fulfillment": "On-farm store / pickup",
     "sourceUrl": "https://getrawmilk.com/map/flayvors-of-cook-farm-hadley-ma",
     "cornSoyFreeEggs": false,
@@ -127,7 +127,7 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk/icecream",
+      "Raw cow milk/icecream; Raw milk/dairy",
       "On-farm store / pickup"
     ],
     "featured": true,
@@ -140,14 +140,14 @@
     "name": "Churchtown Dairy",
     "lat": 42.228628,
     "lon": -73.753401,
-    "address": "Hudson, NY 12534",
+    "address": "357 County Route 12, Hudson, NY 12534, Hudson, NY 12534",
     "city": "Hudson",
     "region": "NY",
     "zip": "12534",
     "website": "https://churchtowndairy.org",
     "phone": "(518) 851-2042",
-    "productsDetail": "Raw cow milk/cheese/a2",
-    "fulfillment": "Local pickup / Contact farm for street address",
+    "productsDetail": "Raw cow milk/cheese/a2; Raw dairy (raw milk); Raw milk (RAWMI-Listed)",
+    "fulfillment": "Local pickup / Contact farm for street address, On-farm store / pickup, Local/regional delivery, Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/churchtown-dairy-hudson",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -158,8 +158,8 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk/cheese/a2",
-      "Local pickup / Contact farm for street address"
+      "Raw cow milk/cheese/a2; Raw dairy (raw milk); Raw milk (RAWMI-Listed)",
+      "Local pickup / Contact farm for street address, On-farm store / pickup, Local/regional delivery, Contact farm for details, Street address not publicly listed"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -177,8 +177,8 @@
     "zip": "97128",
     "website": "https://www.castironfarm.com",
     "phone": "(503) 560-8600",
-    "productsDetail": "Raw cow milk/a2, Raw sheep milk",
-    "fulfillment": "On-farm store / pickup, Herdshare / Buying club",
+    "productsDetail": "Raw cow milk/a2, Raw sheep milk; Raw milk (RAWMI-Listed)",
+    "fulfillment": "On-farm store / pickup, Herdshare / Buying club, Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/cast-iron-farm-mcminnville",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -189,8 +189,8 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk/a2, Raw sheep milk",
-      "On-farm store / pickup, Herdshare / Buying club"
+      "Raw cow milk/a2, Raw sheep milk; Raw milk (RAWMI-Listed)",
+      "On-farm store / pickup, Herdshare / Buying club, Contact farm for details, Street address not publicly listed"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -208,8 +208,8 @@
     "zip": "97111",
     "website": "https://mdhaneyco.com",
     "phone": "(503) 437-1239",
-    "productsDetail": "Raw cow milk",
-    "fulfillment": "Herdshare / Buying club",
+    "productsDetail": "Raw cow milk; Raw milk (RAWMI-Listed)",
+    "fulfillment": "Herdshare / Buying club, Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/westerlook-farm-carlton-or",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -220,8 +220,8 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk",
-      "Herdshare / Buying club"
+      "Raw cow milk; Raw milk (RAWMI-Listed)",
+      "Herdshare / Buying club, Contact farm for details, Street address not publicly listed"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
@@ -239,7 +239,7 @@
     "zip": "18040",
     "website": "https://kleinfarms.com",
     "phone": "(610) 253-8942",
-    "productsDetail": "Raw cow milk",
+    "productsDetail": "Raw cow milk; Raw milk/dairy (On Farm Retail)",
     "fulfillment": "On-farm store / pickup",
     "sourceUrl": "https://getrawmilk.com/map/klein-farms-dairy-and-creamery-easton",
     "cornSoyFreeEggs": false,
@@ -251,7 +251,7 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk",
+      "Raw cow milk; Raw milk/dairy (On Farm Retail)",
       "On-farm store / pickup"
     ],
     "featured": true,
@@ -268,10 +268,10 @@
     "city": "Nashville",
     "region": "TN",
     "zip": "37218",
-    "website": "https://facebook.com/BellsBendFarms",
-    "phone": "",
-    "productsDetail": "Raw cow milk",
-    "fulfillment": "On-farm pickup (contact farm)",
+    "website": "",
+    "phone": "(173) 807-1668",
+    "productsDetail": "Raw cow milk; Raw milk (RAWMI-Listed)",
+    "fulfillment": "On-farm pickup (contact farm), Contact farm for details, Street address not publicly listed",
     "sourceUrl": "https://getrawmilk.com/map/bells-bend-farms-nashville-tn",
     "cornSoyFreeEggs": false,
     "pastureRaisedElk": false,
@@ -282,11 +282,42 @@
       "raw_dairy"
     ],
     "highlights": [
-      "Raw cow milk",
-      "On-farm pickup (contact farm)"
+      "Raw cow milk; Raw milk (RAWMI-Listed)",
+      "On-farm pickup (contact farm), Contact farm for details, Street address not publicly listed"
     ],
     "featured": false,
     "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
     "coordMethod": "exact"
+  },
+  {
+    "id": "curated-039",
+    "farmId": "central-co-op-wa",
+    "name": "Central Co-op",
+    "lat": 47.60852,
+    "lon": -122.306776,
+    "address": "1600 E. Madison on Capitol Hill, Seattle, WA 98122",
+    "city": "Seattle",
+    "region": "WA",
+    "zip": "98122",
+    "website": "http://www.centralcoop.coop/",
+    "phone": "(206) 329-1545",
+    "productsDetail": "Raw milk/dairy (On Farm Retail)",
+    "fulfillment": "On-farm store / pickup",
+    "sourceUrl": "https://www.realmilk.com/farm-directory/central-co-op/",
+    "cornSoyFreeEggs": false,
+    "pastureRaisedElk": false,
+    "pastureRaisedVenison": false,
+    "pastureRaisedBoar": false,
+    "gameMeatStandards": "",
+    "extraCategories": [
+      "raw_dairy"
+    ],
+    "highlights": [
+      "Raw milk/dairy (On Farm Retail)",
+      "On-farm store / pickup"
+    ],
+    "featured": false,
+    "verificationNote": "Verified farm directory listing. Categories: Raw Dairy. Listed in the verified US farm directory for raw dairy, grass-fed meat, and pasture-raised foods.",
+    "coordMethod": "zip"
   }
 ]

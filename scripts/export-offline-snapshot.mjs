@@ -38,6 +38,7 @@ function compactPlace(place) {
     const kept = compactValue(value);
     if (kept !== undefined) next[key] = kept;
   }
+  next.categories = Array.isArray(place.categories) ? place.categories : [];
   return next;
 }
 

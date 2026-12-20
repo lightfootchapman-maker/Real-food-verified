@@ -2,7 +2,7 @@ import { evidenceLevel, verificationPill } from "../evidence";
 import { ShieldIcon, type ShieldKind } from "../icons";
 import type { Place } from "../types";
 
-type BadgePlace = Pick<Place, "source" | "verificationTags" | "rfvVerified" | "verificationStatus">;
+type BadgePlace = Pick<Place, "source" | "verificationTags" | "rfvVerified" | "verificationStatus" | "communityReported" | "seedOilFreeLevel">;
 
 export function shieldKind(place: BadgePlace): ShieldKind {
   if (place.rfvVerified) return "platinum";

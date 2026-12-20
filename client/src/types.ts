@@ -59,6 +59,7 @@ export type Place = {
   rfvVerified?: boolean;
   verificationStatus?: "pending" | "verified" | "rejected" | "";
   photoUrl?: string;
+  communityReported?: boolean;
 };
 
 export type MapPlace = Pick<
@@ -88,6 +89,7 @@ export type MapPlace = Pick<
   | "cookingOils"
   | "cornSoyFreeEggs"
   | "photoUrl"
+  | "communityReported"
 >;
 
 export type PlaceCounts = Record<CategoryId, number> & {

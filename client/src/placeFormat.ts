@@ -81,24 +81,26 @@ export function shortDistance(km?: number) {
 }
 
 export function foodStandardsSummary(
-  place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "refinedSugarFree" | "cornSoyFreeEggs" | "source" | "verificationTags" | "rfvVerified">,
+  place: Pick<Place, "categories" | "seedOilFreeLevel" | "organicStatus" | "refinedSugarFree" | "cornSoyFreeEggs" | "source" | "verificationTags" | "rfvVerified" | "communityReported">,
 ) {
   const standards: string[] = [];
-  const unverified = !place.rfvVerified && !(place.verificationTags || []).some((tag) => tag === "confirmed_owner" || tag === "asked_staff") && place.source !== "community";
-  if (place.seedOilFreeLevel === "Maybe" || place.categories.includes("maybe")) standards.push("Unconfirmed seed oil status");
+  const categories = Array.isArray(place.categories) ? place.categories : [];
+  const unverified = !place.rfvVerified && !(place.verificationTags || []).some((tag) => tag === "confirmed_owner" || tag === "asked_staff") && place.source !== "community" && !place.communityReported;
+  if (place.communityReported || place.seedOilFreeLevel === "Unverified (Community Reported)") standards.push("Community Reported · Unverified");
+  else if (place.seedOilFreeLevel === "Maybe" || categories.includes("maybe")) standards.push("Unconfirmed seed oil status");
   else if (place.seedOilFreeLevel === "Unverified") standards.push("Seed oil status unconfirmed");
   else if (place.seedOilFreeLevel === "Certified 100% Seed Oil Free") standards.push(unverified ? "Listed as certified seed oil free" : "Certified 100% seed oil free");
-  else if (place.seedOilFreeLevel === "100% Seed Oil Free" || place.categories.includes("seed_oil_free")) {
+  else if (place.seedOilFreeLevel === "100% Seed Oil Free" || categories.includes("seed_oil_free")) {
     standards.push(unverified ? "Listed as seed oil free" : "Seed oil free");
   }
   if (place.organicStatus && place.organicStatus !== "Not Specified") standards.push(place.organicStatus);
-  else if (place.categories.includes("organic") || place.categories.includes("organic_grocery")) standards.push("Organic");
-  if (place.categories.includes("raw_dairy")) standards.push("Raw milk");
-  if (place.categories.includes("grass_fed_beef") || place.categories.includes("grass_fed_meat")) standards.push("Grass-fed beef");
+  else if (categories.includes("organic") || categories.includes("organic_grocery")) standards.push("Organic");
+  if (categories.includes("raw_dairy")) standards.push("Raw milk");
+  if (categories.includes("grass_fed_beef") || categories.includes("grass_fed_meat")) standards.push("Grass-fed beef");
   if (place.cornSoyFreeEggs) standards.push("Pasture-raised eggs");
-  if (place.categories.includes("corn_soy_free")) standards.push("Corn & soy free");
-  if (place.refinedSugarFree === "Yes" || place.categories.includes("refined_sugar_free")) standards.push("Refined sugar free");
-  if (place.categories.includes("farmers_market")) standards.push("Farmers market");
+  if (categories.includes("corn_soy_free")) standards.push("Corn & soy free");
+  if (place.refinedSugarFree === "Yes" || categories.includes("refined_sugar_free")) standards.push("Refined sugar free");
+  if (categories.includes("farmers_market")) standards.push("Farmers market");
   return standards.slice(0, 4).join(" · ") || "Food standards not listed yet";
 }
 

@@ -219,6 +219,15 @@ function applyLocalVerification(place: Place, verifiedIds: Set<string>, pendingI
   return { ...place, rfvVerified, verificationStatus };
 }
 
+function withPlaceArrays(place: Place): Place {
+  return {
+    ...place,
+    categories: Array.isArray(place.categories) ? place.categories : [],
+    highlights: Array.isArray(place.highlights) ? place.highlights : [],
+    verificationTags: Array.isArray(place.verificationTags) ? place.verificationTags : [],
+  };
+}
+
 export async function allPlaces() {
   const snapshot = await loadSnapshot();
   const local = readLocalPlaces();
@@ -226,7 +235,7 @@ export async function allPlaces() {
   for (const place of local) byId.set(place.id, place);
   const verifiedIds = new Set([...snapshot.verifiedIds, ...loadVerifiedIds()]);
   const pendingIds = new Set(pendingPlaceIds());
-  return [...byId.values()].map((place) => applyLocalVerification(place, verifiedIds, pendingIds));
+  return [...byId.values()].map((place) => applyLocalVerification(withPlaceArrays(place), verifiedIds, pendingIds));
 }
 
 export async function allProducts() {

@@ -173,6 +173,7 @@ export function compactPlace(place: Place) {
     website: place.website || "",
     cookingOils: place.cookingOils || "",
     cornSoyFreeEggs: Boolean(place.cornSoyFreeEggs),
+    communityReported: Boolean(place.communityReported),
     photoUrl: place.photoUrl || "",
   };
 }
@@ -260,6 +261,7 @@ function compactHomePlace(place: Place) {
     rfvVerified: Boolean(place.rfvVerified),
     phone: place.phone || "",
     cookingOils: place.cookingOils || "",
+    communityReported: Boolean(place.communityReported),
   };
 }
 

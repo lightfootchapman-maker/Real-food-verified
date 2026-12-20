@@ -82,7 +82,7 @@ export function verificationTier(place) {
   if (place.rfvVerified) return "RFV Verified";
   const tags = place.verificationTags || [];
   if (tags.includes("confirmed_owner") || tags.includes("asked_staff")) return "Business Confirmed";
-  if (place.source === "community") return "Community Reported";
+  if (place.communityReported || place.source === "community") return "Community Reported";
   if (["curated", "us-verified", "us-farm", "us-grocer", "osm"].includes(place.source)) return "Public Directory";
   return "Unverified";
 }
