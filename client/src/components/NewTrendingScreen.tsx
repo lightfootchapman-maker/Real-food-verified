@@ -18,6 +18,7 @@ import {
   summarizeLocalReviews,
 } from "../productReviews";
 import { ModalPortal } from "./ModalPortal";
+import { UgcActions, useModerationTick } from "./ContentModeration";
 import { ProductIngredients, ProductPhoto, ProductPriceLine, ProductWebsiteLink } from "./ProductPhoto";
 import { Bookmark } from "lucide-react";
 import { placeIconKind } from "../categories";
@@ -138,6 +139,7 @@ function ProductReviewsPanel({
   const [author, setAuthor] = useState(defaultName);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const moderationTick = useModerationTick();
   const summary = useMemo(() => {
     const average = averageRating(reviews);
     return average == null ? null : { average, count: reviews.length };
@@ -165,7 +167,7 @@ function ProductReviewsPanel({
     return () => {
       cancelled = true;
     };
-  }, [productId, onSummaryChange]);
+  }, [productId, onSummaryChange, moderationTick]);
 
   async function submitReview() {
     setSaving(true);
@@ -261,6 +263,13 @@ function ProductReviewsPanel({
                   <small>{formatReviewDate(review.createdAt)}</small>
                 </div>
                 <p>{review.comment}</p>
+                <UgcActions
+                  kind="product-review"
+                  contentId={review.id}
+                  author={review.author}
+                  label="review"
+                  ownContent={Boolean(reviewerName && review.author === reviewerName)}
+                />
               </article>
             ))
           )}

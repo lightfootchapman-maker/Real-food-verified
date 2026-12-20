@@ -332,14 +332,57 @@ export async function startLocalAccountSignIn(user: import("./types").AccountUse
   return { user: accepted };
 }
 
+export async function submitContentReport(report: {
+  id: string;
+  kind: string;
+  contentId: string;
+  author: string;
+  reason: string;
+  createdAt: string;
+}) {
+  return parse<{ ok: boolean }>(
+    await apiFetch("/api/moderation/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(report),
+    }),
+  );
+}
+
 export async function deleteLocalAccount() {
-  const { readLocalAccount, writeLocalAccount, clearAppleProfile } = await import("./accountAuth");
+  const { readLocalAccount, writeLocalAccount, clearAppleProfile, revokeGoogleSession } = await import("./accountAuth");
+  const { readLocalComments, writeLocalComments, readLocalPlaces, writeLocalPlaces, readLocalProducts, writeLocalProducts } =
+    await import("./offline/store");
   const user = readLocalAccount();
   if (user?.provider === "apple") clearAppleProfile(user.sub);
+  if (user) {
+    writeLocalComments(
+      readLocalComments().filter((comment) => comment.userId !== user.id && comment.author !== user.name),
+    );
+    writeLocalPlaces(readLocalPlaces().filter((place) => place.source !== "community"));
+    writeLocalProducts(readLocalProducts().filter((product) => product.source !== "community"));
+    try {
+      const raw = localStorage.getItem("rfv-product-reviews");
+      const store = raw ? (JSON.parse(raw) as Record<string, { author?: string }[]>) : {};
+      const next: Record<string, { author?: string }[]> = {};
+      for (const [productId, reviews] of Object.entries(store || {})) {
+        next[productId] = (reviews || []).filter((review) => review.author !== user.name);
+      }
+      localStorage.setItem("rfv-product-reviews", JSON.stringify(next));
+    } catch {
+      localStorage.removeItem("rfv-product-reviews");
+    }
+  }
   writeLocalAccount(null);
+  revokeGoogleSession();
   localStorage.removeItem("rfv-offline-account-saved");
   localStorage.removeItem("rfv-offline-account-prefs");
   localStorage.removeItem("rfv-offline-subscription");
+  localStorage.removeItem("rfv-offline-user");
+  localStorage.removeItem("real-food-verified-token");
+  localStorage.removeItem("real-food-verified-saved");
+  localStorage.removeItem("real-food-verified-collections");
+  localStorage.removeItem("real-food-verified-preferences");
   try {
     await parse<{ ok: boolean }>(
       await apiFetch("/api/auth/logout", { method: "POST", credentials: "include" }),
@@ -396,8 +439,9 @@ export async function logoutAccount() {
   const result = await parse<{ ok: boolean }>(
     await apiFetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   );
-  const { writeLocalAccount } = await import("./accountAuth");
+  const { writeLocalAccount, revokeGoogleSession } = await import("./accountAuth");
   writeLocalAccount(null);
+  revokeGoogleSession();
   return result;
 }
 

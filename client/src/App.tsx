@@ -51,9 +51,10 @@ import { SavedScreen } from "./components/SavedScreen";
 import { ScanScreen } from "./components/ScanScreen";
 import { SignInModal } from "./components/SignInModal";
 import { SubscriptionModal } from "./components/SubscriptionModal";
-import { loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
+import { DEFAULT_PREFERENCES, loadPreferences, savePreferences, type FoodPreferences } from "./preferences";
 import { activeFilterCount, categoryToFilters, loadMapFilters, nextWiderRadius, saveMapFilters, type MapFilterState, type VerificationFilter } from "./filterState";
-import { loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
+import { DEFAULT_COLLECTIONS, loadSavedState, persistSavedState, suggestedCollection, type SavedState } from "./savedStore";
+import { TOAST_EVENT, showAppToast } from "./moderation";
 import { matchesPlaceFilters, matchesVerificationFilter } from "./placeMatch";
 import { tapHaptic } from "./haptics";
 import { FilterSheet } from "./components/FilterSheet";
@@ -195,6 +196,7 @@ export default function App() {
   const [origin, setOrigin] = useState<{ lat: number; lon: number; label: string } | null>(null);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [status, setStatus] = useState("Loading Real Food Verified…");
+  const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [trendingOpen, setTrendingOpen] = useState(false);
@@ -242,10 +244,22 @@ export default function App() {
       window.history.replaceState({}, "", window.location.pathname);
     }
     clearLegacyAccount();
+    const onToast = (event: Event) => {
+      const message = (event as CustomEvent<string>).detail;
+      if (message) setToast(message);
+    };
+    window.addEventListener(TOAST_EVENT, onToast);
     void hydrateAccount();
     void refreshVerifications();
     if (!isNativeAppShell()) void loadGoogleScript().catch(() => undefined);
+    return () => window.removeEventListener(TOAST_EVENT, onToast);
   }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 4200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     void refreshVerifications();
@@ -933,13 +947,23 @@ export default function App() {
       // Local deletion should still clear the visible account.
     }
     localStorage.removeItem(TOKEN_KEY);
+    const emptyCollections = Object.fromEntries(DEFAULT_COLLECTIONS.map((name) => [name, [] as string[]]));
+    setSavedState({ ids: [], collections: emptyCollections });
+    setPrefs({ ...DEFAULT_PREFERENCES, onboarded: true });
+    setFeedPlaces((rows) => rows.filter((place) => place.source !== "community"));
+    setMapPlaces((rows) => rows.filter((place) => !String(place.id).startsWith("community-")));
+    setSelected((place) => (place?.source === "community" ? null : place));
     setUser(null);
     setMemberToken(null);
     setMemberPlan(null);
     setMemberTrialing(false);
     setMemberTrialEndsAt(null);
     setAdding(false);
-    setStatus("Account deleted on this device. Browsing stays open.");
+    setPaywall(false);
+    setSignInOpen(false);
+    setTab("profile");
+    setStatus("Account deleted. You are signed out.");
+    showAppToast("Account deleted. You are signed out.");
   }
 
   async function endMembership() {
@@ -1089,6 +1113,11 @@ export default function App() {
   return (
     <div className={`app tab-${tab} view-${view} ${mobile ? "is-mobile" : "is-desktop"}`}>
       <div className="status-safe-area" aria-hidden="true" />
+      {toast ? (
+        <div className="app-toast" role="status">
+          {toast}
+        </div>
+      ) : null}
       <header className={`topbar ${tab === "discover" && !trendingOpen ? "" : "is-secondary"}`}>
         <div className="brand">
           {tab === "discover" && !trendingOpen ? <LogoSlot compact={mobile} /> : null}

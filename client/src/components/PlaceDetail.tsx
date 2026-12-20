@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { farmProductIcons, placeBadges, placeIconKind } from "../categories";
 import { PlaceIcon } from "../icons";
 import { fetchComments, postComment, submitCorrection } from "../api";
+import { isContentHidden, placeNoteAuthor } from "../moderation";
+import { UgcActions, useModerationTick } from "./ContentModeration";
 import { confirmedClaims, evidenceLevel, evidenceSource, isGenuinelyVerified, lastCheckedDate, verificationMethod, verificationPill } from "../evidence";
 import { ModalPortal } from "./ModalPortal";
 import { VerificationBadge } from "./VerificationBadge";
@@ -79,6 +81,7 @@ export function PlaceDetail({
   const [correctionRole, setCorrectionRole] = useState<"visitor" | "owner">("visitor");
   const [correctionNote, setCorrectionNote] = useState("");
   const [correctionStatus, setCorrectionStatus] = useState("");
+  const moderationTick = useModerationTick();
 
   useEffect(() => {
     let cancelled = false;
@@ -130,6 +133,8 @@ export function PlaceDetail({
     }
   }
 
+  const communitySubmission = place.source === "community" || Boolean(place.communityReported);
+  const communityNoteHidden = communitySubmission && isContentHidden("place-note", place.id, placeNoteAuthor(place.name));
   const howWeKnow = displayDirectoryText(
     place.verificationNote ||
       "How we know: this listing is on the Real Food Verified map. Confirm oils, dairy, and hours before you go.",
@@ -176,6 +181,21 @@ export function PlaceDetail({
           </span>
         ))}
       </div>
+      {communitySubmission && !communityNoteHidden && (
+        <div className="community-note">
+          <p className="fine-print">Community-submitted note</p>
+          {(place.notes || place.verificationNote) && (
+            <p>{displayDirectoryText(place.notes || place.verificationNote || "")}</p>
+          )}
+          <UgcActions
+            kind="place-note"
+            contentId={place.id}
+            author={placeNoteAuthor(place.name)}
+            label="community note"
+          />
+        </div>
+      )}
+      {communityNoteHidden && <p className="fine-print">This community note is hidden.</p>}
       {extraIcons.length > 0 && (
         <div className="product-icon-row" aria-label="More farm products">
           {extraIcons.map((kind) => (
@@ -226,9 +246,11 @@ export function PlaceDetail({
               <strong>Organic:</strong> {place.organicStatus}
             </p>
           )}
-          <p>
-            <strong>Organic details:</strong> {place.organicDetails || place.organicStatus || "Organic sourcing is not itemized for this listing."}
-          </p>
+          {!communityNoteHidden && (
+            <p>
+              <strong>Organic details:</strong> {place.organicDetails || place.organicStatus || "Organic sourcing is not itemized for this listing."}
+            </p>
+          )}
           {place.refinedSugarFree && (
             <p>
               <strong>Refined sugar:</strong> {place.refinedSugarFree}
@@ -323,16 +345,21 @@ export function PlaceDetail({
             ))}
           </div>
         )}
-        <p>{howWeKnow}</p>
+        <p>{communityNoteHidden ? "This community note is hidden." : howWeKnow}</p>
         {place.cookingOils && !howWeKnow.includes(place.cookingOils) && !isRestaurant(place) && (
           <p>
             <strong>Cooking oils:</strong> {place.cookingOils}
           </p>
         )}
-        {place.notes && place.notes !== place.productsDetail && !howWeKnow.includes(place.notes) && (
-          <p>
-            <strong>Notes:</strong> {displayDirectoryText(place.notes)}
-          </p>
+        {place.notes &&
+          place.notes !== place.productsDetail &&
+          !howWeKnow.includes(place.notes) &&
+          !communityNoteHidden && (
+          <div className="community-note">
+            <p>
+              <strong>Notes:</strong> {displayDirectoryText(place.notes)}
+            </p>
+          </div>
         )}
         {placeCategories(place).includes("organic_grocery") && place.brand && (
           <p>
@@ -356,7 +383,11 @@ export function PlaceDetail({
                 item !== "Raw dairy, grass-fed meat, and corn- and soy-free foods" &&
                 item !== "Multi-category farm" &&
                 item !== place.venueType &&
-                item !== place.brand,
+                item !== place.brand &&
+                !(
+                  item === place.notes &&
+                  isContentHidden("place-note", place.id, placeNoteAuthor(place.name))
+                ),
             )
             .map((item) => (
               <li key={item}>{displayDirectoryText(item)}</li>
@@ -453,18 +484,27 @@ export function PlaceDetail({
         </form>
       )}
 
-      <section className="comments">
+      <section className="comments" data-moderation={moderationTick}>
         <p className="eyebrow">Reviews & comments</p>
         <h3>Community reviews and comments</h3>
-        {comments.length === 0 ? (
+        {comments.filter((comment) => !isContentHidden("place-comment", comment.id, comment.author)).length === 0 ? (
           <p className="fine-print">No comments yet. Share what to order, a recent oil check, or the best day for raw milk.</p>
         ) : (
           <ul className="comment-list">
-            {comments.map((comment) => (
+            {comments
+              .filter((comment) => !isContentHidden("place-comment", comment.id, comment.author))
+              .map((comment) => (
               <li key={comment.id}>
                 <strong>{comment.author}</strong>
                 <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
                 <p>{comment.body}</p>
+                <UgcActions
+                  kind="place-comment"
+                  contentId={comment.id}
+                  author={comment.author}
+                  label="review"
+                  ownContent={Boolean(accountName && comment.author === accountName)}
+                />
               </li>
             ))}
           </ul>

@@ -1,3 +1,5 @@
+import { isContentHidden } from "./moderation";
+
 export type ProductReview = {
   id: string;
   productId: string;
@@ -64,6 +66,7 @@ export function listLocalReviews(productId: string) {
   return (readStore()[productId] || [])
     .map(cleanReview)
     .filter((review): review is ProductReview => Boolean(review))
+    .filter((review) => !isContentHidden("product-review", review.id, review.author))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 }
 

@@ -66,6 +66,15 @@ async function bodyOf(init?: RequestInit) {
   return {};
 }
 
+function readJsonReports() {
+  try {
+    const rows = JSON.parse(localStorage.getItem("rfv-content-reports") || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
 function optionalNumber(url: URL, key: string) {
   const raw = url.searchParams.get(key);
   if (raw == null || raw === "") return null;
@@ -605,6 +614,26 @@ export async function handleOffline(path: string, init?: RequestInit) {
     const correction = { id: `correction-${Date.now().toString(36)}`, placeId: decodeURIComponent(correctionMatch[1]), note };
     writeCorrections([...readCorrections(), correction]);
     return json({ correction }, 201);
+  }
+
+  if (route === "/api/moderation/reports" && method === "POST") {
+    const body = await bodyOf(init);
+    const reason = String(body.reason || "").trim();
+    const contentId = String(body.contentId || "").trim();
+    if (!contentId || !reason) return error("Choose a report reason.", 400);
+    const reports = readJsonReports();
+    const id = String(body.id || `report-${Date.now().toString(36)}`);
+    if (reports.some((row) => row.id === id)) return json({ ok: true }, 201);
+    reports.push({
+      id,
+      kind: String(body.kind || "place-comment"),
+      contentId,
+      author: String(body.author || "").trim(),
+      reason,
+      createdAt: String(body.createdAt || new Date().toISOString()),
+    });
+    localStorage.setItem("rfv-content-reports", JSON.stringify(reports));
+    return json({ ok: true }, 201);
   }
 
   if (route === "/api/geocode") {

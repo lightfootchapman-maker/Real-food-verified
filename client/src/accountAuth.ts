@@ -22,6 +22,7 @@ type GoogleTokenResponse = { access_token?: string; id_token?: string; error?: s
 
 type GoogleAccounts = {
   id: {
+    disableAutoSelect?: () => void;
     initialize: (config: {
       client_id: string;
       callback: (response: GoogleCredentialResponse) => void;
@@ -306,6 +307,14 @@ function writeAppleProfile(userId: string, profile: AppleProfileCache) {
 export function clearAppleProfile(userId: string) {
   if (!userId) return;
   localStorage.removeItem(`${APPLE_PROFILE_PREFIX}${userId}`);
+}
+
+export function revokeGoogleSession() {
+  try {
+    window.google?.accounts?.id?.disableAutoSelect?.();
+  } catch {
+    // Sign-out still clears the local Real Food Verified session.
+  }
 }
 
 export function accountFromAppleCredential(result: {

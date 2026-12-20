@@ -1739,6 +1739,96 @@ a { color: var(--cinnamon-deep); }
 .product-review-meta small { color: #6d5344; }
 .product-review-card p { margin: 0; line-height: 1.4; }
 
+.ugc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ugc-action {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tan-deep);
+  background: var(--cream);
+  color: var(--cinnamon-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+.community-note { display: grid; gap: 4px; }
+.report-reasons { display: grid; gap: 8px; }
+.modal label.report-reason,
+.report-reason {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--tan);
+  border-radius: 12px;
+  background: #fffdf9;
+  color: var(--espresso);
+  font-weight: 700;
+}
+.modal .report-reason input[type="radio"] {
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--cinnamon);
+  background: transparent;
+  border: 0;
+}
+.report-reason.is-selected {
+  border-color: var(--cinnamon);
+  background: var(--cream-deep);
+}
+.moderation-modal {
+  width: min(520px, 100%);
+  max-height: min(85dvh, 720px);
+}
+.blocked-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.blocked-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--tan);
+  border-radius: 12px;
+  background: #fffdf9;
+}
+.app-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  z-index: 9000;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--espresso);
+  color: var(--cream);
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(43, 29, 22, 0.22);
+}
+@media (min-width: 861px) {
+  .app-toast {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    width: min(420px, calc(100% - 48px));
+  }
+}
+
 @media (min-width: 700px) {
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .product-detail-sheet {
@@ -2656,4 +2746,8 @@ body.modal-open {
   .filter-sheet-footer {
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
+}
+
+.modal-backdrop.moderation-backdrop {
+  z-index: 8600;
 }

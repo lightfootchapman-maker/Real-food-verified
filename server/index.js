@@ -554,6 +554,24 @@ app.post("/api/places/:id/comments", requireUser, (req, res) => {
   res.status(201).json({ comment, comments: listComments(placeId) });
 });
 
+const contentReports = [];
+
+app.post("/api/moderation/reports", (req, res) => {
+  const contentId = String(req.body?.contentId || "").trim();
+  const reason = String(req.body?.reason || "").trim();
+  if (!contentId || !reason) return res.status(400).json({ error: "Choose a report reason." });
+  const report = {
+    id: String(req.body?.id || `report-${Date.now().toString(36)}`),
+    kind: String(req.body?.kind || "place-comment"),
+    contentId,
+    author: String(req.body?.author || "").trim(),
+    reason,
+    createdAt: String(req.body?.createdAt || new Date().toISOString()),
+  };
+  if (!contentReports.some((row) => row.id === report.id)) contentReports.push(report);
+  res.status(201).json({ ok: true, report });
+});
+
 app.post("/api/places/:id/corrections", requireUser, (req, res) => {
   const placeId = req.params.id;
   const place = getPlace(placeId);

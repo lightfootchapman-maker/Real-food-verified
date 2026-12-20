@@ -24,6 +24,9 @@ const STANDARD_ICONS = {
   avoidSugar: CandyOff,
 } as const;
 import type { AccountUser } from "../types";
+import { listBlockedAuthors, unblockAuthor } from "../moderation";
+import { DeleteAccountModal } from "./DeleteAccountModal";
+import { useModerationTick } from "./ContentModeration";
 import type { VerificationRequest } from "../verifiedStore";
 
 type Props = {
@@ -70,6 +73,10 @@ export function ProfileScreen({
   const owner = isOwnerAccount(user);
   const nativeIOS = isNativeIOS();
   const [restoreNote, setRestoreNote] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const moderationTick = useModerationTick();
+  const blockedAuthors = listBlockedAuthors();
   const [plans, setPlans] = useState<BillingPlan[]>([
     { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Billed monthly." },
     { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
@@ -109,15 +116,7 @@ export function ProfileScreen({
               <button type="button" className="btn btn-ghost" onClick={onSignOut}>
                 Sign out
               </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  if (window.confirm("Delete your Real Food Verified account on this device? This removes your signed-in profile, synced preferences, and saved account data. App Store subscriptions stay managed in iOS Settings.")) {
-                    onDeleteAccount();
-                  }
-                }}
-              >
+              <button type="button" className="btn btn-ghost" onClick={() => setDeleteOpen(true)}>
                 Delete Account
               </button>
             </div>
@@ -132,6 +131,25 @@ export function ProfileScreen({
               Sign in
             </button>
           </>
+        )}
+      </section>
+
+      <section className="profile-card" data-moderation={moderationTick}>
+        <h2>Blocked Users</h2>
+        <p className="fine-print">Blocked authors stay hidden across reviews and comments until you unblock them.</p>
+        {blockedAuthors.length === 0 ? (
+          <p className="fine-print">No blocked users.</p>
+        ) : (
+          <ul className="blocked-list">
+            {blockedAuthors.map((row) => (
+              <li key={`${row.author}-${row.blockedAt}`}>
+                <span>{row.author}</span>
+                <button type="button" className="btn btn-ghost" onClick={() => unblockAuthor(row.author)}>
+                  Unblock
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
@@ -298,6 +316,16 @@ export function ProfileScreen({
           </button>
         </div>
       </section>
+      {deleteOpen && user && (
+        <DeleteAccountModal
+          busy={deleteBusy}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={() => {
+            setDeleteBusy(true);
+            onDeleteAccount();
+          }}
+        />
+      )}
     </div>
   );
 }
