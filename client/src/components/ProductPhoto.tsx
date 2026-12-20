@@ -9,6 +9,27 @@ export function productPriceLabel(price?: string | null) {
   return value.startsWith("$") ? value : `$${value}`;
 }
 
+export function ProductPriceLine({
+  price,
+  priceNote,
+  className = "",
+}: {
+  price?: string;
+  priceNote?: string;
+  className?: string;
+}) {
+  const label = productPriceLabel(price);
+  if (!label) {
+    return <span className={`product-price-missing ${className}`.trim()}>See brand website</span>;
+  }
+  return (
+    <span className={`product-price-line ${className}`.trim()}>
+      <ProductPrice price={price} />
+      {priceNote ? <small className="product-price-note">· {priceNote}</small> : null}
+    </span>
+  );
+}
+
 export function ProductPrice({ price, className = "" }: { price?: string; className?: string }) {
   const label = productPriceLabel(price);
   if (!label) return null;

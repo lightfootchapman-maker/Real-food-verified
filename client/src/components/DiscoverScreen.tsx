@@ -3,7 +3,7 @@ import { ChevronRight, MapPin, Search, User } from "lucide-react";
 import { fetchFeed, fetchHome, fetchTrending, type HomeSections, type TrendingProduct } from "../api";
 import { cityDistanceLine, foodStandardsSummary } from "../placeFormat";
 import { verificationPill } from "../evidence";
-import { ProductPhoto, ProductPrice } from "./ProductPhoto";
+import { ProductPhoto, ProductPriceLine } from "./ProductPhoto";
 import type { FoodPreferences } from "../preferences";
 import type { CategoryId, Place, RadiusMiles } from "../types";
 import { markVerified } from "../verifiedStore";
@@ -208,7 +208,7 @@ export function DiscoverScreen({
               <ProductPhoto product={product} compact />
               <strong>{product.name}</strong>
               <span>{product.brand}</span>
-              <ProductPrice price={product.price} />
+              <ProductPriceLine price={product.price} priceNote={product.priceNote} />
             </button>
           ))}
           {!searching && placeHits.length === 0 && productHits.length === 0 && (
@@ -292,7 +292,7 @@ export function DiscoverScreen({
                 <ProductPhoto product={product} compact />
                 <strong>{product.name}</strong>
                 <span>{product.brand}</span>
-                <ProductPrice price={product.price} />
+                <ProductPriceLine price={product.price} priceNote={product.priceNote} />
               </button>
             ))}
           </div>

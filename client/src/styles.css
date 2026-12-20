@@ -1448,10 +1448,24 @@ a { color: var(--cinnamon-deep); }
   top: -0.15em;
   margin-left: 1px;
 }
+.product-price-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
 .product-price-note {
   margin: 0;
   color: #6d5344;
   font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.product-price-missing {
+  color: #6d5344;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .product-rank-pill {
   position: absolute;
@@ -1601,9 +1615,9 @@ a { color: var(--cinnamon-deep); }
   gap: 2px;
 }
 .product-detail-price .product-price-dollars { font-size: 1.55rem; }
-.product-detail-price small {
-  color: #6d5344;
-  font-size: 0.78rem;
+.product-detail-price .product-price-note,
+.product-detail-price .product-price-missing {
+  font-size: 0.82rem;
 }
 .product-reviews {
   background: #fffdf9;

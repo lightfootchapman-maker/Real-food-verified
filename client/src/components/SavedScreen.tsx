@@ -5,7 +5,7 @@ import { PlaceIcon } from "../icons";
 import { DEFAULT_COLLECTIONS, isDefaultCollection, type SavedState } from "../savedStore";
 import type { Place } from "../types";
 import { markVerified } from "../verifiedStore";
-import { ProductPhoto, ProductPrice } from "./ProductPhoto";
+import { ProductPhoto, ProductPriceLine } from "./ProductPhoto";
 
 type Props = {
   saved: SavedState;
@@ -190,7 +190,7 @@ export function SavedScreen({
                   <span className="saved-card-copy">
                     <strong>{product.name}</strong>
                     <small>{product.brand}</small>
-                    <ProductPrice price={product.price} />
+                    <ProductPriceLine price={product.price} priceNote={product.priceNote} />
                   </span>
                   <button type="button" className="btn btn-ghost" onClick={() => onToggleSave(product.id)}>
                     Remove

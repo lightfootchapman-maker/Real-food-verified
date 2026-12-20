@@ -18,7 +18,7 @@ import {
   summarizeLocalReviews,
 } from "../productReviews";
 import { ModalPortal } from "./ModalPortal";
-import { ProductIngredients, ProductPhoto, ProductPrice, ProductWebsiteLink, productPriceLabel } from "./ProductPhoto";
+import { ProductIngredients, ProductPhoto, ProductPriceLine, ProductWebsiteLink } from "./ProductPhoto";
 import { Bookmark } from "lucide-react";
 import { placeIconKind } from "../categories";
 import { formatEvidenceDate, verificationPill } from "../evidence";
@@ -311,7 +311,6 @@ function ProductDetailSheet({
   onSummaryChange: (productId: string, summary: ProductReviewSummary | null) => void;
 }) {
   const badge = organicBadge(product.organicStatus);
-  const price = productPriceLabel(product.price);
   const touchStartY = useRef<number | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportNote, setReportNote] = useState("");
@@ -418,7 +417,7 @@ function ProductDetailSheet({
           <section className="product-detail-block">
             <h3>Information source & last updated</h3>
             <p>
-              {product.verificationNote || product.priceNote || "Verified trending catalog listing."}
+              {product.verificationNote || "Verified trending catalog listing."}
               {updated ? ` · Last updated ${updated}` : " · Last updated date unavailable"}
             </p>
             {product.priceSourceUrl ? (
@@ -429,12 +428,9 @@ function ProductDetailSheet({
           </section>
           <ProductReviewsPanel productId={product.id} reviewerName={reviewerName} onSummaryChange={onSummaryChange} />
           <div className="product-detail-actions">
-            {price && (
-              <div className="product-detail-price">
-                <ProductPrice price={product.price} />
-                {product.priceNote && <small>{product.priceNote}</small>}
-              </div>
-            )}
+            <div className="product-detail-price">
+              <ProductPriceLine price={product.price} priceNote={product.priceNote} />
+            </div>
             <ProductWebsiteLink product={product} label="Visit Brand Website ↗" />
             <button type="button" className={`btn btn-save ${saved ? "is-saved" : ""}`} onClick={onToggleSave}>
               {saved ? "Saved" : "Save"}
@@ -660,7 +656,6 @@ export function NewTrendingScreen({
           <div className="product-grid">
             {visibleProducts.map((product) => {
               const saved = savedIds.has(product.id);
-              const price = productPriceLabel(product.price);
               const indicators = productPrefIndicators(product);
               return (
                 <article key={product.id} className="product-tile">
@@ -668,7 +663,7 @@ export function NewTrendingScreen({
                     <ProductPhoto product={product} compact />
                     <p className="product-tile-brand">{product.brand}</p>
                     <h3>{product.name}</h3>
-                    {price && <ProductPrice price={product.price} />}
+                    <ProductPriceLine price={product.price} priceNote={product.priceNote} />
                     {indicators.length > 0 && (
                       <p className="product-pref-row">
                         {indicators.map((item) => (

@@ -6,7 +6,7 @@ import { scanSuccessFeedback } from "../haptics";
 import type { FoodPreferences } from "../preferences";
 import { classifyProvidedIngredients, evaluateScan, recommendAlternatives } from "../scanStandards";
 import { ModalPortal } from "./ModalPortal";
-import { ProductPhoto, ProductPrice, productPriceLabel } from "./ProductPhoto";
+import { ProductPhoto, ProductPriceLine } from "./ProductPhoto";
 
 type ScanMode = "camera" | "photo" | "ingredients" | "barcode";
 
@@ -336,7 +336,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
             {alternatives.map((product) => (
               <button key={product.id} type="button" className="product-tile product-tile-open" onClick={() => setSelectedAlt(product)}>
                 <ProductPhoto product={product} compact />
-                {productPriceLabel(product.price) && <ProductPrice price={product.price} />}
+                <ProductPriceLine price={product.price} priceNote={product.priceNote} />
                 <strong>{product.name}</strong>
                 <span>{product.brand}</span>
               </button>
@@ -352,7 +352,7 @@ export function ScanScreen({ prefs }: { prefs: FoodPreferences }) {
             <ProductPhoto product={selectedAlt} large />
             <h2 id="alt-title">{selectedAlt.name}</h2>
             <p>{selectedAlt.brand}</p>
-            {productPriceLabel(selectedAlt.price) && <ProductPrice price={selectedAlt.price} />}
+            <ProductPriceLine price={selectedAlt.price} priceNote={selectedAlt.priceNote} />
             {selectedAlt.ingredients && <p>{selectedAlt.ingredients}</p>}
             {selectedAlt.url && (
               <a className="btn btn-primary" href={selectedAlt.url} target="_blank" rel="noreferrer">
