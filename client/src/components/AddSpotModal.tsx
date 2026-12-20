@@ -1,8 +1,17 @@
 import { useState, type FormEvent } from "react";
-import { PLACE_CATEGORIES } from "../categories";
+import { PLACE_CATEGORIES, type IconKind } from "../categories";
+import { PlaceIcon } from "../icons";
 import { submitPlace } from "../api";
 import { VERIFY_OPTIONS, type Place, type PlaceCategory } from "../types";
 import { ModalPortal } from "./ModalPortal";
+
+const PLACE_CATEGORY_ICONS: Partial<Record<PlaceCategory, IconKind>> = {
+  seed_oil_free: "plate-seed-oil",
+  organic: "plate-organic",
+  farmers_market: "market",
+  raw_dairy: "raw-milk",
+  organic_grocery: "grocery",
+};
 
 type Props = {
   token?: string;
@@ -97,6 +106,7 @@ export function AddSpotModal({ token, onClose, onCreated }: Props) {
             {PLACE_CATEGORIES.map((cat) => (
               <label key={cat.id} className="check">
                 <input type="checkbox" checked={categories.includes(cat.id)} onChange={() => toggle(cat.id)} />
+                <PlaceIcon kind={PLACE_CATEGORY_ICONS[cat.id] ?? "plate-other"} size={22} />
                 {cat.label}
               </label>
             ))}

@@ -23,7 +23,7 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
       <button type="button" className="place-card-main" onClick={onOpen}>
         <div className="place-card-top">
           <h3>
-            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 28 : 22} />
+            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 30 : 26} />
             {place.name}
           </h3>
         </div>
@@ -35,7 +35,7 @@ export function PlaceCard({ place, category, saved, onOpen, onShowMap, onToggleS
         {extraIcons.length > 0 && (
           <div className="product-icon-row" aria-label="More farm products">
             {extraIcons.map((kind) => (
-              <PlaceIcon key={kind} kind={kind} size={18} />
+              <PlaceIcon key={kind} kind={kind} size={22} />
             ))}
           </div>
         )}

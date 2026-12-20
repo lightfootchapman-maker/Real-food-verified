@@ -718,7 +718,7 @@ export function NewTrendingScreen({
               return (
                 <article key={place.id} className="trending-spot">
                   <button type="button" className="trending-spot-main" onClick={() => onOpenPlace(marked)}>
-                    <PlaceIcon kind={placeIconKind(marked)} size={28} />
+                    <PlaceIcon kind={placeIconKind(marked)} size={30} />
                     <span>
                       <strong>{marked.name}</strong>
                       <small>

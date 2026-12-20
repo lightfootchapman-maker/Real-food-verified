@@ -1320,7 +1320,7 @@ export default function App() {
                 {preview && !mobile && (
                   <article className="map-preview">
                     <button type="button" className="map-preview-main" onClick={() => void openPlace(preview, true)}>
-                      <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
+                      <PlaceIcon kind={placeIconKind(preview, category)} size={30} />
                       <strong>{preview.name}</strong>
                       <span>{cityDistanceLine(preview)}</span>
                       <VerificationBadge place={preview} compact />
@@ -1346,7 +1346,7 @@ export default function App() {
                       <article className="map-pin-card">
                         {preview.photoUrl ? <img className="map-pin-photo" src={preview.photoUrl} alt="" /> : null}
                         <div className="map-pin-copy">
-                          <PlaceIcon kind={placeIconKind(preview, category)} size={28} />
+                          <PlaceIcon kind={placeIconKind(preview, category)} size={30} />
                           <strong>{preview.name}</strong>
                           <span>{cityDistanceLine(preview)}</span>
                           <VerificationBadge place={preview} />

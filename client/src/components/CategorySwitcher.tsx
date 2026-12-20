@@ -50,7 +50,7 @@ export function CategorySwitcher({ value, counts, onChange }: Props) {
               style={{ ["--chip" as string]: cat.color }}
               onClick={() => onChange(cat.id)}
             >
-              {icon ? <PlaceIcon kind={icon} size={18} /> : null}
+              {icon ? <PlaceIcon kind={icon} size={22} /> : null}
               <span className="category-chip-label">{cat.label}</span>
               <span className="category-chip-count">{counts[cat.id]}</span>
             </button>

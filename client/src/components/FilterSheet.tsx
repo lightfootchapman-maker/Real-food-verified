@@ -6,9 +6,29 @@ import {
   type MapFilterState,
   type VerificationFilter,
 } from "../filterState";
-import { FOOD_STANDARDS, LOCATION_TYPES, VERIFICATION_TIERS } from "../placeMatch";
+import { FOOD_STANDARDS, LOCATION_TYPES, VERIFICATION_TIERS, type FoodStandard, type LocationType } from "../placeMatch";
+import type { IconKind } from "../categories";
+import { PlaceIcon } from "../icons";
 import type { PlaceCounts, RadiusMiles } from "../types";
 import { ModalPortal } from "./ModalPortal";
+
+const LOCATION_ICONS: Record<LocationType, IconKind> = {
+  restaurant: "plate-seed-oil",
+  farm: "farm",
+  ranch: "beef",
+  grocery: "grocery",
+  market: "market",
+  raw_milk: "raw-milk",
+};
+
+const STANDARD_ICONS: Record<FoodStandard, IconKind> = {
+  seed_oil_free: "plate-seed-oil",
+  organic: "plate-organic",
+  grass_fed: "beef",
+  corn_soy_free: "corn-soy",
+  pasture_raised: "chicken",
+  refined_sugar_free: "plate-other",
+};
 
 const DISTANCE_CHIPS: { id: RadiusMiles; label: string }[] = [
   { id: 5, label: "5 miles" },
@@ -145,7 +165,10 @@ export function FilterSheet({ open, value, counts, query, origin, verifiedIds, o
                       }))
                     }
                   >
-                    <span>{item.label}</span>
+                    <span className="filter-chip-label">
+                      <PlaceIcon kind={LOCATION_ICONS[item.id]} size={22} />
+                      {item.label}
+                    </span>
                     <small>{Number(count).toLocaleString()}</small>
                   </button>
                 );
@@ -184,7 +207,10 @@ export function FilterSheet({ open, value, counts, query, origin, verifiedIds, o
                       }))
                     }
                   >
-                    <span>{item.label}</span>
+                    <span className="filter-chip-label">
+                      <PlaceIcon kind={STANDARD_ICONS[item.id]} size={22} />
+                      {item.label}
+                    </span>
                     <small>{Number(count || 0).toLocaleString()}</small>
                   </button>
                 );

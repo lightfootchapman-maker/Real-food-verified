@@ -154,7 +154,7 @@ export function PlaceDetail({
         <div>
           <p className="eyebrow">{pill}</p>
           <h2 id="place-title">
-            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 32 : 26} />
+            <PlaceIcon kind={leadIcon} size={place.rfvVerified ? 34 : 30} />
             {place.name}
           </h2>
         </div>
@@ -164,7 +164,7 @@ export function PlaceDetail({
       </div>
       {place.rfvVerified && (
         <div className="verified-plate-badge" aria-label="RFV Verified">
-          <PlaceIcon kind="plate-verified" size={36} title="RFV Verified" />
+          <PlaceIcon kind="plate-verified" size={34} title="RFV Verified" />
           <span>Verified by RFV</span>
         </div>
       )}
@@ -199,7 +199,7 @@ export function PlaceDetail({
       {extraIcons.length > 0 && (
         <div className="product-icon-row" aria-label="More farm products">
           {extraIcons.map((kind) => (
-            <PlaceIcon key={kind} kind={kind} size={20} />
+            <PlaceIcon key={kind} kind={kind} size={22} />
           ))}
         </div>
       )}

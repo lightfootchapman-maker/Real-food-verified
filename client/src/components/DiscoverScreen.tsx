@@ -233,7 +233,7 @@ export function DiscoverScreen({
         <div className="category-cards" aria-label="Food categories">
           {cards.map((card) => (
             <button key={card.label} type="button" className="category-card" onClick={() => onOpenCategory(card.id)}>
-              <PlaceIcon kind={card.icon} size={28} />
+              <PlaceIcon kind={card.icon} size={32} />
               <span>{card.label}</span>
             </button>
           ))}

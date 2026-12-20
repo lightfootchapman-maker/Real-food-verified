@@ -7,24 +7,24 @@ export const CATEGORIES: {
   short: string;
   color: string;
 }[] = [
-  { id: "all", label: "All", short: "All", color: "#A65D3B" },
-  { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#2F6B3A" },
-  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
-  { id: "maybe", label: "Unconfirmed Seed Oil Status", short: "Unconfirmed", color: "#C47B2B" },
-  { id: "raw_dairy", label: "Raw Milk", short: "Raw Milk", color: "#C4A574" },
-  { id: "farm", label: "Local Farms", short: "Farms", color: "#A65D3B" },
-  { id: "grass_fed_beef", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#8B5A2B" },
-  { id: "pork", label: "Pork", short: "Pork", color: "#E7A0A8" },
-  { id: "chicken", label: "Chicken & Eggs", short: "Eggs", color: "#D4A017" },
-  { id: "grass_fed_meat", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#8B5E3C" },
-  { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#7A8450" },
-  { id: "game_meat", label: "Wild/Pasture Game Meat", short: "Game Meat", color: "#6B4A32" },
-  { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#A65D3B" },
-  { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#2F6B3A" },
-  { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#C47B2B" },
-  { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#B5653B" },
-  { id: "refined_sugar_free", label: "Refined Sugar Free", short: "Sugar Free", color: "#8A6A3B" },
-  { id: "rfv_verified", label: "RFV Verified", short: "Verified", color: "#8A97A3" },
+  { id: "all", label: "All", short: "All", color: "#A45D3F" },
+  { id: "organic", label: "Organic Restaurants", short: "Organic", color: "#2F6F45" },
+  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#B4532A" },
+  { id: "maybe", label: "Unconfirmed Seed Oil Status", short: "Unconfirmed", color: "#8A4C30" },
+  { id: "raw_dairy", label: "Raw Milk", short: "Raw Milk", color: "#1D4B73" },
+  { id: "farm", label: "Local Farms", short: "Farms", color: "#265337" },
+  { id: "grass_fed_beef", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#2B1D16" },
+  { id: "pork", label: "Pork", short: "Pork", color: "#2B1D16" },
+  { id: "chicken", label: "Chicken & Eggs", short: "Eggs", color: "#38241A" },
+  { id: "grass_fed_meat", label: "Grass-fed and grass-finished", short: "Grass-fed", color: "#2B1D16" },
+  { id: "corn_soy_free", label: "Corn & Soy Free", short: "Corn & Soy Free", color: "#6E2F4A" },
+  { id: "game_meat", label: "Wild/Pasture Game Meat", short: "Game Meat", color: "#2B1D16" },
+  { id: "multi_category", label: "Multi-Category Farms", short: "Multi-Farm", color: "#265337" },
+  { id: "organic_grocery", label: "Organic Grocery Stores", short: "Grocers", color: "#B07A28" },
+  { id: "farmers_market", label: "Farmers Markets", short: "Markets", color: "#5E6A3C" },
+  { id: "bakery", label: "Bakeries", short: "Bakeries", color: "#8A4C30" },
+  { id: "refined_sugar_free", label: "Refined Sugar Free", short: "Sugar Free", color: "#8A4C30" },
+  { id: "rfv_verified", label: "RFV Verified", short: "Verified", color: "#5C6B76" },
 ];
 
 export const PLACE_CATEGORIES: {
@@ -33,11 +33,11 @@ export const PLACE_CATEGORIES: {
   short: string;
   color: string;
 }[] = [
-  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#E0B325" },
-  { id: "organic", label: "Organic", short: "Organic", color: "#2F6B3A" },
-  { id: "farmers_market", label: "Farmers Market", short: "Market", color: "#C47B2B" },
-  { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#C4A574" },
-  { id: "organic_grocery", label: "Organic Grocery", short: "Grocery", color: "#2F6B3A" },
+  { id: "seed_oil_free", label: "Seed Oil Free", short: "Seed Oil Free", color: "#B4532A" },
+  { id: "organic", label: "Organic", short: "Organic", color: "#2F6F45" },
+  { id: "farmers_market", label: "Farmers Market", short: "Market", color: "#5E6A3C" },
+  { id: "raw_dairy", label: "Raw Dairy", short: "Raw Dairy", color: "#1D4B73" },
+  { id: "organic_grocery", label: "Organic Grocery", short: "Grocery", color: "#B07A28" },
 ];
 
 export function categoryLabel(id: PlaceCategory) {
@@ -128,8 +128,8 @@ export function pinTone(place: Pick<Place, "categories" | "organicStatus" | "see
 
 export function pinColor(place: Pick<Place, "categories" | "organicStatus" | "seedOilFreeLevel">, filter: CategoryId) {
   const tone = pinTone(place);
-  if (tone === "organic") return "#2F6B3A";
-  if (tone === "seed-oil") return "#E0B325";
+  if (tone === "organic") return "#2F6F45";
+  if (tone === "seed-oil") return "#B4532A";
   if (filter !== "all" && filter !== "rfv_verified" && place.categories.includes(filter)) return categoryColor(filter);
   if (place.seedOilFreeLevel === "Unverified" || place.categories.length === 0) return categoryColor("maybe");
   return categoryColor(place.categories[0] || "maybe");

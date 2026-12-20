@@ -26,6 +26,7 @@ const LEGEND: { kind: IconKind; label: string }[] = [
   { kind: "plate-verified", label: "RFV Verified" },
   { kind: "plate-seed-oil", label: "Seed oil-free" },
   { kind: "plate-organic", label: "Organic" },
+  { kind: "plate-other", label: "Other restaurants" },
   { kind: "raw-milk", label: "Raw milk" },
   { kind: "beef", label: "Grass-fed beef" },
   { kind: "chicken", label: "Chicken & eggs" },
@@ -36,19 +37,32 @@ const LEGEND: { kind: IconKind; label: string }[] = [
   { kind: "market", label: "Farmers market" },
 ];
 
-const PIN_SIZE = 33;
+const HIT_SIZE = 44;
+const markerIconCache = new Map<string, L.DivIcon>();
+const clusterIconCache = new Map<string, L.DivIcon>();
+const markerIconKeys = new WeakMap<L.Marker, string>();
+const clusterIconKeys = new WeakMap<L.Marker, string>();
 
-function markerIcon(place: MapPlace, filter: CategoryId, selected: boolean) {
-  const kind = placeIconKind(place, filter);
-  const verified = kind === "plate-verified";
-  const width = verified ? 54 : PIN_SIZE;
-  const height = verified ? 36 : PIN_SIZE;
-  return L.divIcon({
-    className: verified ? "verified-pin-wrap is-verified-pin" : "verified-pin-wrap",
+function markerIcon(kind: IconKind, selected: boolean) {
+  const key = `${kind}|${selected ? 1 : 0}`;
+  const cached = markerIconCache.get(key);
+  if (cached) return cached;
+  const icon = L.divIcon({
+    className: kind === "plate-verified" ? "verified-pin-wrap is-verified-pin" : "verified-pin-wrap",
     html: mapPinHtml(kind, selected),
-    iconSize: [width, height],
-    iconAnchor: [width / 2, height / 2],
+    iconSize: [HIT_SIZE, HIT_SIZE],
+    iconAnchor: [HIT_SIZE / 2, HIT_SIZE / 2],
   });
+  markerIconCache.set(key, icon);
+  return icon;
+}
+
+function applyMarkerIcon(marker: L.Marker, place: MapPlace, filter: CategoryId, selected: boolean) {
+  const kind = placeIconKind(place, filter);
+  const key = `${kind}|${selected ? 1 : 0}`;
+  if (markerIconKeys.get(marker) === key) return;
+  markerIconKeys.set(marker, key);
+  marker.setIcon(markerIcon(kind, selected));
 }
 
 function clusterBadgeSize(count: number) {
@@ -59,12 +73,26 @@ function clusterBadgeSize(count: number) {
 }
 
 function clusterIcon(count: number, size = clusterBadgeSize(count)) {
-  return L.divIcon({
+  const key = `${count}|${size}`;
+  const cached = clusterIconCache.get(key);
+  if (cached) return cached;
+  const hit = Math.max(size, HIT_SIZE);
+  const icon = L.divIcon({
     className: "verified-cluster-wrap",
-    html: `<span class="verified-cluster" style="width:${size}px;height:${size}px;font-size:${size >= 42 ? 13 : 12}px">${count.toLocaleString()}</span>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+    html: `<span class="map-pin-hit"><span class="verified-cluster" style="width:${size}px;height:${size}px;font-size:${size >= 42 ? 13 : 12}px">${count.toLocaleString()}</span></span>`,
+    iconSize: [hit, hit],
+    iconAnchor: [hit / 2, hit / 2],
   });
+  clusterIconCache.set(key, icon);
+  return icon;
+}
+
+function applyClusterIcon(marker: L.Marker, count: number) {
+  const size = clusterBadgeSize(count);
+  const key = `${count}|${size}`;
+  if (clusterIconKeys.get(marker) === key) return;
+  clusterIconKeys.set(marker, key);
+  marker.setIcon(clusterIcon(count, size));
 }
 
 function zoomIntoCluster(map: L.Map | null, lat: number, lon: number) {
@@ -100,6 +128,7 @@ function MapViewInner({
   const lastViewRef = useRef<{ lat: number; lon: number; zoom: number } | null>(null);
   const createdHidden = useRef(false);
   const visibleRef = useRef(visible);
+  const selectedIdRef = useRef(selectedId);
   const markProgrammatic = () => {
     programmaticPending.current = true;
     programmaticUntil.current = Date.now() + 1800;
@@ -111,6 +140,7 @@ function MapViewInner({
   onSelectRef.current = onSelect;
   onBoundsRef.current = onBoundsChange;
   visibleRef.current = visible;
+  selectedIdRef.current = selectedId;
 
   useEffect(() => {
     if (!rootRef.current || mapRef.current) return;
@@ -282,18 +312,23 @@ function MapViewInner({
     for (const place of places) {
       placeCache.current.set(place.id, place);
       const verified = Boolean(place.rfvVerified);
+      const selected = place.id === selectedIdRef.current;
       const existing = markerCache.current.get(place.id);
       if (existing) {
-        existing.setLatLng([place.lat, place.lon]);
-        existing.setIcon(markerIcon(place, category, false));
-        existing.setZIndexOffset(verified ? 900 : 0);
+        const current = existing.getLatLng();
+        if (current.lat !== place.lat || current.lng !== place.lon) {
+          existing.setLatLng([place.lat, place.lon]);
+        }
+        applyMarkerIcon(existing, place, category, selected);
+        existing.setZIndexOffset(verified ? 900 : selected ? 400 : 0);
         continue;
       }
       const marker = L.marker([place.lat, place.lon], {
-        icon: markerIcon(place, category, false),
+        icon: markerIcon(placeIconKind(place, category), selected),
         title: verified ? `${place.name} · RFV Verified` : place.name,
-        zIndexOffset: verified ? 900 : 0,
+        zIndexOffset: verified ? 900 : selected ? 400 : 0,
       });
+      markerIconKeys.set(marker, `${placeIconKind(place, category)}|${selected ? 1 : 0}`);
       marker.on("click", () => {
         const current = placeCache.current.get(place.id);
         if (current) onSelectRef.current(current);
@@ -313,14 +348,18 @@ function MapViewInner({
     for (const clusterPoint of clusters) {
       const existing = clusterCache.current.get(clusterPoint.id);
       if (existing) {
-        existing.setLatLng([clusterPoint.lat, clusterPoint.lon]);
-        existing.setIcon(clusterIcon(clusterPoint.count));
+        const current = existing.getLatLng();
+        if (current.lat !== clusterPoint.lat || current.lng !== clusterPoint.lon) {
+          existing.setLatLng([clusterPoint.lat, clusterPoint.lon]);
+        }
+        applyClusterIcon(existing, clusterPoint.count);
         continue;
       }
       const marker = L.marker([clusterPoint.lat, clusterPoint.lon], {
         icon: clusterIcon(clusterPoint.count),
         title: `${clusterPoint.count.toLocaleString()} spots`,
       });
+      clusterIconKeys.set(marker, `${clusterPoint.count}|${clusterBadgeSize(clusterPoint.count)}`);
       marker.on("click", () => {
         markProgrammatic();
         zoomIntoCluster(mapRef.current, clusterPoint.focusLat ?? clusterPoint.lat, clusterPoint.focusLon ?? clusterPoint.lon);
@@ -336,10 +375,10 @@ function MapViewInner({
       if (!place) continue;
       const selected = id === selectedId;
       const verified = Boolean(place.rfvVerified);
-      marker.setIcon(markerIcon(place, category, selected));
+      applyMarkerIcon(marker, place, category, selected);
       marker.setZIndexOffset(verified ? 900 : selected ? 400 : 0);
     }
-  }, [selectedId, category, places, mapReady]);
+  }, [selectedId, category, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -392,7 +431,7 @@ function MapViewInner({
         <div className="map-legend" aria-label="Map pin legend">
           {LEGEND.map((item) => (
             <span key={item.kind}>
-              <PlaceIcon kind={item.kind} size={item.kind === "plate-verified" ? 18 : 18} />
+              <PlaceIcon kind={item.kind} size={22} />
               {item.label}
             </span>
           ))}

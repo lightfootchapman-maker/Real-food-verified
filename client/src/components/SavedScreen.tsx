@@ -207,7 +207,7 @@ export function SavedScreen({
               {visible.map((place) => (
                 <article key={place.id} className="saved-card">
                   <button type="button" className="saved-card-main" onClick={() => onOpenPlace(place)}>
-                    <PlaceIcon kind={placeIconKind(place)} size={24} />
+                    <PlaceIcon kind={placeIconKind(place)} size={26} />
                     <span>
                       <strong>{place.name}</strong>
                       <small>{[place.city, place.region].filter(Boolean).join(", ")}</small>
