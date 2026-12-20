@@ -19,6 +19,9 @@
 		A7F01C112F4A10010074FC01 /* GoogleOAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F01C102F4A10010074FC01 /* GoogleOAuthPlugin.swift */; };
 		A7F01C132F4A10010074FC01 /* RFVBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F01C122F4A10010074FC01 /* RFVBridgeViewController.swift */; };
 		A7F01C152F4A10010074FC01 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7F01C142F4A10010074FC01 /* AuthenticationServices.framework */; };
+		A7F01C172F4A10010074FC02 /* AppleSignInPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F01C162F4A10010074FC02 /* AppleSignInPlugin.swift */; };
+		A7F01C192F4A10010074FC02 /* StoreKitPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F01C182F4A10010074FC02 /* StoreKitPlugin.swift */; };
+		A7F01C1C2F4A10010074FC02 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7F01C1B2F4A10010074FC02 /* StoreKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +39,10 @@
 		A7F01C102F4A10010074FC01 /* GoogleOAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleOAuthPlugin.swift; sourceTree = "<group>"; };
 		A7F01C122F4A10010074FC01 /* RFVBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFVBridgeViewController.swift; sourceTree = "<group>"; };
 		A7F01C142F4A10010074FC01 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
+		A7F01C162F4A10010074FC02 /* AppleSignInPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInPlugin.swift; sourceTree = "<group>"; };
+		A7F01C182F4A10010074FC02 /* StoreKitPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitPlugin.swift; sourceTree = "<group>"; };
+		A7F01C1A2F4A10010074FC02 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		A7F01C1B2F4A10010074FC02 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +52,7 @@
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
 				A7F01C152F4A10010074FC01 /* AuthenticationServices.framework in Frameworks */,
+				A7F01C1C2F4A10010074FC02 /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,6 +81,9 @@
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				A7F01C102F4A10010074FC01 /* GoogleOAuthPlugin.swift */,
+				A7F01C162F4A10010074FC02 /* AppleSignInPlugin.swift */,
+				A7F01C182F4A10010074FC02 /* StoreKitPlugin.swift */,
+				A7F01C1A2F4A10010074FC02 /* App.entitlements */,
 				A7F01C122F4A10010074FC01 /* RFVBridgeViewController.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -170,6 +181,8 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A7F01C112F4A10010074FC01 /* GoogleOAuthPlugin.swift in Sources */,
+				A7F01C172F4A10010074FC02 /* AppleSignInPlugin.swift in Sources */,
+				A7F01C192F4A10010074FC02 /* StoreKitPlugin.swift in Sources */,
 				A7F01C132F4A10010074FC01 /* RFVBridgeViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -310,6 +323,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = BD66AXRM73;
@@ -325,7 +339,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -333,6 +347,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = BD66AXRM73;
@@ -347,7 +362,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

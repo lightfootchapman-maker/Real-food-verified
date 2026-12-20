@@ -115,7 +115,7 @@ function billingStatus() {
 
 function requireUser() {
   const user = readUser();
-  if (!user) return { user: null, response: error("Sign in with Google to continue.", 401, "auth_required") };
+  if (!user) return { user: null, response: error("Sign in to continue.", 401, "auth_required") };
   return { user, response: null };
 }
 
@@ -125,7 +125,7 @@ function requireSubscriber() {
     return {
       user,
       response: error(
-        user ? "An active Real Food Verified subscription is required to add a spot." : "Sign in with Google to manage Real Food Verified Plus.",
+        user ? "An active Real Food Verified subscription is required to add a spot." : "Sign in to manage Real Food Verified Plus.",
         user ? 402 : 401,
         user ? "subscription_required" : "auth_required",
       ),
@@ -258,7 +258,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
   if (route === "/api/trending/products" && method === "POST") {
     const gate = requireSubscriber();
     if (gate.response) return gate.response;
-    if (!gate.user) return error("Sign in with Google to suggest a trending item.", 401, "auth_required");
+    if (!gate.user) return error("Sign in to suggest a trending item.", 401, "auth_required");
     const body = await bodyOf(init);
     const name = String(body.name || "").trim();
     const brand = String(body.brand || "").trim();
@@ -335,7 +335,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
   }
 
   if ((route === "/api/auth/email" || route === "/api/auth/demo") && method === "POST") {
-    return error("Sign in with Google.", 403, "google_required");
+    return error("Sign in with Apple or Google.", 403, "auth_required");
   }
 
   if (route === "/api/verifications" && method === "GET") {
@@ -578,7 +578,7 @@ export async function handleOffline(path: string, init?: RequestInit) {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     if (method === "GET") return json({ comments });
     const gate = requireUser();
-    if (gate.response || !gate.user) return gate.response || error("Sign in with Google to continue.", 401, "auth_required");
+    if (gate.response || !gate.user) return gate.response || error("Sign in to continue.", 401, "auth_required");
     const body = await bodyOf(init);
     const text = String(body.body || "").trim();
     if (text.length < 4) return error("Write a short comment or tip.", 400);

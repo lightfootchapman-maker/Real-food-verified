@@ -129,6 +129,7 @@ export type AccountUser = {
   provider: string;
   preview: boolean;
   sub: string;
+  appleUserId?: string;
 };
 
 export const VERIFY_OPTIONS = [

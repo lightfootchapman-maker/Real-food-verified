@@ -474,9 +474,9 @@ export function PlaceDetail({
           </form>
         ) : (
           <div className="account-banner">
-            <p>Sign in with Google to comment or submit a correction. Your name comes from your account.</p>
+            <p>Sign in to comment or submit a correction. Your name comes from your account.</p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
-              Continue with Google
+              Sign in
             </button>
           </div>
         )}

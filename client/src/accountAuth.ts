@@ -1,15 +1,16 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-import { isGoogleAccount } from "./owner";
+import { isGoogleAccount, isSignedInAccount } from "./owner";
 
 export type LocalAccountUser = {
   id: string;
   email: string;
   name: string;
   avatarUrl: string;
-  provider: "google";
+  provider: "google" | "apple";
   preview: false;
   sub: string;
+  appleUserId?: string;
 };
 
 export const WEB_GOOGLE_CLIENT_ID = "817945514411-amu24rio29aqo4oop2dm4op3le4d16m5.apps.googleusercontent.com";
@@ -45,7 +46,13 @@ type GoogleOAuthPlugin = {
   signIn: () => Promise<{ email: string; name?: string; picture?: string; sub: string }>;
 };
 
+type AppleSignInPlugin = {
+  signIn: () => Promise<{ identityToken: string; userId: string; email?: string; fullName?: string }>;
+};
+
 const GoogleOAuth = registerPlugin<GoogleOAuthPlugin>("GoogleOAuth");
+const AppleSignIn = registerPlugin<AppleSignInPlugin>("AppleSignIn");
+const APPLE_PROFILE_PREFIX = "rfv-apple-profile:";
 
 declare global {
   interface Window {
@@ -68,12 +75,16 @@ export function canUseGoogleSignIn() {
   return isNativeAppShell() || Boolean(googleClientId());
 }
 
+export function canUseAppleSignIn() {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
+}
+
 export function readLocalAccount(): LocalAccountUser | null {
   try {
     const raw = localStorage.getItem(USER_KEY);
     if (!raw) return null;
     const user = JSON.parse(raw) as LocalAccountUser;
-    if (!isGoogleAccount(user)) {
+    if (!isSignedInAccount(user)) {
       localStorage.removeItem(USER_KEY);
       return null;
     }
@@ -85,7 +96,7 @@ export function readLocalAccount(): LocalAccountUser | null {
 }
 
 export function writeLocalAccount(user: LocalAccountUser | null) {
-  if (!user || !isGoogleAccount(user)) {
+  if (!user || !isSignedInAccount(user)) {
     localStorage.removeItem(USER_KEY);
     return;
   }
@@ -267,4 +278,67 @@ export async function signInWithGoogle() {
     });
     client.requestAccessToken({ prompt: "select_account" });
   });
+}
+
+type AppleProfileCache = {
+  email: string;
+  fullName: string;
+};
+
+function readAppleProfile(userId: string): AppleProfileCache | null {
+  try {
+    const raw = localStorage.getItem(`${APPLE_PROFILE_PREFIX}${userId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AppleProfileCache;
+    return {
+      email: String(parsed.email || "").trim().toLowerCase(),
+      fullName: String(parsed.fullName || "").trim(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeAppleProfile(userId: string, profile: AppleProfileCache) {
+  localStorage.setItem(`${APPLE_PROFILE_PREFIX}${userId}`, JSON.stringify(profile));
+}
+
+export function clearAppleProfile(userId: string) {
+  if (!userId) return;
+  localStorage.removeItem(`${APPLE_PROFILE_PREFIX}${userId}`);
+}
+
+export function accountFromAppleCredential(result: {
+  identityToken?: string;
+  userId?: string;
+  email?: string;
+  fullName?: string;
+}) {
+  const userId = String(result.userId || "").trim();
+  const identityToken = String(result.identityToken || "").trim();
+  if (!userId || !identityToken) throw new Error("Apple did not return a sign-in credential.");
+
+  const cached = readAppleProfile(userId);
+  const email = String(result.email || cached?.email || "").trim().toLowerCase();
+  const fullName = String(result.fullName || cached?.fullName || "").trim();
+  writeAppleProfile(userId, { email, fullName });
+
+  const user = {
+    id: `apple-${userId}`,
+    email,
+    name: fullName || email || "Apple user",
+    avatarUrl: "",
+    provider: "apple" as const,
+    preview: false as const,
+    sub: userId,
+    appleUserId: userId,
+  } satisfies LocalAccountUser;
+  if (!isSignedInAccount(user)) throw new Error("Apple did not return a sign-in credential.");
+  return user;
+}
+
+export async function signInWithApple() {
+  if (!canUseAppleSignIn()) throw new Error("Sign in with Apple is available in the iPhone app.");
+  const result = await AppleSignIn.signIn();
+  return accountFromAppleCredential(result);
 }

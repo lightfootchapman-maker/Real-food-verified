@@ -297,9 +297,10 @@ export async function fetchAccount() {
       email: data.user.email,
       name: data.user.name,
       avatarUrl: data.user.avatarUrl || "",
-      provider: "google",
+      provider: data.user.provider === "apple" ? "apple" : "google",
       preview: false,
       sub: data.user.sub || "",
+      appleUserId: data.user.provider === "apple" ? data.user.sub || "" : undefined,
     });
     const { readLocalAccount } = await import("./accountAuth");
     const accepted = readLocalAccount();
@@ -311,19 +312,42 @@ export async function fetchAccount() {
 }
 
 export async function startLocalGoogleSignIn(user: import("./types").AccountUser) {
+  return startLocalAccountSignIn(user);
+}
+
+export async function startLocalAccountSignIn(user: import("./types").AccountUser) {
   const { writeLocalAccount, readLocalAccount } = await import("./accountAuth");
   writeLocalAccount({
     id: user.id,
     email: user.email,
     name: user.name,
     avatarUrl: user.avatarUrl || "",
-    provider: "google",
+    provider: user.provider === "apple" ? "apple" : "google",
     preview: false,
     sub: user.sub,
+    appleUserId: user.provider === "apple" ? user.sub : undefined,
   });
   const accepted = readLocalAccount();
-  if (!accepted) throw new Error("Google sign-in did not return a verified account.");
+  if (!accepted) throw new Error("Sign-in did not return a verified account.");
   return { user: accepted };
+}
+
+export async function deleteLocalAccount() {
+  const { readLocalAccount, writeLocalAccount, clearAppleProfile } = await import("./accountAuth");
+  const user = readLocalAccount();
+  if (user?.provider === "apple") clearAppleProfile(user.sub);
+  writeLocalAccount(null);
+  localStorage.removeItem("rfv-offline-account-saved");
+  localStorage.removeItem("rfv-offline-account-prefs");
+  localStorage.removeItem("rfv-offline-subscription");
+  try {
+    await parse<{ ok: boolean }>(
+      await apiFetch("/api/auth/logout", { method: "POST", credentials: "include" }),
+    );
+  } catch {
+    // Local account deletion still clears the device session.
+  }
+  return { ok: true };
 }
 
 export async function fetchVerifications() {

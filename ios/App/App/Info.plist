@@ -38,9 +38,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Real Food Verified uses your camera to scan grocery product barcodes.</string>
+	<string>Real Food Verified uses the camera to scan grocery barcodes and ingredient lists.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Real Food Verified uses your location to show seed-oil-free restaurants, organic groceries, and raw dairy farms near you.</string>
+	<string>Real Food Verified uses your location to find nearby seed-oil-free restaurants, farms, and grocery stores.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

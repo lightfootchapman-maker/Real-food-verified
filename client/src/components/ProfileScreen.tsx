@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { fetchBillingConfig, type BillingPlan } from "../api";
 import { isOwnerAccount } from "../owner";
+import {
+  APPLE_RENEWAL_DISCLOSURE,
+  APPLE_SUBSCRIPTIONS_URL,
+  PRIVACY_URL,
+  SUPPORT_URL,
+  TERMS_URL,
+  applyPlusEntitlement,
+  isNativeIOS,
+  restorePlusPurchases,
+} from "../storekit";
 import { Ban, Beef, CandyOff, Egg, Leaf, Milk, WheatOff } from "lucide-react";
 import { PREF_OPTIONS, STANDARD_OPTIONS, type FoodPreferences } from "../preferences";
 
@@ -26,8 +36,10 @@ type Props = {
   onChangePrefs: (prefs: FoodPreferences) => void;
   onSignIn: () => void;
   onSignOut: () => void;
+  onDeleteAccount: () => void;
   onSubscribe: () => void;
   onEndMembership: () => void;
+  onRestoredMembership: (token: string, plan: string, trialEndsAt?: string | null) => void;
   onAddSpot: () => void;
   pendingRequests: VerificationRequest[];
   onApproveRequest: (request: VerificationRequest) => void;
@@ -45,8 +57,10 @@ export function ProfileScreen({
   onChangePrefs,
   onSignIn,
   onSignOut,
+  onDeleteAccount,
   onSubscribe,
   onEndMembership,
+  onRestoredMembership,
   onAddSpot,
   pendingRequests,
   onApproveRequest,
@@ -54,6 +68,8 @@ export function ProfileScreen({
   onOpenRequestPlace,
 }: Props) {
   const owner = isOwnerAccount(user);
+  const nativeIOS = isNativeIOS();
+  const [restoreNote, setRestoreNote] = useState("");
   const [plans, setPlans] = useState<BillingPlan[]>([
     { id: "monthly", label: "Monthly", priceLabel: "$3.99 / month", detail: "Billed monthly." },
     { id: "annual", label: "Annual", priceLabel: "$25 / year", detail: "Saves ~48% compared with paying monthly, about $2.08/mo.", savingsLabel: "Saves ~48%", monthlyEquivalentLabel: "~$2.08/mo" },
@@ -85,22 +101,35 @@ export function ProfileScreen({
               <div>
                 <h2>{user.name}</h2>
                 <p>{user.email}</p>
-                <p className="fine-print">Signed in with Google</p>
+                <p className="fine-print">{user.provider === "apple" ? "Signed in with Apple" : "Signed in with Google"}</p>
                 {owner && <p className="owner-badge">Owner Account</p>}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost" onClick={onSignOut}>
-              Sign out
-            </button>
+            <div className="scan-actions">
+              <button type="button" className="btn btn-ghost" onClick={onSignOut}>
+                Sign out
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  if (window.confirm("Delete your Real Food Verified account on this device? This removes your signed-in profile, synced preferences, and saved account data. App Store subscriptions stay managed in iOS Settings.")) {
+                    onDeleteAccount();
+                  }
+                }}
+              >
+                Delete Account
+              </button>
+            </div>
           </>
         ) : (
           <>
             <h2>Your account</h2>
             <p className="fine-print">
-              Sign in with Google to save collections, sync preferences, and manage your account.
+              Sign in with Apple or Google to save collections, sync preferences, and manage your account.
             </p>
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
-              Sign in with Google
+              Sign in
             </button>
           </>
         )}
@@ -208,23 +237,62 @@ export function ProfileScreen({
         </div>
         {!isMember && (
           <p className="renewal-terms">
-            Free for 3 days, then $3.99/month (or $25/year). Cancel anytime in one click in Profile before your trial ends and you won&apos;t be charged.
+            {nativeIOS
+              ? APPLE_RENEWAL_DISCLOSURE
+              : "Free for 3 days, then $3.99/month (or $25/year). Cancel anytime in one click in Profile before your trial ends and you won't be charged."}
           </p>
         )}
+        <p className="legal-links">
+          <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy Policy</a>
+          <a href={TERMS_URL} target="_blank" rel="noreferrer">Terms of Use</a>
+          <a href={SUPPORT_URL} target="_blank" rel="noreferrer">Support</a>
+        </p>
+        {restoreNote && <p className="fine-print">{restoreNote}</p>}
         <div className="scan-actions">
           {!user ? (
             <button type="button" className="btn btn-primary" onClick={onSignIn}>
               Sign in to manage Plus
             </button>
           ) : isMember ? (
-            <button type="button" className="btn btn-ghost" onClick={onEndMembership}>
-              Cancel Trial / Subscription
-            </button>
+            nativeIOS ? (
+              <a className="btn btn-ghost" href={APPLE_SUBSCRIPTIONS_URL} target="_blank" rel="noreferrer">
+                Manage Subscription
+              </a>
+            ) : (
+              <button type="button" className="btn btn-ghost" onClick={onEndMembership}>
+                Cancel Trial / Subscription
+              </button>
+            )
           ) : (
             <button type="button" className="btn btn-primary" onClick={onSubscribe}>
               Start 3-Day Free Trial
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              if (!nativeIOS) {
+                setRestoreNote("Restore Purchases is available in the iPhone app.");
+                return;
+              }
+              void restorePlusPurchases()
+                .then((result) => {
+                  const sub = applyPlusEntitlement(result);
+                  if (!sub) {
+                    setRestoreNote("No active Real Food Verified Plus subscription was found for this Apple Account.");
+                    return;
+                  }
+                  setRestoreNote("");
+                  onRestoredMembership(sub.token, sub.plan, sub.trialEndsAt);
+                })
+                .catch((err) => {
+                  setRestoreNote(err instanceof Error ? err.message : "Could not restore purchases.");
+                });
+            }}
+          >
+            Restore Purchases
+          </button>
           <button type="button" className="btn btn-secondary" onClick={onAddSpot}>
             Add a restaurant or spot
           </button>

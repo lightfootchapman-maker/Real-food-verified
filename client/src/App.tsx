@@ -20,10 +20,13 @@ import {
   requestPlaceVerification,
   resolveVerificationRequest,
   setPlaceVerified,
+  deleteLocalAccount,
+  startLocalAccountSignIn,
   startLocalGoogleSignIn,
   type AuthConfig,
 } from "./api";
 import { canUseGoogleSignIn, clearLegacyAccount, isNativeAppShell, loadGoogleScript, signInWithGoogle, type LocalAccountUser } from "./accountAuth";
+import { isNativeIOS, syncNativePlusEntitlement } from "./storekit";
 import { CATEGORIES, placeIconKind } from "./categories";
 import { lastCheckedDate } from "./evidence";
 import { cityDistanceLine, directionsHref, foodStandardsSummary, regionName } from "./placeFormat";
@@ -247,6 +250,17 @@ export default function App() {
   useEffect(() => {
     void refreshVerifications();
   }, [user?.email]);
+
+  useEffect(() => {
+    if (!isNativeIOS()) return;
+    void syncNativePlusEntitlement().then((sub) => {
+      if (!sub) return;
+      setMemberToken(sub.token);
+      setMemberPlan(sub.plan);
+      setMemberTrialing(sub.status === "trialing");
+      setMemberTrialEndsAt(sub.trialEndsAt);
+    });
+  }, []);
 
   useEffect(() => {
     if (user) return;
@@ -813,6 +827,7 @@ export default function App() {
   async function hydrateAccount() {
     hydratingAccount.current = true;
     try {
+      if (isNativeIOS()) await syncNativePlusEntitlement();
       const account = await fetchAccount();
       if (!account.user) {
         setUser(null);
@@ -858,6 +873,22 @@ export default function App() {
     await refreshVerifications();
   }
 
+  async function finishAppleSignIn(appleUser: LocalAccountUser) {
+    await startLocalAccountSignIn(appleUser);
+    setSignInOpen(false);
+    await hydrateAccount();
+    await refreshVerifications();
+    if (isNativeIOS()) {
+      const sub = await syncNativePlusEntitlement();
+      if (sub) {
+        setMemberToken(sub.token);
+        setMemberPlan(sub.plan);
+        setMemberTrialing(sub.status === "trialing");
+        setMemberTrialEndsAt(sub.trialEndsAt);
+      }
+    }
+  }
+
   async function continueWithGoogle() {
     setSignInBusy(true);
     setSignInError("");
@@ -893,6 +924,22 @@ export default function App() {
     setMemberTrialEndsAt(null);
     setAdding(false);
     setStatus("Signed out. Browsing stays open, and saved spots remain on this device.");
+  }
+
+  async function deleteAccount() {
+    try {
+      await deleteLocalAccount();
+    } catch {
+      // Local deletion should still clear the visible account.
+    }
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+    setMemberToken(null);
+    setMemberPlan(null);
+    setMemberTrialing(false);
+    setMemberTrialEndsAt(null);
+    setAdding(false);
+    setStatus("Account deleted on this device. Browsing stays open.");
   }
 
   async function endMembership() {
@@ -1421,8 +1468,19 @@ export default function App() {
           onChangePrefs={setPrefs}
           onSignIn={openSignIn}
           onSignOut={() => void signOut()}
+          onDeleteAccount={() => void deleteAccount()}
           onSubscribe={() => (user ? setPaywall(true) : openSignIn())}
           onEndMembership={() => void endMembership()}
+          onRestoredMembership={(token, plan, trialEndsAt) => {
+            if (token) {
+              localStorage.setItem(TOKEN_KEY, token);
+              setMemberToken(token);
+            }
+            setMemberPlan(plan);
+            setMemberTrialing(Boolean(trialEndsAt));
+            setMemberTrialEndsAt(trialEndsAt || null);
+            setStatus("Real Food Verified Plus was restored.");
+          }}
           onAddSpot={requestAddSpot}
           pendingRequests={isOwner ? pendingRequests : []}
           onApproveRequest={(request) => void approveRequest(request)}
@@ -1485,6 +1543,7 @@ export default function App() {
           }}
           onContinue={() => void continueWithGoogle()}
           onGoogleUser={finishGoogleSignIn}
+          onAppleUser={finishAppleSignIn}
         />
       )}
 

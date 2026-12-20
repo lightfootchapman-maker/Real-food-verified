@@ -1,5 +1,5 @@
 import type { Comment, Place } from "../types";
-import { isGoogleAccount } from "../owner";
+import { isSignedInAccount } from "../owner";
 import { loadVerifiedIds, pendingPlaceIds } from "../verifiedStore";
 
 export type OfflineProduct = {
@@ -130,7 +130,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
 export function readUser() {
   const user = readJson<OfflineUser | null>(USER_KEY, null);
   if (!user) return null;
-  if (!isGoogleAccount(user)) {
+  if (!isSignedInAccount(user)) {
     localStorage.removeItem(USER_KEY);
     return null;
   }
@@ -138,7 +138,7 @@ export function readUser() {
 }
 
 export function writeUser(user: OfflineUser | null) {
-  if (!user || !isGoogleAccount(user)) localStorage.removeItem(USER_KEY);
+  if (!user || !isSignedInAccount(user)) localStorage.removeItem(USER_KEY);
   else writeJson(USER_KEY, user);
 }
 
