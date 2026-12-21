@@ -35,6 +35,23 @@
   },
   {
     "rank": 3,
+    "brand": "MaplePop!",
+    "product": "Christmas Cocoa Cinnamon Organic Maple Caramel Popcorn (4 Bags)",
+    "category": "Chips, Crackers & Crunchy Snacks",
+    "organicStatus": "USDA Organic",
+    "fatSource": "Organic virgin coconut oil",
+    "sweetener": "Organic maple syrup",
+    "whyTrending": "USDA Organic air-popped maple caramel popcorn \u2014 limited-edition Christmas Cocoa Cinnamon flavor, sweetened only with pure Vermont maple syrup and zero seed oils.",
+    "url": "https://trymaplepop.com/products/maplepop-christmas-cocoa-cinnamon-4-bags",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0725/4530/4630/files/main-mp-cocoa-cinnamon-badge_99bf8ebb-1e33-4267-b400-0382c4f971d5.jpg?v=1796611515",
+    "ingredients": "Organic Non-GMO Popcorn, Organic Maple Syrup, Organic Virgin Coconut Oil, Organic Cocoa Powder, Organic Cinnamon Powder, Baking Soda",
+    "price": "$29.99",
+    "priceNote": "4 bags (3.6 oz each)",
+    "priceSourceUrl": "https://trymaplepop.com/products/maplepop-christmas-cocoa-cinnamon-4-bags",
+    "priceCurrency": "USD"
+  },
+  {
+    "rank": 4,
     "brand": "Sov\u00e1ny",
     "product": "Organic Raspberry Sparkling Water",
     "category": "Beverages & Functional Drinks",
@@ -51,7 +68,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 4,
+    "rank": 5,
     "brand": "Fermenteria",
     "product": "Live-Culture Water Kefir (Zero-Sweetener)",
     "category": "Beverages & Functional Drinks",
@@ -68,7 +85,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 5,
+    "rank": 6,
     "brand": "Harmless Harvest",
     "product": "Organic Coconut Water",
     "category": "Beverages & Functional Drinks",
@@ -85,7 +102,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 6,
+    "rank": 7,
     "brand": "Malk Organics",
     "product": "Unsweetened Organic Almondmilk",
     "category": "Beverages & Functional Drinks",
@@ -98,7 +115,7 @@
     "ingredients": ""
   },
   {
-    "rank": 7,
+    "rank": 8,
     "brand": "New Barn Organics",
     "product": "Organic Unsweetened Almondmilk",
     "category": "Beverages & Functional Drinks",
@@ -115,7 +132,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 8,
+    "rank": 9,
     "brand": "Elmhurst 1925",
     "product": "Unsweetened Milked Almonds",
     "category": "Beverages & Functional Drinks",
@@ -132,7 +149,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 9,
+    "rank": 10,
     "brand": "T\u00e1che",
     "product": "Original Unsweetened Pistachio Milk",
     "category": "Beverages & Functional Drinks",
@@ -149,7 +166,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 10,
+    "rank": 11,
     "brand": "Pecana",
     "product": "Unsweetened Pecan Milk",
     "category": "Beverages & Functional Drinks",
@@ -166,7 +183,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 11,
+    "rank": 12,
     "brand": "Three Trees",
     "product": "Organic Unsweetened Original Almondmilk",
     "category": "Beverages & Functional Drinks",
@@ -179,7 +196,7 @@
     "ingredients": ""
   },
   {
-    "rank": 12,
+    "rank": 13,
     "brand": "Sound",
     "product": "Organic Green Tea Sparkling Water (Mint & Grapefruit)",
     "category": "Beverages & Functional Drinks",
@@ -192,7 +209,7 @@
     "ingredients": ""
   },
   {
-    "rank": 13,
+    "rank": 14,
     "brand": "Suja Organic",
     "product": "Uber Greens Cold-Pressed Juice",
     "category": "Beverages & Functional Drinks",
@@ -209,7 +226,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 14,
+    "rank": 15,
     "brand": "Spindrift",
     "product": "Lemon Sparkling Water",
     "category": "Beverages & Functional Drinks",
@@ -226,7 +243,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 15,
+    "rank": 16,
     "brand": "Pique",
     "product": "Sun Goddess Organic Ceremonial Matcha",
     "category": "Beverages & Functional Drinks",
@@ -243,7 +260,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 16,
+    "rank": 17,
     "brand": "MASA Chips",
     "product": "Original Sea Salt Tortilla Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -260,7 +277,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 17,
+    "rank": 18,
     "brand": "Rosie's Chips",
     "product": "Grass-Fed Beef Tallow Sea Salt Potato Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -277,7 +294,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 18,
+    "rank": 19,
     "brand": "Beefy's Own",
     "product": "Sea Salt Beef Tallow Potato Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -294,7 +311,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 19,
+    "rank": 20,
     "brand": "Chippys",
     "product": "Grass-Fed Beef Tallow Potato Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -311,7 +328,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 20,
+    "rank": 21,
     "brand": "LesserEvil",
     "product": "Himalayan Pink Salt Organic Popcorn",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -328,7 +345,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 21,
+    "rank": 22,
     "brand": "Khloud",
     "product": "Olive Oil & Sea Salt Protein Popcorn",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -345,7 +362,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 22,
+    "rank": 23,
     "brand": "Artisan Tropic",
     "product": "Sea Salt Plantain Strips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -362,7 +379,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 23,
+    "rank": 24,
     "brand": "Coyotas",
     "product": "Organic Grain-Free Cassava Tortilla Chips (Sea Salt)",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -379,7 +396,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 24,
+    "rank": 25,
     "brand": "Sweetpotato Awesome",
     "product": "Original Sea Salt Freeze-Dried Sweet Potato Slices",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -396,7 +413,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 25,
+    "rank": 26,
     "brand": "Cedar Valley",
     "product": "Sea Salt Coconut Oil Pita Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -413,7 +430,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 26,
+    "rank": 27,
     "brand": "Daily Crunch",
     "product": "Simply Sprouted Almonds",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -426,7 +443,7 @@
     "ingredients": ""
   },
   {
-    "rank": 27,
+    "rank": 28,
     "brand": "Boulder Canyon",
     "product": "Avocado Oil Classic Sea Salt Kettle Potato Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -443,7 +460,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 28,
+    "rank": 29,
     "brand": "Siete",
     "product": "Sea Salt Grain-Free Tortilla Chips",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -456,7 +473,7 @@
     "ingredients": "Cassava flour, avocado oil, coconut flour, chia seed, sea salt"
   },
   {
-    "rank": 29,
+    "rank": 30,
     "brand": "Flackers",
     "product": "Organic Savory Flaxseed Crackers",
     "category": "Chips, Crackers & Crunchy Snacks",
@@ -469,7 +486,7 @@
     "ingredients": "Organic Flax Seeds, Organic Apple Cider Vinegar, Organic Garlic Powder, Organic Onion Powder, Sea Salt, Organic Basil Leaf, Organic Red Chili Pepper"
   },
   {
-    "rank": 30,
+    "rank": 31,
     "brand": "Artemis Foods",
     "product": "Organic Original Grass-Fed Beef Stick",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -486,7 +503,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 31,
+    "rank": 32,
     "brand": "Lineage Provisions",
     "product": "Classic Air-Dried Grass-Fed Beef & Organ Meat Sticks",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -503,7 +520,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 32,
+    "rank": 33,
     "brand": "Grazly",
     "product": "Plain Grass-Fed Beef Meat Sticks",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -520,7 +537,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 33,
+    "rank": 34,
     "brand": "Paleovalley",
     "product": "100% Grass-Fed Original Beef Sticks",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -537,7 +554,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 34,
+    "rank": 35,
     "brand": "Chomps",
     "product": "Original Grass-Fed & Finished Beef Stick",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -554,7 +571,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 35,
+    "rank": 36,
     "brand": "Maui Nui Venison",
     "product": "Original Wild-Harvested Venison Stick",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -571,7 +588,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 36,
+    "rank": 37,
     "brand": "Carnivore Snax",
     "product": "Ribeye Meat Chips",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -588,7 +605,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 37,
+    "rank": 38,
     "brand": "Country Archer",
     "product": "Zero Sugar Original Grass-Fed Beef Stick",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -605,7 +622,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 38,
+    "rank": 39,
     "brand": "Nick's Sticks",
     "product": "Original 100% Grass-Fed Beef Sticks",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -622,7 +639,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 39,
+    "rank": 40,
     "brand": "Fishwife",
     "product": "Albacore Tuna in Spanish Olive Oil",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -639,7 +656,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 40,
+    "rank": 41,
     "brand": "Wild Planet",
     "product": "Wild Albacore Tuna in Extra Virgin Olive Oil",
     "category": "Meat Sticks, Jerky & Protein Snacks",
@@ -656,7 +673,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 41,
+    "rank": 42,
     "brand": "PRIMA",
     "product": "Mocha Grass-Fed Tallow & Honey Protein Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -673,7 +690,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 42,
+    "rank": 43,
     "brand": "Spring & Mulberry",
     "product": "Pure Dark 72% Date-Sweetened Chocolate Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -690,7 +707,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 43,
+    "rank": 44,
     "brand": "Hu Kitchen",
     "product": "Simple Dark Chocolate 70% Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -707,7 +724,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 44,
+    "rank": 45,
     "brand": "Honey Mama's",
     "product": "Oregon Peppermint Cocoa Truffle Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -724,7 +741,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 45,
+    "rank": 46,
     "brand": "Evolved Chocolate",
     "product": "Midnight Coconut 100% Cacao Organic Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -737,7 +754,7 @@
     "ingredients": ""
   },
   {
-    "rank": 46,
+    "rank": 47,
     "brand": "Patterbar",
     "product": "Cherry + Cacao Whole-Food Energy Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -754,7 +771,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 47,
+    "rank": 48,
     "brand": "Mangones",
     "product": "Single-Ingredient Organic Dried Mango",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -771,7 +788,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 48,
+    "rank": 49,
     "brand": "Solely",
     "product": "Organic Mango Chocolate-Drizzled Fruit Jerky",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -788,7 +805,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 49,
+    "rank": 50,
     "brand": "Joolies",
     "product": "Organic Pitted Medjool Dates",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -801,7 +818,7 @@
     "ingredients": ""
   },
   {
-    "rank": 50,
+    "rank": 51,
     "brand": "ChocZero",
     "product": "92% Dark Chocolate Keto Squares",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -818,7 +835,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 51,
+    "rank": 52,
     "brand": "Pascha",
     "product": "Organic 100% Cacao Unsweetened Dark Chocolate Chips",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -835,7 +852,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 52,
+    "rank": 53,
     "brand": "L\u00c4RABAR",
     "product": "Cashew Cookie Fruit & Nut Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -848,7 +865,7 @@
     "ingredients": "Cashews, dates"
   },
   {
-    "rank": 53,
+    "rank": 54,
     "brand": "That's It",
     "product": "Apple + Mango Mini Fruit Bars",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -861,7 +878,7 @@
     "ingredients": ""
   },
   {
-    "rank": 54,
+    "rank": 55,
     "brand": "Alexandre Family Farm",
     "product": "A2/A2 Organic 6% Whole Milk Plain Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -874,7 +891,7 @@
     "ingredients": "Organic Milk, Organic Cream, and Live & Active Cultures (Streptococcus Thermophilus, Lactobacillus Delbrueckii Subsp. Bulgaricus, Lactobacillus Delbrueckii Subsp. Lactis, Lactobacillus Acidophilus, Bifidobacterium Lactis)"
   },
   {
-    "rank": 55,
+    "rank": 56,
     "brand": "Straus Family Creamery",
     "product": "Organic Greek Whole Milk Plain Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -887,7 +904,7 @@
     "ingredients": "Pasteurized organic whole milk, organic sweet cream buttermilk, living yogurt cultures: L. acidophilus, L. bulgaricus, S. thermophilus and Bifidobacterium lactis"
   },
   {
-    "rank": 56,
+    "rank": 57,
     "brand": "Painterland Sisters",
     "product": "Organic Plain Icelandic Skyr Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -900,7 +917,7 @@
     "ingredients": "Organic Skyr Yogurt (Pasteurized Organic Whole Milk, Live Active Cultures, Lactase Enzyme)"
   },
   {
-    "rank": 57,
+    "rank": 58,
     "brand": "Maple Hill Creamery",
     "product": "100% Grass-Fed Organic Plain Whole Milk Kefir",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -913,7 +930,7 @@
     "ingredients": ""
   },
   {
-    "rank": 58,
+    "rank": 59,
     "brand": "Nancy's Probiotic Foods",
     "product": "Organic 100% Grass-Fed Whole Milk Plain Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -926,7 +943,7 @@
     "ingredients": "Cultured Organic Pasteurized Whole Milk, Organic Pasteurized Nonfat Milk"
   },
   {
-    "rank": 59,
+    "rank": 60,
     "brand": "Good Culture",
     "product": "Organic Whole Milk Classic Cottage Cheese (4%)",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -939,7 +956,7 @@
     "ingredients": "Organic skim milk, organic whole milk, organic cream, sea salt, live-and-active cultures (Lactococcus ssp., Lactobacillus ssp.)"
   },
   {
-    "rank": 60,
+    "rank": 61,
     "brand": "Kalona SuperNatural",
     "product": "Organic Plain Whole Milk Grass-Fed Kefir",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -952,7 +969,7 @@
     "ingredients": "Organic Whole Milk, Live & Active Cultures (S. Thermophilus, L. Bulgaricus, B. Infantis, B. Lactis, L. Rhamnosus, L. Acidophilus, L. Paracasei, L. Delbrockii, L. Fermentum, L. Cremos, L. Biovar Cacetylactis, L. Lactis L. Mesenteroides, Leonostoc Pseudomesenteroides). Contains: Milk"
   },
   {
-    "rank": 61,
+    "rank": 62,
     "brand": "Bellwether Farms",
     "product": "Plain Whole Sheep Milk Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -965,7 +982,7 @@
     "ingredients": "Pasteurized sheep milk, live active cultures: S. thermophilus, L. bulgaricus, L. acidophilus, bifidus"
   },
   {
-    "rank": 62,
+    "rank": 63,
     "brand": "Cocojune",
     "product": "Organic Pure Coconut Cultured Yogurt",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -978,7 +995,7 @@
     "ingredients": ""
   },
   {
-    "rank": 63,
+    "rank": 64,
     "brand": "Organic Valley",
     "product": "Organic Pasture Butter (Cultured Unsalted)",
     "category": "Dairy, Yogurt & Cultured Foods",
@@ -991,7 +1008,7 @@
     "ingredients": ""
   },
   {
-    "rank": 64,
+    "rank": 65,
     "brand": "Chosen Foods",
     "product": "Classic 100% Pure Avocado Oil Mayo",
     "category": "Condiments, Sauces & Dressings",
@@ -1008,7 +1025,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 65,
+    "rank": 66,
     "brand": "Primal Kitchen",
     "product": "Organic Unsweetened Ketchup",
     "category": "Condiments, Sauces & Dressings",
@@ -1025,7 +1042,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 66,
+    "rank": 67,
     "brand": "Habiza Hummus",
     "product": "Authentic Original Hummus",
     "category": "Condiments, Sauces & Dressings",
@@ -1038,7 +1055,7 @@
     "ingredients": ""
   },
   {
-    "rank": 67,
+    "rank": 68,
     "brand": "Hoboken Farms",
     "product": "Big Red Marinara Sauce",
     "category": "Condiments, Sauces & Dressings",
@@ -1055,7 +1072,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 68,
+    "rank": 69,
     "brand": "BONO USA",
     "product": "Authentic Italian Marinara Sauce",
     "category": "Condiments, Sauces & Dressings",
@@ -1068,7 +1085,7 @@
     "ingredients": "Tomato Pulp, Tomato Puree, Tomato Paste, Extra Virgin Olive Oil, Salt, Dried Garlic, Basil, Dried Oregano, Dried Parsley, Citric Acid"
   },
   {
-    "rank": 69,
+    "rank": 70,
     "brand": "Eat Happy Kitchen",
     "product": "Organic Marinara Sauce",
     "category": "Condiments, Sauces & Dressings",
@@ -1085,7 +1102,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 70,
+    "rank": 71,
     "brand": "Rao's Homemade",
     "product": "Original Marinara Sauce",
     "category": "Condiments, Sauces & Dressings",
@@ -1098,7 +1115,7 @@
     "ingredients": ""
   },
   {
-    "rank": 71,
+    "rank": 72,
     "brand": "True Made Foods",
     "product": "No Sugar Added Vegetable Ketchup",
     "category": "Condiments, Sauces & Dressings",
@@ -1115,7 +1132,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 72,
+    "rank": 73,
     "brand": "Siete",
     "product": "Traditional Botana Hot Sauce",
     "category": "Condiments, Sauces & Dressings",
@@ -1128,7 +1145,7 @@
     "ingredients": ""
   },
   {
-    "rank": 73,
+    "rank": 74,
     "brand": "Coconut Secret",
     "product": "Organic Coconut Aminos",
     "category": "Condiments, Sauces & Dressings",
@@ -1145,7 +1162,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 74,
+    "rank": 75,
     "brand": "Wildbrine",
     "product": "Organic Raw Green Sauerkraut",
     "category": "Condiments, Sauces & Dressings",
@@ -1158,7 +1175,7 @@
     "ingredients": ""
   },
   {
-    "rank": 75,
+    "rank": 76,
     "brand": "Bragg",
     "product": "Organic Raw Unfiltered Apple Cider Vinegar",
     "category": "Condiments, Sauces & Dressings",
@@ -1175,7 +1192,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 76,
+    "rank": 77,
     "brand": "Algae Cooking Club",
     "product": "Chef-Grade Algae Cooking Oil",
     "category": "Pantry, Oils & Baking",
@@ -1192,7 +1209,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 77,
+    "rank": 78,
     "brand": "Marianne's Harvest",
     "product": "Regenerative Organic 100% Pure Avocado Oil",
     "category": "Pantry, Oils & Baking",
@@ -1205,7 +1222,7 @@
     "ingredients": "Avocado Oil"
   },
   {
-    "rank": 78,
+    "rank": 79,
     "brand": "Zero Acre Farms",
     "product": "Cultured Cooking Oil",
     "category": "Pantry, Oils & Baking",
@@ -1222,7 +1239,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 79,
+    "rank": 80,
     "brand": "Graza",
     "product": "\"Drizzle\" Extra Virgin Olive Oil",
     "category": "Pantry, Oils & Baking",
@@ -1239,7 +1256,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 80,
+    "rank": 81,
     "brand": "California Olive Ranch",
     "product": "100% California Extra Virgin Olive Oil",
     "category": "Pantry, Oils & Baking",
@@ -1256,7 +1273,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 81,
+    "rank": 82,
     "brand": "4th & Heart",
     "product": "Original Pasture-Raised Grass-Fed Ghee",
     "category": "Pantry, Oils & Baking",
@@ -1273,7 +1290,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 82,
+    "rank": 83,
     "brand": "Fatworks",
     "product": "100% Grass-Fed Beef Tallow",
     "category": "Pantry, Oils & Baking",
@@ -1290,7 +1307,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 83,
+    "rank": 84,
     "brand": "Kettle & Fire",
     "product": "100% Grass-Fed Beef Bone Broth",
     "category": "Pantry, Oils & Baking",
@@ -1307,7 +1324,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 84,
+    "rank": 85,
     "brand": "Seed & Shell",
     "product": "Original Roasted Pistachio Butter",
     "category": "Pantry, Oils & Baking",
@@ -1324,7 +1341,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 85,
+    "rank": 86,
     "brand": "Nutiva",
     "product": "Organic Unrefined Virgin Coconut Oil",
     "category": "Pantry, Oils & Baking",
@@ -1341,7 +1358,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 86,
+    "rank": 87,
     "brand": "Purely Elizabeth",
     "product": "Original Organic Ancient Grain Granola",
     "category": "Breakfast & Granola",
@@ -1358,7 +1375,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 87,
+    "rank": 88,
     "brand": "Lovebird",
     "product": "Organic Honey Grain-Free O's Cereal",
     "category": "Breakfast & Granola",
@@ -1375,7 +1392,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 88,
+    "rank": 89,
     "brand": "Wildway",
     "product": "Apple Cinnamon Grain-Free Granola",
     "category": "Breakfast & Granola",
@@ -1392,7 +1409,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 89,
+    "rank": 90,
     "brand": "Paleonola",
     "product": "Maple Pancake Grain-Free Granola",
     "category": "Breakfast & Granola",
@@ -1409,7 +1426,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 90,
+    "rank": 91,
     "brand": "Mush",
     "product": "Vanilla Bean Overnight Oats",
     "category": "Breakfast & Granola",
@@ -1426,7 +1443,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 91,
+    "rank": 92,
     "brand": "One Degree Organic Foods",
     "product": "Organic Sprouted Rolled Oats",
     "category": "Breakfast & Granola",
@@ -1439,7 +1456,7 @@
     "ingredients": "Sprouted organic gluten-free rolled oats"
   },
   {
-    "rank": 92,
+    "rank": 93,
     "brand": "Food for Life",
     "product": "Ezekiel 4:9 Organic Sprouted Whole Grain Bread",
     "category": "Breakfast & Granola",
@@ -1456,7 +1473,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 93,
+    "rank": 94,
     "brand": "Base Culture",
     "product": "Original Grain-Free Keto Bread",
     "category": "Breakfast & Granola",
@@ -1473,7 +1490,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 94,
+    "rank": 95,
     "brand": "Cosmic Bliss",
     "product": "Organic Dark Chocolate Plant-Based Ice Cream",
     "category": "Frozen & Ice Cream",
@@ -1486,7 +1503,7 @@
     "ingredients": "Coconut Milk* (Water, Coconut*, Guar Gum*), Coconut Syrup*, Cocoa*\u2020 (processed with alkali), Vanilla Extract*. Contains: Coconut (*Certified Organic, \u2020Fair Trade)"
   },
   {
-    "rank": 95,
+    "rank": 96,
     "brand": "Snow Monkey",
     "product": "Cacao Superfood Ice Treat",
     "category": "Frozen & Ice Cream",
@@ -1499,7 +1516,7 @@
     "ingredients": ""
   },
   {
-    "rank": 96,
+    "rank": 97,
     "brand": "Frites Street",
     "product": "Seed-Oil-Free Frozen French Fries",
     "category": "Frozen & Ice Cream",
@@ -1516,7 +1533,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 97,
+    "rank": 98,
     "brand": "Cappello's",
     "product": "Naked Almond Flour Frozen Pizza Crust",
     "category": "Frozen & Ice Cream",
@@ -1529,7 +1546,7 @@
     "ingredients": ""
   },
   {
-    "rank": 98,
+    "rank": 99,
     "brand": "GoodPop",
     "product": "Organic Assorted 100% Fruit Juice Freezer Pops",
     "category": "Frozen & Ice Cream",
@@ -1542,7 +1559,7 @@
     "ingredients": ""
   },
   {
-    "rank": 99,
+    "rank": 100,
     "brand": "Pitaya Foods",
     "product": "Organic Unsweetened A\u00e7a\u00ed Berry Smoothie Packs",
     "category": "Frozen & Ice Cream",
@@ -1559,7 +1576,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 100,
+    "rank": 101,
     "brand": "Cascadian Farm",
     "product": "Organic Wild Blueberries (Frozen)",
     "category": "Frozen & Ice Cream",
@@ -1572,7 +1589,7 @@
     "ingredients": "Organic blueberries"
   },
   {
-    "rank": 101,
+    "rank": 102,
     "brand": "Force of Nature",
     "product": "100% Grass-Fed Ancestral Blend Ground Beef (Frozen)",
     "category": "Frozen & Ice Cream",
@@ -1589,7 +1606,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 102,
+    "rank": 103,
     "brand": "Wild West Chocolate",
     "product": "Dark Horse 70% Dark Chocolate Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1606,7 +1623,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 103,
+    "rank": 104,
     "brand": "Wild West Chocolate",
     "product": "Most Wanted 70% Dark Chocolate Bar with Almond & Sea Salt",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1623,7 +1640,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 104,
+    "rank": 105,
     "brand": "Wild West Chocolate",
     "product": "Cowboy Coffee 70% Dark Chocolate Espresso Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1640,7 +1657,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 105,
+    "rank": 106,
     "brand": "Wild West Chocolate",
     "product": "Grizzly 50% Oatmilk Chocolate Bar with Raspberry & Hazelnut",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1657,7 +1674,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 106,
+    "rank": 107,
     "brand": "Wild West Chocolate",
     "product": "Prairie Oat 50% Oatmilk Chocolate Bar with Toasted Oats",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1674,7 +1691,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 107,
+    "rank": 108,
     "brand": "Wild West Chocolate",
     "product": "Snowcapped 50% Oatmilk Chocolate Bar with Coconut",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1691,7 +1708,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 108,
+    "rank": 109,
     "brand": "Wild West Chocolate",
     "product": "Snakebite 70% Dark Chocolate Bar with Pepitas, Cayenne & Sea Salt",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1708,7 +1725,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 109,
+    "rank": 110,
     "brand": "Wild West Chocolate",
     "product": "Wise One 50% Oatmilk Chocolate Bar with Puffed Quinoa",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1725,7 +1742,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 110,
+    "rank": 111,
     "brand": "Wild West Chocolate",
     "product": "Wildflower Lavender, Pistachio & Matcha 50% Oatmilk Chocolate Bar",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1742,7 +1759,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 111,
+    "rank": 112,
     "brand": "Wild West Chocolate",
     "product": "Holiday Variety Pack (Eggnog, Gingerbread, Mint & Cacao Nib 3-Pack)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1759,7 +1776,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 112,
+    "rank": 113,
     "brand": "Wild West Chocolate",
     "product": "Goldstruck Variety Pack (Peanut, Hazelnut, Almond & Cashew Butter Bars)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1776,7 +1793,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 113,
+    "rank": 114,
     "brand": "Wild West Chocolate",
     "product": "Almond & Sea Salt Bear Claws",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1793,7 +1810,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 114,
+    "rank": 115,
     "brand": "Wild West Chocolate",
     "product": "Huckleberry & Cashew Bear Claws",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1810,7 +1827,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 115,
+    "rank": 116,
     "brand": "Wild West Chocolate",
     "product": "Raspberry & Hazelnut Bear Claws",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1827,7 +1844,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 116,
+    "rank": 117,
     "brand": "Wild West Chocolate",
     "product": "Peanut Butter & Peanut Bear Claws",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1844,7 +1861,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 117,
+    "rank": 118,
     "brand": "Wild West Chocolate",
     "product": "Huckleberry & Cashew Bear Claws Gift Tin (48 pieces)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1861,7 +1878,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 118,
+    "rank": 119,
     "brand": "Wild West Chocolate",
     "product": "Dark Chocolate Variety Pack (Dark Horse, Most Wanted, Cowboy Coffee)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1878,7 +1895,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 119,
+    "rank": 120,
     "brand": "Wild West Chocolate",
     "product": "Signature Collection Gift Box (Bars & Bear Claws)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -1895,7 +1912,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 120,
+    "rank": 121,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Cardamom",
     "category": "Frozen & Ice Cream",
@@ -1912,7 +1929,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 121,
+    "rank": 122,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Coffee Cacao Crunch",
     "category": "Frozen & Ice Cream",
@@ -1929,7 +1946,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 122,
+    "rank": 123,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Fresh Mint Chip",
     "category": "Frozen & Ice Cream",
@@ -1946,7 +1963,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 123,
+    "rank": 124,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Golden Mylk",
     "category": "Frozen & Ice Cream",
@@ -1963,7 +1980,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 124,
+    "rank": 125,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Reishi Chocolate",
     "category": "Frozen & Ice Cream",
@@ -1980,7 +1997,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 125,
+    "rank": 126,
     "brand": "Green Girl Bakeshop",
     "product": "Plant-Based Gelato Pint - Vanilla Bean",
     "category": "Frozen & Ice Cream",
@@ -1997,7 +2014,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 126,
+    "rank": 127,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Cardamom with Dark Chocolate Cookie",
     "category": "Frozen & Ice Cream",
@@ -2014,7 +2031,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 127,
+    "rank": 128,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Coffee Cacao Crunch with Dark Chocolate Cookie",
     "category": "Frozen & Ice Cream",
@@ -2031,7 +2048,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 128,
+    "rank": 129,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Fresh Mint Chip with Dark Chocolate Cookie",
     "category": "Frozen & Ice Cream",
@@ -2048,7 +2065,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 129,
+    "rank": 130,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Golden Mylk with Ginger Cookie",
     "category": "Frozen & Ice Cream",
@@ -2065,7 +2082,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 130,
+    "rank": 131,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Reishi Chocolate with Chocolate Chip Cookie",
     "category": "Frozen & Ice Cream",
@@ -2082,7 +2099,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 131,
+    "rank": 132,
     "brand": "Green Girl Bakeshop",
     "product": "Icebox Cookie Sandwich - Vanilla Bean with Chocolate Chip Cookie",
     "category": "Frozen & Ice Cream",
@@ -2099,7 +2116,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 132,
+    "rank": 133,
     "brand": "Clean Dough",
     "product": "Chocolate Chip Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2116,7 +2133,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 133,
+    "rank": 134,
     "brand": "Clean Dough",
     "product": "Peanut Butter Chocolate Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2133,7 +2150,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 134,
+    "rank": 135,
     "brand": "Clean Dough",
     "product": "Snickerdoodle Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2150,7 +2167,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 135,
+    "rank": 136,
     "brand": "Clean Dough",
     "product": "Apple Cinnamon Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2167,7 +2184,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 136,
+    "rank": 137,
     "brand": "Clean Dough",
     "product": "Hazelnut Brownie Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2184,7 +2201,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 137,
+    "rank": 138,
     "brand": "Clean Dough",
     "product": "Maple Pistachio Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2201,7 +2218,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 138,
+    "rank": 139,
     "brand": "Clean Dough",
     "product": "Raspberry Hazelnut + Dark Chocolate Clean Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2218,7 +2235,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 139,
+    "rank": 140,
     "brand": "Clean Dough",
     "product": "Butter Pecan Clean Cookie with Monty's Cultured Oat Butter",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2235,7 +2252,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 140,
+    "rank": 141,
     "brand": "Clean Dough",
     "product": "Lemon Olive Oil Clean Cookie (Sweet Citrus)",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2252,7 +2269,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 141,
+    "rank": 142,
     "brand": "Clean Dough",
     "product": "Clean Dough x Gato: Pistachio Dark Chocolate Date-Stuffed Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
@@ -2269,7 +2286,7 @@
     "priceCurrency": "USD"
   },
   {
-    "rank": 142,
+    "rank": 143,
     "brand": "Clean Dough",
     "product": "Clean Dough x Gato: Macadamia Nut Olive Oil Date-Stuffed Cookie",
     "category": "Chocolate, Bars & Sweet Treats",
