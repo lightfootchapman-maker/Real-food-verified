@@ -20,7 +20,7 @@ import {
 import { ModalPortal } from "./ModalPortal";
 import { UgcActions, useModerationTick } from "./ContentModeration";
 import { ProductIngredients, ProductPhoto, ProductPriceLine, ProductWebsiteLink } from "./ProductPhoto";
-import { Bookmark } from "lucide-react";
+import { Beef, Bookmark, Candy, CookingPot, Cookie, CupSoda, Droplets, IceCream, Milk, Pill, Wheat, type LucideIcon } from "lucide-react";
 import { placeIconKind } from "../categories";
 import { formatEvidenceDate, verificationPill } from "../evidence";
 import { PlaceIcon } from "../icons";
@@ -51,6 +51,20 @@ const CATEGORY_SHORT: Record<string, string> = {
   "Frozen & Ice Cream": "Frozen",
   "Meat Sticks, Jerky & Protein Snacks": "Protein",
   "Pantry, Oils & Baking": "Pantry",
+  "Supplements & Superfoods": "Supplements",
+};
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "Beverages & Functional Drinks": CupSoda,
+  "Breakfast & Granola": Wheat,
+  "Chips, Crackers & Crunchy Snacks": Cookie,
+  "Chocolate, Bars & Sweet Treats": Candy,
+  "Condiments, Sauces & Dressings": Droplets,
+  "Dairy, Yogurt & Cultured Foods": Milk,
+  "Frozen & Ice Cream": IceCream,
+  "Meat Sticks, Jerky & Protein Snacks": Beef,
+  "Pantry, Oils & Baking": CookingPot,
+  "Supplements & Superfoods": Pill,
 };
 
 type FilterId = (typeof FILTERS)[number]["id"];
@@ -86,6 +100,12 @@ function isCatalogProduct(product: TrendingProduct) {
 
 function categoryLabel(category: string) {
   return CATEGORY_SHORT[category] || category;
+}
+
+function CategoryGlyph({ category }: { category: string }) {
+  const Icon = CATEGORY_ICONS[category];
+  if (!Icon) return null;
+  return <Icon size={16} strokeWidth={2.25} aria-hidden="true" />;
 }
 
 function formatReviewDate(value: string) {
@@ -283,7 +303,10 @@ const SEED_OIL = /\b(canola|soybean|soya|sunflower|safflower|cottonseed|grapesee
 const REFINED_SUGAR = /\b(cane sugar|brown sugar|high[- ]fructose|corn syrup|dextrose|sucrose|refined sugar)\b/i;
 
 function productFlags(product: TrendingProduct) {
-  const text = [product.ingredients, product.fatOil, product.sweetener].filter(Boolean).join(" ");
+  const text = [product.ingredients, product.fatOil, product.sweetener]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\bsunflower lecithin\b/gi, " ");
   const flags: string[] = [];
   if (SEED_OIL.test(text)) flags.push("Contains a listed seed oil");
   if (REFINED_SUGAR.test(text)) flags.push("Contains refined sugar");
@@ -643,7 +666,14 @@ export function NewTrendingScreen({
                 className={`category-chip ${category === item ? "is-active" : ""}`}
                 onClick={() => setCategory(item)}
               >
-                {item === "All" ? "All" : categoryLabel(item)}
+                {item === "All" ? (
+                  "All"
+                ) : (
+                  <>
+                    <CategoryGlyph category={item} />
+                    {categoryLabel(item)}
+                  </>
+                )}
               </button>
             ))}
           </div>
