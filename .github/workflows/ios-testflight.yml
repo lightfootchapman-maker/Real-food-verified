@@ -2,10 +2,19 @@ name: iOS TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-26
+          - macos-15
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -51,6 +60,22 @@ jobs:
           if [ ! -s "$KEY_PATH" ]; then
             echo "Decoded App Store Connect API key is empty." >&2
             exit 1
+          fi
+
+      - name: Select latest Xcode 26 when available
+        run: |
+          set -euo pipefail
+          RELEASES=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -v -i beta || true)
+          if [ -n "$RELEASES" ]; then
+            LATEST_XCODE=$(printf '%s\n' "$RELEASES" | sort -V | tail -n 1)
+          else
+            LATEST_XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          fi
+          if [ -n "${LATEST_XCODE:-}" ] && [ -d "$LATEST_XCODE/Contents/Developer" ]; then
+            echo "Selecting $LATEST_XCODE"
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          else
+            echo "No Xcode 26 install found; keeping the default Xcode."
           fi
 
       - name: Show Xcode and SDK versions
