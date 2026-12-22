@@ -27,6 +27,8 @@ import { PlaceIcon } from "../icons";
 import type { Place } from "../types";
 import { markVerified } from "../verifiedStore";
 
+const PRODUCT_PAGE_SIZE = 48;
+
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "snacks", label: "Snacks" },
@@ -531,6 +533,8 @@ export function NewTrendingScreen({
   const [category, setCategory] = useState("All");
   const [organic, setOrganic] = useState<(typeof ORGANIC_FILTERS)[number]["id"]>("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PRODUCT_PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const [reviewSummaries, setReviewSummaries] = useState<Record<string, ProductReviewSummary>>(() => summarizeAllLocalReviews());
 
   useEffect(() => {
@@ -593,6 +597,29 @@ export function NewTrendingScreen({
 
   const selectedProduct = visibleProducts.find((product) => product.id === selectedId) || products.find((product) => product.id === selectedId) || null;
   const showProducts = filter !== "restaurants" && filter !== "farms" && filter !== "groceries";
+  const renderedProducts = visibleProducts.slice(0, visibleCount);
+  const hasMoreProducts = renderedProducts.length < visibleProducts.length;
+
+  useEffect(() => {
+    setVisibleCount(PRODUCT_PAGE_SIZE);
+    screenRef.current?.scrollTo({ top: 0 });
+  }, [query, category, organic, filter]);
+
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    const root = screenRef.current;
+    if (!node || !root || !hasMoreProducts) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) => Math.min(count + PRODUCT_PAGE_SIZE, visibleProducts.length));
+        }
+      },
+      { root, rootMargin: "480px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreProducts, visibleProducts.length, visibleCount]);
 
   useEffect(() => {
     const screen = screenRef.current;
@@ -691,9 +718,11 @@ export function NewTrendingScreen({
               </button>
             ))}
           </div>
-          <p className="product-count">{visibleProducts.length} products</p>
+          <p className="product-count">
+            {visibleProducts.length.toLocaleString("en-US")} {visibleProducts.length === 1 ? "product" : "products"}
+          </p>
           <div className="product-grid">
-            {visibleProducts.map((product) => {
+            {renderedProducts.map((product) => {
               const saved = savedIds.has(product.id);
               const indicators = productPrefIndicators(product);
               return (
@@ -736,6 +765,18 @@ export function NewTrendingScreen({
               </div>
             )}
           </div>
+          {hasMoreProducts && (
+            <div className="product-show-more">
+              <div ref={loadMoreRef} className="product-load-sentinel" aria-hidden="true" />
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setVisibleCount((count) => Math.min(count + PRODUCT_PAGE_SIZE, visibleProducts.length))}
+              >
+                Show more
+              </button>
+            </div>
+          )}
         </section>
       )}
 
