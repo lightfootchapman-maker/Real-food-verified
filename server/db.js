@@ -411,7 +411,11 @@ export function seedUsVerified() {
     db.prepare("DELETE FROM places WHERE source = 'us-verified'").run();
     for (const place of places) {
       const prior = previous.get(place.id);
-      writePlace({ ...place, lastVerified: prior?.last_verified || "" }, "us-verified", prior?.created_at || now);
+      writePlace(
+        { ...place, lastVerified: place.lastVerified || prior?.last_verified || "" },
+        "us-verified",
+        place.createdAt || prior?.created_at || now,
+      );
     }
     db.exec("COMMIT");
   } catch (err) {
